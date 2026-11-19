@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Relationship Intelligence — SpotsNow</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+  <link rel="icon" type="image/png" href="/favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --background:0 0% 100%;
+    --foreground:240 10% 3.9%;
+    --card:0 0% 100%;
+    --card-foreground:240 10% 3.9%;
+    --muted:240 4.8% 95.9%;
+    --muted-foreground:240 3.8% 46.1%;
+    --border:240 5.9% 90%;
+    --input:240 5.9% 90%;
+    --primary:240 5.9% 10%;
+    --primary-foreground:0 0% 98%;
+    --secondary:240 4.8% 95.9%;
+    --secondary-foreground:240 5.9% 10%;
+    --accent:240 4.8% 95.9%;
+    --ring:240 5% 65%;
+    --radius:0.5rem;
+    --critical:358 100% 69%;
+    --amber:38 92% 50%;
+    --green:142 71% 45%;
+    --page:240 5% 96.5%;
+    --aplus-bg:145 55% 92%;
+    --aplus-fg:145 63% 24%;
+    --aplus-bd:145 45% 78%;
+    color-scheme:light;
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;
+    background:hsl(var(--page));color:hsl(var(--foreground));-webkit-font-smoothing:antialiased;}
+  .container{max-width:920px;margin:0 auto;padding:0 24px;}
+
+  header.hd{border-bottom:1px solid hsl(var(--border));background:hsl(var(--card));position:sticky;top:0;z-index:20;}
+  header.hd .inner{padding:18px 0;}
+  h1{font-size:18px;font-weight:600;letter-spacing:-0.02em;margin:0;}
+  .desc{color:hsl(var(--muted-foreground));font-size:13px;margin-top:3px;}
+
+  main{padding:24px 0 64px;}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+  .card{background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);}
+  .stat{padding:16px 18px;}
+  .stat.clk{cursor:pointer;transition:background .12s,border-color .12s;}
+  .stat.clk:hover{background:hsl(var(--accent));border-color:hsl(var(--ring));}
+  .stat .l{font-size:12px;font-weight:500;color:hsl(var(--muted-foreground));}
+  .stat .n{font-size:26px;font-weight:700;letter-spacing:-0.02em;margin-top:2px;}
+  .stat.alert .n{color:hsl(var(--critical));}
+
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+  .search{flex:1;min-width:220px;position:relative;}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:hsl(var(--muted-foreground));}
+  .input,.select{height:38px;border:1px solid hsl(var(--input));background:hsl(var(--background));
+    color:hsl(var(--foreground));border-radius:calc(var(--radius) - 2px);font:inherit;font-size:14px;}
+  .input{width:100%;padding:0 12px 0 36px;}
+  .select{padding:0 30px 0 12px;cursor:pointer;-webkit-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394969c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat:no-repeat;background-position:right 9px center;}
+  .input:focus,.select:focus{outline:none;box-shadow:0 0 0 2px hsl(var(--background)),0 0 0 4px hsl(var(--ring)/.5);}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;}
+  .tab{height:34px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;
+    border-radius:calc(var(--radius) - 2px);border:1px solid hsl(var(--border));background:hsl(var(--background));
+    color:hsl(var(--muted-foreground));font-size:13px;font-weight:500;cursor:pointer;transition:.12s;}
+  .tab:hover{background:hsl(var(--accent));color:hsl(var(--foreground));}
+  .tab.active{background:hsl(var(--primary));color:hsl(var(--primary-foreground));border-color:hsl(var(--primary));}
+  .tab .c{font-size:11px;font-weight:600;opacity:.65;}
+  .tab.active .c{opacity:.85;}
+
+  .list{background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);overflow:hidden;}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;
+    background:none;border:none;border-bottom:1px solid hsl(var(--border));padding:12px 16px;cursor:pointer;
+    font:inherit;color:inherit;transition:background .12s;}
+  .row:last-child{border-bottom:none;}
+  .row:hover{background:hsl(var(--accent));}
+  .row-main{min-width:0;}
+  .row-name{display:block;font-size:14px;font-weight:500;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .row-sub{display:block;font-size:12.5px;color:hsl(var(--muted-foreground));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+  .row-trail{display:flex;align-items:center;gap:12px;flex:none;}
+  .dot{width:8px;height:8px;border-radius:9999px;flex:none;}
+  .dot.under{background:hsl(var(--amber));}
+  .dot.on{background:hsl(var(--green));}
+  .dot.prospect{background:hsl(var(--muted-foreground));opacity:.35;}
+  .kv a{color:hsl(var(--foreground));text-decoration:underline;}
+  .muted-xs{font-size:12px;color:hsl(var(--muted-foreground));min-width:30px;text-align:right;}
+  .muted-xs.stale{color:hsl(var(--critical));font-weight:600;}
+  .chev{color:hsl(var(--muted-foreground));opacity:.55;flex:none;}
+
+  .badge{display:inline-flex;align-items:center;border:1px solid transparent;border-radius:calc(var(--radius) - 3px);
+    padding:2px 8px;font-size:11px;font-weight:600;line-height:1.45;white-space:nowrap;}
+  .badge-default{background:hsl(var(--primary));color:hsl(var(--primary-foreground));}
+  .badge-secondary{background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));}
+  .badge-outline{border-color:hsl(var(--border));color:hsl(var(--foreground));}
+  .badge-aplus{background:hsl(var(--aplus-bg));color:hsl(var(--aplus-fg));border-color:hsl(var(--aplus-bd));}
+
+  .empty{text-align:center;color:hsl(var(--muted-foreground));padding:56px 0;font-size:14px;}
+
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;}
+  .overlay.show{display:flex;}
+  .dialog{background:hsl(var(--card));color:hsl(var(--card-foreground));border:1px solid hsl(var(--border));
+    border-radius:var(--radius);max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:24px;
+    box-shadow:0 10px 40px rgba(0,0,0,.35);}
+  .dialog h2{font-size:18px;font-weight:600;letter-spacing:-0.01em;margin:0;}
+  .dialog .dsub{color:hsl(var(--muted-foreground));font-size:13px;margin-top:4px;}
+  .dbadges{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0;}
+  .dclose{float:right;border:1px solid hsl(var(--border));background:hsl(var(--background));width:30px;height:30px;
+    border-radius:calc(var(--radius) - 2px);cursor:pointer;font-size:15px;color:hsl(var(--muted-foreground));line-height:1;}
+  .dclose:hover{background:hsl(var(--accent));}
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:9px 14px;font-size:13.5px;margin-top:14px;}
+  .kv dt{color:hsl(var(--muted-foreground));}
+  .kv dd{margin:0;}
+  .bar{height:6px;background:hsl(var(--muted));border-radius:9999px;overflow:hidden;margin-top:7px;}
+  .bar i{display:block;height:100%;background:hsl(var(--primary));border-radius:9999px;}
+  .u{color:hsl(var(--amber));font-weight:600;} .o{color:hsl(var(--green));font-weight:600;}
+  .edit{margin:16px 0;padding:14px;border:1px solid hsl(var(--border));border-radius:calc(var(--radius) - 2px);background:hsl(var(--muted)/.45);}
+  .erow{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+  .erow:last-child{margin-bottom:0;}
+  .elab{width:64px;font-size:12px;color:hsl(var(--muted-foreground));font-weight:500;flex:none;}
+  .segs{display:inline-flex;gap:4px;flex-wrap:wrap;}
+  .seg{height:28px;padding:0 11px;border:1px solid hsl(var(--border));background:hsl(var(--background));border-radius:calc(var(--radius) - 3px);font:inherit;font-size:12px;font-weight:500;color:hsl(var(--muted-foreground));cursor:pointer;}
+  .seg:hover{background:hsl(var(--accent));}
+  .seg.on{background:hsl(var(--primary));color:hsl(var(--primary-foreground));border-color:hsl(var(--primary));}
+  .hint{font-size:11px;color:hsl(var(--muted-foreground));margin-top:2px;}
+  .reset{margin-top:2px;border:none;background:none;color:hsl(var(--muted-foreground));font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:0;}
+  .glabel{display:inline-flex;align-items:center;font-size:10.5px;font-weight:500;padding:1px 7px;border-radius:9999px;background:hsl(var(--muted));color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));}
+  .labs{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;}
+  .mtag{display:inline-block;margin-left:7px;font-size:9.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:hsl(var(--muted-foreground));border:1px solid hsl(var(--border));border-radius:4px;padding:0 4px;vertical-align:middle;}
+</style>
+</head>
+<body>
+<header class="hd">
+  <div class="container inner">
+    <h1>Relationship Intelligence</h1>
+    <p class="desc" id="subline">SpotsNow contact database</p>
+  </div>
+</header>
+
+<main><div class="container">
+  <div class="stats" id="stats"></div>
+
+  <div class="controls">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" class="input" type="text" placeholder="Search name, company, role, city..." autocomplete="off" />
+    </div>
+    <select id="city" class="select"><option value="">All cities</option></select>
+    <select id="sort" class="select">
+      <option value="priority_score">Sort: Priority</option>
+      <option value="days_since">Sort: Most overdue</option>
+      <option value="strength">Sort: Strength</option>
+      <option value="name">Sort: Name</option>
+    </select>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="list" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">No contacts match.</div>
+</div></main>
+
+<div class="overlay" id="overlay"><div class="dialog" id="modal"></div></div>
+
+<script src="contacts-data.js"></script>
+<script>
+const C = window.CONTACTS || [];
+const norm = c => (c||'').split(',')[0].trim() || 'Unknown';
+C.forEach(c => c._city = norm(c.city));
+
+// ---- manual overrides, persisted in this browser ----
+const OV_KEY='ri_overrides_v1';
+let OV={}; try{OV=JSON.parse(localStorage.getItem(OV_KEY)||'{}');}catch(e){OV={};}
+const saveOV=()=>{try{localStorage.setItem(OV_KEY,JSON.stringify(OV));}catch(e){}};
+function eff(c){const o=OV[c.slug]||{};return{priority:o.priority||c.priority,signal:o.signal||c.investment_signal,manual:!!(o.priority||o.signal)};}
+const TIER={'A+':4,'A':3,'B':2,'C':1};
+const userLabels=c=>(c.labels||[]).filter(Boolean);
+
+const TABS = [
+  {k:'all',     label:'All',            f:()=>true},
+  {k:'crit',    label:'Critical',       f:c=>!c.prospect&&eff(c).priority==='A+'},
+  {k:'attn',    label:'Needs attention',f:c=>!c.prospect&&/under/i.test(eff(c).signal||'')},
+  {k:'investor',label:'Investors',      f:c=>!c.prospect&&c.type==='investor'},
+  {k:'network', label:'Networks',       f:c=>!c.prospect&&c.type==='network'},
+  {k:'brand',   label:'Brands',         f:c=>!c.prospect&&c.type==='brand'},
+  {k:'agency',  label:'Agencies',       f:c=>!c.prospect&&c.type==='agency'},
+  {k:'prospect',label:'Prospects',      f:c=>c.prospect},
+];
+let activeTab='all';
+
+const citySel=document.getElementById('city');
+const tabsEl=document.getElementById('tabs');
+const pclass=p=>p==='A+'?'badge-aplus':p==='A'?'badge-default':p==='B'?'badge-secondary':'badge-outline';
+
+function buildStats(){
+  const aplus=C.filter(c=>eff(c).priority==='A+').length;
+  const under=C.filter(c=>/under/i.test(eff(c).signal||'')).length;
+  document.getElementById('stats').innerHTML = `
+    <div class="card stat clk" data-k="all"><div class="n">${C.filter(c=>!c.prospect).length}</div><div class="l">Contacts</div></div>
+    <div class="card stat clk" data-k="crit"><div class="n">${aplus}</div><div class="l">A+ critical</div></div>
+    <div class="card stat clk alert" data-k="attn"><div class="n">${under}</div><div class="l">Under-investing</div></div>
+    <div class="card stat clk" data-k="cities"><div class="n">${new Set(C.map(c=>c._city)).size}</div><div class="l">Cities</div></div>`;
+  document.querySelectorAll('#stats .stat').forEach(s=>s.onclick=()=>{const k=s.dataset.k;if(k==='cities'){citySel.focus();return;}selectTab(k);});
+}
+function buildTabs(){
+  tabsEl.innerHTML='';
+  TABS.forEach(t=>{
+    const n=C.filter(t.f).length;
+    const b=document.createElement('button');
+    b.className='tab'+(t.k===activeTab?' active':'');
+    b.innerHTML=`${t.label}<span class="c">${n}</span>`;
+    b.onclick=()=>selectTab(t.k);
+    tabsEl.appendChild(b);
+  });
+}
+function selectTab(k){activeTab=k;[...tabsEl.children].forEach((x,i)=>x.classList.toggle('active',TABS[i].k===k));render();}
+
+[...new Set(C.map(c=>c._city))].filter(c=>c!=='Unknown').sort().forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;citySel.appendChild(o);});
+document.getElementById('subline').textContent = `SpotsNow · ${C.filter(c=>!c.prospect).length} contacts · ${C.filter(c=>c.prospect).length} prospects · synced 2026-06-27`;
+
+function render(){
+  const q=document.getElementById('q').value.toLowerCase().trim();
+  const city=citySel.value;
+  const sort=document.getElementById('sort').value;
+  const tab=TABS.find(t=>t.k===activeTab);
+  let list=C.filter(tab.f).filter(c=>!city||c._city===city).filter(c=>{
+    if(!q)return true;
+    return [c.name,c.role,c.company,c.city,c.type,c.value_driver,c.what_they_want,(c.labels||[]).join(' ')].join(' ').toLowerCase().includes(q);
+  });
+  list.sort((a,b)=>{
+    if(sort==='name')return a.name.localeCompare(b.name);
+    if(sort==='priority_score')return (TIER[eff(b).priority]||0)-(TIER[eff(a).priority]||0)||(b.priority_score||0)-(a.priority_score||0);
+    return (b[sort]||0)-(a[sort]||0);
+  });
+  const grid=document.getElementById('grid');
+  document.getElementById('empty').style.display=list.length?'none':'block';
+  grid.innerHTML=list.map(c=>{
+    const e=eff(c);
+    const isP=c.prospect;
+    const sig=isP?'prospect':(/under/i.test(e.signal||'')?'under':'on');
+    const stale=!isP&&c.days_since!=null&&c.cadence&&c.days_since>c.cadence&&sig==='under';
+    const subtitle=[c.role||c.company, c._city!=='Unknown'?c._city:null].filter(Boolean).join('  ·  ');
+    const labs=userLabels(c).slice(0,3).map(l=>`<span class="glabel">${l}</span>`).join('');
+    const badge=isP?'<span class="badge badge-outline">Prospect</span>':`<span class="badge ${pclass(e.priority)}">${e.priority||'-'}</span>`;
+    return `<button class="row" data-i="${C.indexOf(c)}">
+      <div class="row-main"><span class="row-name">${c.name}${!isP&&e.manual?'<span class="mtag">manual</span>':''}</span>
+        <span class="row-sub">${subtitle}</span>${labs?`<span class="labs">${labs}</span>`:''}</div>
+      <div class="row-trail">
+        <span class="dot ${sig}" title="${isP?'prospect':(e.signal||'')}"></span>
+        <span class="muted-xs ${stale?'stale':''}">${isP?'':(c.days_since!=null?c.days_since+'d':'—')}</span>
+        ${badge}
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div></button>`;
+  }).join('');
+  grid.querySelectorAll('.row').forEach(el=>el.onclick=()=>openModal(C[+el.dataset.i]));
+}
+
+function setOV(slug,field,val){
+  OV[slug]=OV[slug]||{};
+  if(OV[slug][field]===val)delete OV[slug][field]; else OV[slug][field]=val;
+  if(Object.keys(OV[slug]).length===0)delete OV[slug];
+  saveOV();buildStats();buildTabs();render();openModal(C.find(x=>x.slug===slug));
+}
+function resetOV(slug){delete OV[slug];saveOV();buildStats();buildTabs();render();openModal(C.find(x=>x.slug===slug));}
+
+function openModal(c){
+  if(c.prospect){openProspect(c);return;}
+  const e=eff(c);
+  const stale=c.days_since!=null&&c.cadence&&c.days_since>c.cadence;
+  const usig=/under/i.test(e.signal||'');
+  const o=OV[c.slug]||{};
+  const pbtn=t=>`<button class="seg${(o.priority||c.priority)===t?' on':''}" onclick="setOV('${c.slug}','priority','${t}')">${t}</button>`;
+  const sbtn=(v,lbl)=>`<button class="seg${(o.signal||c.investment_signal)===v?' on':''}" onclick="setOV('${c.slug}','signal','${v}')">${lbl}</button>`;
+  const labs=userLabels(c);
+  document.getElementById('modal').innerHTML=`
+    <button class="dclose" onclick="document.getElementById('overlay').classList.remove('show')">✕</button>
+    <h2>${c.name}</h2><div class="dsub">${c.role||''}</div>
+    <div class="dbadges">
+      <span class="badge ${pclass(e.priority)}">${e.priority} · ${c.priority_score}</span>
+      ${c.value_driver?`<span class="badge badge-secondary">${c.value_driver}</span>`:''}
+      <span class="badge badge-outline">${c.type}</span>
+      ${c._city!=='Unknown'?`<span class="badge badge-outline">${c.city}</span>`:''}
+    </div>
+    <div class="edit">
+      <div class="erow"><span class="elab">Priority</span><div class="segs">${['A+','A','B','C'].map(pbtn).join('')}</div></div>
+      <div class="hint">A+ / A = high · B / C = normal</div>
+      <div class="erow" style="margin-top:10px"><span class="elab">Status</span><div class="segs">${sbtn('on-track','On track')}${sbtn('under-investing','Needs attention')}</div></div>
+      ${e.manual?`<button class="reset" onclick="resetOV('${c.slug}')">Reset to auto</button>`:''}
+    </div>
+    ${labs.length?`<div class="labs" style="margin-bottom:14px">${labs.map(l=>`<span class="glabel">${l}</span>`).join('')}</div>`:''}
+    <dl class="kv">
+      <dt>Email</dt><dd>${c.email||'—'}</dd>
+      <dt>Status</dt><dd class="${usig?'u':'o'}">${e.signal||'—'}${e.manual&&(o.signal)?' (manual)':''}</dd>
+      <dt>Last contact</dt><dd class="${stale&&usig?'u':''}">${c.last_contact||'—'}${c.days_since!=null?` (${c.days_since}d ago${c.cadence?', cadence '+c.cadence+'d':''})`:''}</dd>
+      <dt>Relationship</dt><dd>Strength ${c.strength} · Trust ${c.trust}<div class="bar"><i style="width:${c.strength}%"></i></div></dd>
+      <dt>What they want</dt><dd>${c.what_they_want||'—'}</dd>
+      <dt>Open ask / next</dt><dd>${c.open_ask||'—'}</dd>
+      <dt>Connected via</dt><dd>${c.connected_via||'—'}</dd>
+      <dt>File</dt><dd>~/.claude/contacts/${c.slug}.md</dd>
+    </dl>`;
+  document.getElementById('overlay').classList.add('show');
+}
+function openProspect(c){
+  document.getElementById('modal').innerHTML=`
+    <button class="dclose" onclick="document.getElementById('overlay').classList.remove('show')">✕</button>
+    <h2>${c.name}</h2><div class="dsub">${c.role||''}</div>
+    <div class="dbadges">
+      <span class="badge badge-outline">Prospect</span>
+      ${c.value_driver?`<span class="badge badge-secondary">${c.value_driver}</span>`:''}
+      <span class="badge badge-outline">${c.type}</span>
+      ${c._city!=='Unknown'?`<span class="badge badge-outline">${c.city}</span>`:''}
+    </div>
+    <dl class="kv">
+      <dt>Why relevant</dt><dd>${c.what_they_want||'—'}</dd>
+      <dt>Status</dt><dd>Not yet contacted</dd>
+      ${c.url?`<dt>Website</dt><dd><a href="${c.url}" target="_blank" rel="noopener">${c.url}</a></dd>`:''}
+      <dt>Source</dt><dd>${c.connected_via||'Web research'}</dd>
+    </dl>`;
+  document.getElementById('overlay').classList.add('show');
+}
+document.getElementById('overlay').onclick=e=>{if(e.target.id==='overlay')e.currentTarget.classList.remove('show');};
+document.getElementById('q').oninput=render;
+citySel.onchange=render;
+document.getElementById('sort').onchange=render;
+buildStats();buildTabs();render();
+</script>
+</body>
+</html>

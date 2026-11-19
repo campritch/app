@@ -33,7 +33,7 @@ const TEAM_PATHS = new Set([
   // reachable ungated.
   '/acme', '/acme-os.html',
   '/acme-inventory.html', '/acme-vetting.html',
-  '/acme-outbound-bw.html', '/acme-delivery.html', '/acme-booking.html',
+  '/acme-outbound-bw.html', '/acme-delivery.html', '/acme-booking.html', '/acme-production.html', '/acme-inbox.html', '/acme-settings.html',
   '/acme/creators', '/acme-creators.html'
 ]);
 
@@ -50,12 +50,13 @@ const DEMO_PATHS = new Set([
 // from the client-demo password so fundraising data never leaks through it.
 const VC_PATHS = new Set([
   '/investorcrm', '/raise', '/vc-crm', '/vc-crm.html',
-  '/vc-fund-data.js' // real investor pipeline data - must never be open
+  '/vc-fund-data.js', // real investor pipeline data - must never be open
+  '/vc-people-import.js' // imported investor contacts (emails + LinkedIn) - must never be open
 ]);
 
 export const config = {
   matcher: [
-    '/investorcrm', '/raise', '/vc-crm', '/vc-crm.html', '/vc-fund-data.js',
+    '/investorcrm', '/raise', '/vc-crm', '/vc-crm.html', '/vc-fund-data.js', '/vc-people-import.js',
     '/nav', '/nav.html',
     '/strategy', '/strategy.html',
     '/ceo-dashboard', '/ceo-dashboard.html',
@@ -75,7 +76,7 @@ export const config = {
     '/demos', '/demos.html',
     '/acme', '/acme-os.html',
     '/acme-inventory.html', '/acme-vetting.html',
-    '/acme-outbound-bw.html', '/acme-delivery.html', '/acme-booking.html',
+    '/acme-outbound-bw.html', '/acme-delivery.html', '/acme-booking.html', '/acme-production.html', '/acme-inbox.html', '/acme-settings.html',
     '/acme/creators', '/acme-creators.html',
     '/outbound', '/acme-outbound.html',
     '/financialdashboard', '/financial-dashboard-preview.html'

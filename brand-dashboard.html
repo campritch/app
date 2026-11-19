@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SpotsNow - Brand Dashboard</title>
+<link rel="icon" href="favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens: apps/marketplace/tailwind.config.ts
+   Table:  LISTINGS_VARIANT in components/ui/table/index.tsx
+   Tabs:   components/ui/scrolling-tabs.tsx                        */
+:root{
+  --primary:#17212B; --primary-hover:#282828;
+  --secondary:#E4E6ED; --secondary-lite:#F3F4F6; --secondary-2:#9FA2B4;
+  --secondary-3:#F9FAFB; --secondary-5:#F6F6F6;
+  --accent:#FF6267;
+  --tertiary:#DEE0E4; --tertiary-3:#C5CBD5;
+  --text-primary:#0E1323; --text-secondary:#707481; --text-tertiary:#9CA3AF;
+  --border-tertiary:#E7E7E7;
+  --green:#0F9960; --green-bg:#E8F6EF;
+  --amber:#B45309; --amber-bg:#FEF3C7;
+  --red:#C2333A;   --red-bg:#FDECEC;
+  --blue:#2A5BD7;  --blue-bg:#EFF2FF;
+  --shadow-btn:0px 1px 3px 0px rgba(166,175,195,.20);
+  --shadow-sm:0 1px 2px 0 rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--text-primary);
+  -webkit-font-smoothing:antialiased;font-size:14px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:inherit}
+.hide{display:none!important}
+.ico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;flex-shrink:0}
+input[type=checkbox]{width:15px;height:15px;accent-color:var(--primary);cursor:pointer;flex-shrink:0}
+
+/* nav */
+.nav{height:64px;border-bottom:1px solid var(--border-tertiary);display:flex;align-items:center;
+  gap:32px;padding:0 24px;position:sticky;top:0;background:#fff;z-index:40}
+.nav__logo{font-size:18px;font-weight:700;letter-spacing:-.5px;display:flex;align-items:center;gap:7px}
+.nav__logo span{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.nav__links{display:flex;gap:4px;flex:1}
+.nav__link{padding:7px 13px;border-radius:8px;font-size:14px;font-weight:500;
+  color:var(--text-secondary);text-decoration:none}
+.nav__link:hover{background:var(--secondary-lite)}
+.nav__link--on{background:var(--secondary);color:var(--text-primary);font-weight:600}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+
+/* demo switch - not part of the product */
+.demo{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-tertiary);
+  border:1px dashed var(--tertiary);border-radius:8px;padding:4px 8px}
+.demo b{font-weight:600;letter-spacing:.3px;text-transform:uppercase;font-size:10px}
+.demo select{border:none;background:none;font-family:inherit;font-size:11px;font-weight:600;
+  color:var(--text-secondary);cursor:pointer;outline:none}
+
+/* shell */
+.wrap{max-width:1640px;margin:0 auto;padding:24px 16px 100px}
+@media(min-width:1024px){.wrap{padding:36px 48px 110px}}
+.crumbs{font-size:12px;color:var(--text-secondary);margin-bottom:12px}
+.crumbs button:hover{text-decoration:underline;color:var(--text-primary)}
+h1{font-size:28px;letter-spacing:-1px;font-weight:700;line-height:1.15}
+@media(min-width:1024px){h1{font-size:36px;line-height:42px}}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+
+.btn{display:inline-flex;align-items:center;gap:7px;justify-content:center;font-size:14px;
+  font-weight:600;border-radius:8px;padding:9px 16px;white-space:nowrap;transition:background .15s}
+.btn--primary{background:var(--primary);color:#fff}
+.btn--primary:hover{background:var(--primary-hover)}
+.btn--primary:disabled{background:var(--secondary);color:var(--text-tertiary);cursor:not-allowed}
+.btn--ghost{border:1px solid var(--tertiary);background:#fff;box-shadow:var(--shadow-btn)}
+.btn--ghost:hover{background:var(--secondary-lite)}
+.btn--accent{background:var(--accent);color:#fff}
+.btn--sm{padding:6px 12px;font-size:13px;border-radius:7px}
+.btn--lg{padding:12px 22px;font-size:15px;border-radius:10px}
+
+/* stat cards */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:22px}
+@media(min-width:900px){.stats{grid-template-columns:repeat(5,1fr)}}
+.stats--6{grid-template-columns:repeat(2,1fr)}
+@media(min-width:900px){.stats--6{grid-template-columns:repeat(6,1fr)}}
+.stat{border:1px solid var(--border-tertiary);border-radius:12px;padding:15px 17px;background:#fff;
+  display:flex;flex-direction:column;gap:8px;min-width:0;box-shadow:var(--shadow-sm)}
+.stat__top{display:flex;align-items:center;gap:8px;color:var(--text-secondary)}
+.stat__label{font-size:12px;font-weight:600;letter-spacing:.2px;text-transform:uppercase}
+.stat__value{font-size:25px;font-weight:700;letter-spacing:-.8px;line-height:1}
+.stat__foot{font-size:12px;color:var(--text-secondary)}
+.stat__foot b{color:var(--text-primary);font-weight:600}
+.stat--locked{background:var(--secondary-3);border-style:dashed}
+.stat--locked .stat__value{color:var(--text-tertiary);font-size:19px;letter-spacing:-.4px}
+
+/* tabs */
+.tabrow{display:flex;align-items:center;width:100%;border-bottom:1px solid var(--tertiary);
+  margin-top:26px;position:relative}
+.tabbtn{padding:9px 24px;position:relative;font-size:14px;font-weight:500;
+  color:var(--text-primary);display:flex;align-items:center;gap:8px}
+.tabbtn--on{font-weight:700;color:var(--accent)}
+.tabbtn--on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent)}
+.tabbtn .n{font-size:11px;font-weight:600;background:var(--secondary-lite);color:var(--text-secondary);
+  border-radius:999px;padding:1px 7px}
+.tabbtn--on .n{background:var(--accent);color:#fff}
+
+/* filter bar */
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 14px}
+.spacer{flex:1}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--tertiary);border-radius:8px;
+  padding:8px 12px;min-width:220px;background:#fff}
+.search input{border:none;outline:none;font-size:13px;width:100%;font-family:inherit}
+.search input::placeholder{color:var(--text-tertiary)}
+.segs{display:flex;gap:2px;background:var(--secondary-lite);border-radius:9px;padding:3px}
+.seg{padding:6px 13px;border-radius:7px;font-size:13px;font-weight:600;color:var(--text-secondary)}
+.seg--on{background:#fff;color:var(--text-primary);box-shadow:var(--shadow-btn)}
+
+/* table: LISTINGS_VARIANT */
+.tablewrap{border:1px solid var(--border-tertiary);border-radius:12px;overflow:hidden;
+  background:#fff;box-shadow:var(--shadow-sm)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{text-align:center;font-size:12px;font-weight:600;color:var(--text-primary);padding:12px;
+  background:var(--secondary-5);border-bottom:1px solid var(--border-tertiary);
+  border-right:1px solid #E5E7EB;white-space:nowrap}
+thead th:last-child{border-right:none}
+tbody td{padding:8px 12px;font-size:12px;height:44px;vertical-align:middle;
+  border-bottom:1px solid var(--tertiary);border-right:1px solid var(--tertiary)}
+tbody td:last-child{border-right:none}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{cursor:pointer;transition:background .12s;background:#fff}
+tbody tr:hover td{background:var(--secondary-5)}
+tbody tr.is-sel td{background:var(--blue-bg)}
+tfoot td{padding:10px 12px;background:var(--secondary-5);font-size:12px;font-weight:600;
+  border-top:1px solid var(--border-tertiary)}
+.grouphead td{background:var(--secondary-lite);font-size:12px;font-weight:600;padding:7px 12px;
+  height:auto;color:var(--text-primary);border-right:none}
+.grouphead td span{font-weight:400;color:var(--text-secondary);margin-left:8px}
+.grouphead:hover td{background:var(--secondary-lite)}
+.cbcell{width:40px;text-align:center}
+
+/* the unfiled bucket reads as a destination, not a warning */
+tr.unfiled td{background:#FFFCF4}
+tr.unfiled:hover td{background:#FEF7E6}
+tr.unfiled td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
+
+.show{display:flex;align-items:center;gap:9px;min-width:0}
+.show__art{width:26px;height:26px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;font-size:10px;font-weight:700;color:#fff}
+.show__name{font-size:12px;font-weight:600;line-height:1.15}
+.show__meta{font-size:11px;color:var(--text-secondary);line-height:1.15}
+.money{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+.money__sub{font-size:11px;color:var(--text-secondary);font-weight:400;line-height:1.15}
+.dates{font-size:12px;font-variant-numeric:tabular-nums;line-height:1.15}
+.dates__sub{font-size:11px;color:var(--text-secondary);line-height:1.15}
+.meter{width:104px;height:6px;border-radius:99px;background:var(--secondary);overflow:hidden;margin:0 auto}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.meter--g i{background:var(--green)}
+
+/* inline campaign picker, right in the row */
+.csel{font-size:11.5px;font-weight:500;font-family:inherit;color:var(--text-primary);
+  border:1px solid transparent;border-radius:6px;padding:4px 22px 4px 8px;background:transparent;
+  -webkit-appearance:none;appearance:none;cursor:pointer;max-width:100%;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5.2 7.5 10 12.3l4.8-4.8' stroke='%23707481' stroke-width='1.8' fill='none' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 5px center;background-size:12px}
+.csel:hover{border-color:var(--tertiary);background-color:#fff}
+.csel:focus{outline:none;border-color:var(--primary);background-color:#fff}
+.csel--none{color:var(--amber);font-weight:600}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+  border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill--live{background:var(--green-bg);color:var(--green)}
+.pill--booked{background:var(--blue-bg);color:var(--blue)}
+.pill--action{background:var(--amber-bg);color:var(--amber)}
+.pill--pending{background:var(--secondary-lite);color:var(--text-secondary)}
+.pill--done{background:var(--secondary-lite);color:var(--text-secondary)}
+.pill--dead{background:var(--red-bg);color:var(--red)}
+.pill--plain{background:var(--secondary-lite);color:var(--text-secondary);font-weight:500}
+.pill--plain::before{display:none}
+.score{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+  font-variant-numeric:tabular-nums}
+.score i{width:8px;height:8px;border-radius:50%}
+.score--g{color:var(--green)} .score--g i{background:var(--green)}
+.score--a{color:var(--amber)} .score--a i{background:var(--amber)}
+.score--r{color:var(--red)}   .score--r i{background:var(--red)}
+.marks{display:flex;gap:10px;font-size:11px;color:var(--text-secondary);white-space:nowrap}
+.marks b{color:var(--text-primary);font-weight:600}
+.links{display:flex;gap:6px;align-items:center;justify-content:center}
+.iconbtn{width:26px;height:26px;border-radius:6px;border:1px solid var(--tertiary);display:flex;
+  align-items:center;justify-content:center;color:var(--text-secondary);background:#fff}
+.iconbtn:hover{background:var(--secondary-lite);color:var(--text-primary)}
+.rel{position:relative}
+.badge-dot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;
+  background:var(--accent);border:1.5px solid #fff}
+
+/* campaign header */
+.cmeta{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.cbudget{display:flex;align-items:baseline;gap:7px;font-size:13px}
+.cbudget b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.cbudget span{color:var(--text-secondary)}
+
+/* bulk action bar */
+.bulk{position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);z-index:44;
+  display:flex;align-items:center;gap:14px;background:var(--primary);color:#fff;
+  border-radius:12px;padding:11px 14px 11px 18px;box-shadow:0 12px 32px rgba(0,0,0,.26);
+  transition:transform .24s cubic-bezier(.32,.72,0,1),opacity .2s;
+  opacity:0;pointer-events:none}
+.bulk--on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.bulk__n{font-size:13px;font-weight:600;white-space:nowrap}
+.bulk__n s{display:block;text-decoration:none;font-size:11px;font-weight:400;opacity:.6}
+.bulk__div{width:1px;height:26px;background:rgba(255,255,255,.2)}
+.bulk select{font-family:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:7px 28px 7px 11px;
+  border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;
+  -webkit-appearance:none;appearance:none;outline:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5.2 7.5 10 12.3l4.8-4.8' stroke='white' stroke-width='1.8' fill='none' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 8px center;background-size:12px}
+.bulk select option{color:var(--text-primary)}
+.bulk__x{font-size:12.5px;font-weight:600;opacity:.7;padding:6px 4px}
+.bulk__x:hover{opacity:1}
+
+/* empty state */
+.zero{border:1px dashed var(--tertiary);border-radius:16px;background:var(--secondary-3);
+  padding:44px 32px;text-align:center;margin-top:24px}
+.zero__ic{width:52px;height:52px;border-radius:14px;background:#fff;border:1px solid var(--tertiary);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 16px;color:var(--text-secondary)}
+.zero h2{font-size:20px;font-weight:700;letter-spacing:-.4px}
+.zero p{font-size:13.5px;color:var(--text-secondary);max-width:520px;margin:9px auto 0;line-height:1.6}
+.zero__acts{display:flex;gap:10px;justify-content:center;margin-top:22px}
+.zero__peek{max-width:640px;margin:26px auto 0;text-align:left;border:1px solid var(--tertiary);
+  border-radius:12px;background:#fff;overflow:hidden}
+.zero__peekhead{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+  color:var(--text-secondary);padding:10px 14px;background:var(--secondary-5);
+  border-bottom:1px solid var(--tertiary);display:flex;align-items:center;justify-content:space-between}
+.zrow{display:flex;align-items:center;gap:10px;padding:9px 14px;font-size:12.5px;
+  border-bottom:1px solid var(--secondary-lite)}
+.zrow:last-child{border-bottom:none}
+.zrow .m{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* drawers */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;
+  transition:opacity .22s;z-index:50}
+.scrim--on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#fff;z-index:60;
+  transform:translateX(100%);transition:transform .26s cubic-bezier(.32,.72,0,1);
+  display:flex;flex-direction:column}
+.drawer--wide{width:min(680px,100%)}
+.drawer--on{transform:translateX(0)}
+.drawer__head{padding:20px 26px 16px;border-bottom:1px solid var(--border-tertiary)}
+.drawer__body{padding:22px 26px 30px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:24px}
+.drawer__foot{padding:14px 26px;border-top:1px solid var(--border-tertiary);display:flex;gap:10px;
+  align-items:center;background:#fff}
+.closebtn{width:34px;height:34px;border-radius:50%;background:var(--secondary-5);display:flex;
+  align-items:center;justify-content:center}
+.closebtn:hover{background:var(--secondary)}
+.sect__title{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--text-secondary);margin-bottom:11px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:9px 16px;font-size:13px}
+.kv dt{color:var(--text-secondary)}
+.kv dd{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.kv .tot{border-top:1px solid var(--secondary);padding-top:9px;margin-top:2px}
+.check{display:flex;flex-direction:column;gap:1px}
+.check__row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;
+  border-radius:9px}
+.check__row:hover{background:var(--secondary-lite)}
+.check__row .lbl{font-size:13.5px;font-weight:500;text-decoration:underline;text-underline-offset:2px}
+.check__row .arrow{margin-left:auto;color:var(--text-tertiary)}
+.check__row.is-todo .lbl{color:var(--text-secondary)}
+.tick{width:17px;height:17px;flex-shrink:0}
+.progress{height:6px;border-radius:99px;background:var(--secondary);overflow:hidden;margin:12px 0 4px}
+.progress i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.miniep{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;font-size:12.5px}
+.miniep:hover{background:var(--secondary-lite)}
+.miniep .d{color:var(--text-secondary);font-variant-numeric:tabular-nums;min-width:46px}
+.miniep .s{margin-left:auto}
+.note{display:flex;gap:9px;background:var(--secondary-lite);border-radius:12px;padding:11px 13px;
+  font-size:12.5px;line-height:1.45}
+.empty{border:1px dashed var(--tertiary);border-radius:12px;padding:44px 24px;text-align:center;
+  background:var(--secondary-3)}
+.empty h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.empty p{font-size:13px;color:var(--text-secondary);max-width:440px;margin:0 auto 16px;line-height:1.55}
+.hint{font-size:12px;color:var(--text-secondary);line-height:1.5}
+
+/* form bits */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:600;color:var(--text-secondary)}
+.field input,.field select{font-family:inherit;font-size:14px;border:1px solid var(--tertiary);
+  border-radius:9px;padding:10px 12px;outline:none;background:#fff;color:var(--text-primary);width:100%}
+.field input:focus,.field select:focus{border-color:var(--primary)}
+.field .help{font-size:11.5px;color:var(--text-tertiary);line-height:1.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.steps{display:flex;align-items:center;gap:8px;margin-top:12px}
+.stepdot{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--text-tertiary)}
+.stepdot i{width:20px;height:20px;border-radius:50%;background:var(--secondary);color:var(--text-secondary);
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-style:normal}
+.stepdot--on{color:var(--text-primary)}
+.stepdot--on i{background:var(--primary);color:#fff}
+.stepdot--done i{background:var(--green);color:#fff}
+.steps .sep{flex:1;height:1px;background:var(--tertiary);max-width:34px}
+
+/* booking picker */
+.pickgroup{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+  color:var(--text-secondary);padding:12px 2px 8px;display:flex;align-items:center;gap:8px}
+.pickgroup button{margin-left:auto;font-size:11px;font-weight:600;color:var(--accent);
+  text-transform:none;letter-spacing:0}
+.pick{display:flex;align-items:center;gap:11px;padding:9px 11px;border:1px solid var(--tertiary);
+  border-radius:10px;margin-bottom:7px;cursor:pointer;transition:border-color .12s,background .12s}
+.pick:hover{background:var(--secondary-5)}
+.pick.is-on{border-color:var(--primary);background:var(--secondary-5)}
+.pick__txt{min-width:0;flex:1}
+.pick__name{font-size:13px;font-weight:600;line-height:1.25;display:block}
+.pick__meta{font-size:11.5px;color:var(--text-secondary);line-height:1.3;margin-top:1px;display:block}
+.pick__from{font-size:10.5px;font-weight:600;color:var(--amber);background:var(--amber-bg);
+  border-radius:5px;padding:1px 6px;display:inline-block;margin-top:3px}
+.pick__m{text-align:right;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;flex-shrink:0}
+.pick__m s{display:block;font-size:10.5px;font-weight:400;color:var(--text-secondary);text-decoration:none}
+.tally{display:flex;align-items:center;gap:6px;font-size:12.5px;flex:1}
+.tally b{font-weight:700;font-variant-numeric:tabular-nums}
+.tally s{text-decoration:none;color:var(--text-secondary)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav__logo">SpotsNow<span></span></div>
+  <div class="nav__links">
+    <a class="nav__link" href="#">Marketplace</a>
+    <a class="nav__link" href="#">Media plans</a>
+    <a class="nav__link nav__link--on" href="#">Campaigns</a>
+    <a class="nav__link" href="#">Inbox</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="demo">
+      <b>Demo</b>
+      <select id="demoAccount">
+        <option value="brand">Brand account</option>
+        <option value="agency">Agency account</option>
+      </select>
+      <select id="demoState">
+        <option value="full">Has campaigns</option>
+        <option value="new">Just signed up</option>
+      </select>
+    </div>
+    <div class="avatar" id="avatar">LA</div>
+  </div>
+</nav>
+
+<!-- ═══ LEVEL 1 ═══ -->
+<div class="wrap" id="viewList">
+  <div class="crumbs"><button>Home</button> &nbsp;/&nbsp; Campaigns</div>
+  <div class="head">
+    <div><h1>Campaigns</h1></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn--ghost">Download report</button>
+      <button class="btn btn--primary" onclick="openCreate()">New campaign</button>
+    </div>
+  </div>
+
+  <div id="zeroWrap"></div>
+
+  <div id="listBody">
+    <div class="tabrow">
+      <button class="tabbtn tabbtn--on" data-ltab="campaigns">Campaigns <span class="n" id="nCamp"></span></button>
+      <button class="tabbtn" data-ltab="bookings">All bookings <span class="n" id="nAllBook"></span></button>
+    </div>
+
+    <div class="stats" id="listStats"></div>
+
+    <div id="paneCampaigns">
+      <div class="bar">
+        <div class="segs" id="cSegs">
+          <button class="seg seg--on" data-cfilter="">All</button>
+          <button class="seg" data-cfilter="active">Active</button>
+          <button class="seg" data-cfilter="upcoming">Upcoming</button>
+          <button class="seg" data-cfilter="complete">Completed</button>
+        </div>
+        <div class="spacer"></div>
+        <div class="search">
+          <svg class="ico" viewBox="0 0 24 24" style="color:var(--text-tertiary)"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg>
+          <input id="cq" placeholder="Search campaigns" />
+        </div>
+      </div>
+      <div class="tablewrap"><div class="scroll">
+        <table style="min-width:1120px">
+          <thead><tr>
+            <th style="width:270px">Campaign</th><th style="width:120px">Status</th>
+            <th style="width:170px">Flight</th><th style="width:70px">Shows</th>
+            <th style="width:80px">Bookings</th><th style="width:150px">Budget</th>
+            <th style="width:120px">Delivery</th><th style="width:110px">Tracking</th>
+          </tr></thead>
+          <tbody id="crows"></tbody>
+          <tfoot><tr><td colspan="5" id="cfootL"></td><td colspan="3" style="text-align:right" id="cfootR"></td></tr></tfoot>
+        </table>
+      </div></div>
+    </div>
+
+    <div id="paneBookingsAll" class="hide">
+      <div class="bar">
+        <div class="segs" id="aSegs">
+          <button class="seg seg--on" data-afilter="">All</button>
+          <button class="seg" data-afilter="unfiled">Not in a campaign</button>
+          <button class="seg" data-afilter="live">Live</button>
+          <button class="seg" data-afilter="action">Needs action</button>
+        </div>
+        <div class="spacer"></div>
+        <div class="search">
+          <svg class="ico" viewBox="0 0 24 24" style="color:var(--text-tertiary)"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg>
+          <input id="aq" placeholder="Search shows" />
+        </div>
+        <button class="btn btn--ghost btn--sm">Download CSV</button>
+      </div>
+      <div class="tablewrap"><div class="scroll">
+        <table style="min-width:1140px">
+          <thead><tr>
+            <th class="cbcell"><input type="checkbox" id="allCb" /></th>
+            <th style="width:220px">Show</th><th style="width:180px">Campaign</th>
+            <th style="width:140px">Placement</th><th style="width:160px">Run dates</th>
+            <th style="width:120px">Status</th><th style="width:110px">Paid</th>
+            <th style="width:80px">Reads</th>
+          </tr></thead>
+          <tbody id="arows"></tbody>
+          <tfoot><tr><td colspan="5" id="afootL"></td><td colspan="3" style="text-align:right" id="afootR"></td></tr></tfoot>
+        </table>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LEVEL 2 ═══ -->
+<div class="wrap hide" id="viewDetail">
+  <div class="crumbs">
+    <button onclick="showList()">Home</button> &nbsp;/&nbsp;
+    <button onclick="showList()">Campaigns</button> &nbsp;/&nbsp;
+    <span id="dcName" style="color:var(--text-primary)"></span>
+  </div>
+  <div class="head">
+    <div>
+      <h1 id="dcTitle"></h1>
+      <div class="cmeta">
+        <span class="pill" id="dcStatus"></span>
+        <span class="pill pill--plain" id="dcFlight"></span>
+        <span class="pill pill--plain" id="dcShows"></span>
+        <span class="pill pill--plain" id="dcClient"></span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+      <div class="cbudget"><b id="dcSpent"></b><span>spent of</span><b id="dcBudget"></b></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn--ghost btn--sm">Download report</button>
+        <button class="btn btn--primary btn--sm" id="addBookBtn">Add bookings</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabrow">
+    <button class="tabbtn tabbtn--on" data-tab="bookings">Bookings <span class="n" id="nBook"></span></button>
+    <button class="tabbtn" data-tab="performance">Performance</button>
+    <button class="tabbtn" data-tab="episodes">Episodes <span class="n" id="nEp"></span></button>
+  </div>
+
+  <div class="stats" id="tabStats"></div>
+
+  <div id="paneBookings">
+    <div class="bar">
+      <div class="segs" id="bookSegs">
+        <button class="seg seg--on" data-bfilter="">All</button>
+        <button class="seg" data-bfilter="live">Live</button>
+        <button class="seg" data-bfilter="action">Needs action</button>
+        <button class="seg" data-bfilter="done">Completed</button>
+      </div>
+      <div class="spacer"></div>
+      <div class="search">
+        <svg class="ico" viewBox="0 0 24 24" style="color:var(--text-tertiary)"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg>
+        <input id="bq" placeholder="Search shows" />
+      </div>
+    </div>
+    <div class="tablewrap"><div class="scroll">
+      <table style="min-width:1100px">
+        <thead><tr>
+          <th class="cbcell"><input type="checkbox" id="allCb2" /></th>
+          <th style="width:220px">Show</th><th style="width:140px">Placement</th>
+          <th style="width:160px">Run dates</th><th style="width:130px">Status</th>
+          <th style="width:110px">Paid</th><th style="width:80px">Reads</th>
+          <th style="width:100px">Open</th>
+        </tr></thead>
+        <tbody id="brows"></tbody>
+        <tfoot><tr><td colspan="4" id="bfootL"></td><td colspan="4" style="text-align:right" id="bfootR"></td></tr></tfoot>
+      </table>
+    </div></div>
+  </div>
+
+  <div id="panePerformance" class="hide"></div>
+
+  <div id="paneEpisodes" class="hide">
+    <div class="bar">
+      <div class="segs" id="epSegs">
+        <button class="seg seg--on" data-efilter="">All</button>
+        <button class="seg" data-efilter="issue">Issues</button>
+        <button class="seg" data-efilter="review">To review</button>
+        <button class="seg" data-efilter="ok">Cleared</button>
+      </div>
+      <div class="spacer"></div>
+      <div class="search">
+        <svg class="ico" viewBox="0 0 24 24" style="color:var(--text-tertiary)"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg>
+        <input id="eq" placeholder="Search episodes" />
+      </div>
+    </div>
+    <div class="tablewrap"><div class="scroll">
+      <table style="min-width:1080px">
+        <thead><tr>
+          <th style="width:220px">Show</th><th style="width:250px">Episode</th>
+          <th style="width:100px">Aired</th><th style="width:120px">Placement</th>
+          <th style="width:90px">Score</th><th style="width:210px">Read quality</th>
+          <th style="width:110px">Air check</th>
+        </tr></thead>
+        <tbody id="erows"></tbody>
+        <tfoot><tr><td colspan="4" id="efootL"></td><td colspan="3" style="text-align:right" id="efootR"></td></tr></tfoot>
+      </table>
+    </div></div>
+  </div>
+</div>
+
+<!-- bulk move bar -->
+<div class="bulk" id="bulk">
+  <div class="bulk__n"><span id="bulkN"></span><s id="bulkSum"></s></div>
+  <div class="bulk__div"></div>
+  <span style="font-size:12.5px;opacity:.75">Move to</span>
+  <select id="bulkTarget"></select>
+  <button class="bulk__x" id="bulkClear">Clear</button>
+</div>
+
+<!-- booking drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer__head">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
+      <div class="show">
+        <div class="show__art" id="dArt" style="width:34px;height:34px;border-radius:8px;font-size:12px"></div>
+        <div><div class="show__name" style="font-size:16px" id="dName"></div>
+          <div class="show__meta" id="dMeta" style="margin-top:3px"></div></div>
+      </div>
+      <button class="closebtn" id="closeBtn"><svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="m6 6 12 12M18 6 6 18" stroke-linecap="round" stroke-width="2"/></svg></button>
+    </div>
+    <div style="margin-top:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span id="dStatus" class="pill"></span>
+      <span class="pill pill--plain" id="dDates"></span>
+    </div>
+  </div>
+  <div class="drawer__body">
+    <div>
+      <div class="sect__title">Campaign</div>
+      <div class="field">
+        <select id="dCampSel"></select>
+        <div class="help">Moving a booking takes its spend and its reads with it. A booking sits in one
+        campaign only, so nothing is ever counted twice.</div>
+      </div>
+    </div>
+    <div>
+      <div class="sect__title">Delivery checklist</div>
+      <div class="progress"><i id="dProgress"></i></div>
+      <div class="check" id="dCheck"></div>
+    </div>
+    <div id="dEpWrap">
+      <div class="sect__title">Reads</div>
+      <div id="dEps"></div>
+    </div>
+    <div>
+      <div class="sect__title">Cost</div>
+      <dl class="kv" id="dCost"></dl>
+    </div>
+    <div class="note">
+      <svg class="ico" viewBox="0 0 24 24" style="color:var(--text-secondary)"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg>
+      <div id="dNote"></div>
+    </div>
+  </div>
+  <div class="drawer__foot">
+    <button class="btn btn--primary" style="flex:1">
+      <svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/></svg>
+      Open conversation</button>
+    <button class="btn btn--ghost">Show page</button>
+  </div>
+</aside>
+
+<!-- create / add-bookings drawer -->
+<div class="scrim" id="scrim2"></div>
+<aside class="drawer drawer--wide" id="cdrawer">
+  <div class="drawer__head">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
+      <div>
+        <h2 style="font-size:20px;font-weight:700;letter-spacing:-.4px" id="cdTitle">New campaign</h2>
+        <div class="steps" id="cdSteps">
+          <span class="stepdot stepdot--on" id="sd1"><i>1</i>Details</span>
+          <span class="sep"></span>
+          <span class="stepdot" id="sd2"><i>2</i>Add bookings</span>
+        </div>
+      </div>
+      <button class="closebtn" id="closeBtn2"><svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="m6 6 12 12M18 6 6 18" stroke-linecap="round" stroke-width="2"/></svg></button>
+    </div>
+  </div>
+  <div class="drawer__body" id="cdBody"></div>
+  <div class="drawer__foot" id="cdFoot"></div>
+</aside>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   Campaign 1 ── n Booking 1 ── n Episode
+
+   Two changes this build assumes:
+
+   1. A campaign no longer needs a pixel to exist. Today
+      CreateCampaignPayload requires pixelId and the form hard
+      blocks on `canSubmit = !!pixelId`, so a brand with no
+      tracking cannot create the object we use to set up
+      tracking. Pixel becomes an attribute you attach later.
+
+   2. A booking carries a nullable campaignId. Shows are bought
+      before campaigns exist, so "not in a campaign" is a real
+      first-class state with its own bucket, and filing is a
+      bulk operation rather than a wizard you complete up front.
+   ═══════════════════════════════════════════════════════════ */
+
+const COLORS = ["#17212B","#FF6267","#2A5BD7","#0F9960","#B45309","#6D28D9","#0891B2","#BE185D"];
+const CLIENTS = { la:"Long Angle", vm:"Vimergy", ph:"Phenom" };
+
+let CAMPAIGNS = [
+  { id:"c1", client:"la", name:"Q3 Awareness Push", state:"active",
+    start:"Aug 4", end:"Oct 20, 2026", budget:45000, pixel:false, goal:1200000 },
+  { id:"c2", client:"la", name:"July Test", state:"complete",
+    start:"Jun 2", end:"Aug 11, 2026", budget:25000, pixel:true, goal:620000 },
+  { id:"c3", client:"vm", name:"Fall Launch", state:"upcoming",
+    start:"Sep 15", end:"Nov 3, 2026", budget:20000, pixel:false, goal:480000 },
+];
+
+/* c is nullable: null means bought but not filed yet */
+const BOOKINGS = [
+  { id:"b1", c:"c1", show:"Disorder", host:"Jason Pack", pos:"Mid-roll", len:"60s", type:"Baked-in",
+    start:"Aug 4", end:"Sep 1, 2026", weeks:4, status:"live", amount:8400, captured:8400, cpm:32,
+    creative:1, tracking:1, brandInfo:1, paid:1, unread:2,
+    note:"Airing now. The host confirmed the read for the week of Aug 18." },
+  { id:"b2", c:"c1", show:"Disorder", host:"Jason Pack", pos:"Pre-roll", len:"30s", type:"DAI",
+    start:"Aug 4", end:"Sep 1, 2026", weeks:4, status:"live", amount:3100, captured:3100, cpm:24,
+    creative:1, tracking:1, brandInfo:1, paid:1, unread:0,
+    note:"Airing now, dynamically inserted across the back catalogue." },
+  { id:"b3", c:"c1", show:"The Prof G Pod", host:"Scott Galloway", pos:"Mid-roll", len:"60s", type:"Baked-in",
+    start:"Sep 8", end:"Oct 6, 2026", weeks:4, status:"action", amount:11500, captured:0, cpm:41,
+    creative:0, tracking:1, brandInfo:1, paid:1, unread:1,
+    note:"The show is waiting on your talking points before they can schedule the read." },
+  { id:"b5", c:"c1", show:"Animal Spirits", host:"Ben & Michael", pos:"Mid-roll", len:"30s", type:"DAI",
+    start:"Aug 11", end:"Sep 8, 2026", weeks:4, status:"live", amount:2900, captured:2900, cpm:22,
+    creative:1, tracking:1, brandInfo:1, paid:1, unread:0, note:"Airing now." },
+  { id:"b6", c:"c1", show:"Animal Spirits", host:"Ben & Michael", pos:"Post-roll", len:"30s", type:"DAI",
+    start:"Aug 11", end:"Sep 8, 2026", weeks:4, status:"live", amount:1400, captured:1400, cpm:14,
+    creative:1, tracking:1, brandInfo:1, paid:1, unread:0, note:"Airing now." },
+
+  { id:"b9", c:"c2", show:"Acquired", host:"Ben & David", pos:"Mid-roll", len:"60s", type:"Baked-in",
+    start:"Jul 7", end:"Aug 4, 2026", weeks:4, status:"done", amount:9800, captured:9800, cpm:38,
+    creative:1, tracking:1, brandInfo:1, paid:1, unread:0, note:"Completed. All four reads delivered." },
+  { id:"b10", c:"c2", show:"Odd Lots", host:"Joe & Tracy", pos:"Mid-roll", len:"60s", type:"Baked-in",
+    start:"Jun 2", end:"Jun 30, 2026", weeks:4, status:"done", amount:7300, captured:7300, cpm:36,
+    creative:1, tracking:1, brandInfo:1, paid:1, unread:0, note:"Completed in June." },
+  { id:"b11", c:"c2", show:"The Meb Faber Show", host:"Meb Faber", pos:"Mid-roll", len:"60s", type:"Baked-in",
+    start:"Jul 14", end:"Aug 11, 2026", weeks:4, status:"done", amount:3900, captured:3900, cpm:28,
+    creative:1, tracking:1, brandInfo:1, paid:1, unread:0, note:"Completed in August." },
+
+  { id:"b12", c:"c3", show:"The Compound", host:"Josh Brown", pos:"Mid-roll", len:"60s", type:"Baked-in",
+    start:"Sep 15", end:"Oct 13, 2026", weeks:4, status:"pending", amount:5400, captured:0, cpm:30,
+    creative:0, tracking:0, brandInfo:0, paid:0, unread:0, note:"Waiting on the show to accept." },
+  { id:"b13", c:"c3", show:"Capital Allocators", host:"Ted Seides", pos:"Mid-roll", len:"60s", type:"Baked-in",
+    start:"Oct 6", end:"Nov 3, 2026", weeks:4, status:"action", amount:4200, captured:0, cpm:33,
+    creative:1, tracking:0, brandInfo:0, paid:1, unread:1,
+    note:"Add tracking and brand info so the host can prepare the read." },
+
+  /* bought in the marketplace, never filed */
+  { id:"b4", c:null, show:"Invest Like the Best", host:"Patrick O'Shaughnessy", pos:"Mid-roll", len:"60s", type:"Baked-in",
+    start:"Sep 1", end:"Sep 29, 2026", weeks:4, status:"booked", amount:6200, captured:0, cpm:35,
+    creative:1, tracking:0, brandInfo:1, paid:1, unread:0, note:"Booked and paid. Not in a campaign yet." },
+  { id:"b7", c:null, show:"Business Breakdowns", host:"Zack Fuss", pos:"Pre-roll", len:"30s", type:"DAI",
+    start:"Aug 18", end:"Sep 15, 2026", weeks:4, status:"live", amount:2300, captured:2300, cpm:19,
+    creative:1, tracking:1, brandInfo:1, paid:1, unread:0, note:"Airing now." },
+  { id:"b8", c:null, show:"Business Breakdowns", host:"Zack Fuss", pos:"Mid-roll", len:"60s", type:"Baked-in",
+    start:"Sep 22", end:"Oct 20, 2026", weeks:4, status:"booked", amount:4900, captured:0, cpm:34,
+    creative:1, tracking:1, brandInfo:1, paid:1, unread:0, note:"Booked and paid." },
+
+  { id:"b14", c:null, show:"Masters in Business", host:"Barry Ritholtz", pos:"Mid-roll", len:"60s", type:"Baked-in",
+    start:"-", end:"-", weeks:0, status:"dead", amount:0, captured:0, cpm:0,
+    creative:0, tracking:0, brandInfo:0, paid:0, unread:0, note:"Declined by the show. Never charged." },
+];
+
+const EPISODES = [
+  { b:"b1", title:"The Libya file, one year on", date:"Aug 6", score:93, load:"up", read:"up", place:"up", state:"ok" },
+  { b:"b1", title:"Why the ceasefire held", date:"Aug 13", score:88, read:"up", load:"up", place:"flat", state:"ok" },
+  { b:"b1", title:"Sanctions and the shadow fleet", date:"Aug 20", score:61, read:"flat", load:"down", place:"flat", state:"issue" },
+  { b:"b2", title:"The Libya file, one year on", date:"Aug 6", score:90, read:"up", load:"up", place:"up", state:"ok" },
+  { b:"b2", title:"Why the ceasefire held", date:"Aug 13", score:84, read:"up", load:"flat", place:"up", state:"review" },
+  { b:"b5", title:"The everything rally", date:"Aug 13", score:95, read:"up", load:"up", place:"up", state:"ok" },
+  { b:"b5", title:"Housing is still stuck", date:"Aug 20", score:79, read:"up", load:"flat", place:"flat", state:"review" },
+  { b:"b6", title:"The everything rally", date:"Aug 13", score:71, read:"flat", load:"flat", place:"down", state:"issue" },
+  { b:"b7", title:"Breaking down Costco", date:"Aug 20", score:92, read:"up", load:"up", place:"up", state:"ok" },
+  { b:"b9", title:"Nvidia, part two", date:"Jul 10", score:97, read:"up", load:"up", place:"up", state:"ok" },
+  { b:"b9", title:"The Rolex episode", date:"Jul 17", score:94, read:"up", load:"up", place:"up", state:"ok" },
+  { b:"b9", title:"Hermes", date:"Jul 24", score:91, read:"up", load:"up", place:"flat", state:"ok" },
+  { b:"b9", title:"Novo Nordisk", date:"Jul 31", score:89, read:"up", load:"flat", place:"up", state:"ok" },
+  { b:"b10", title:"The carry trade unwind", date:"Jun 5", score:86, read:"up", load:"up", place:"flat", state:"ok" },
+  { b:"b10", title:"What copper is telling us", date:"Jun 12", score:58, read:"down", load:"flat", place:"down", state:"issue" },
+  { b:"b10", title:"The great Treasury refill", date:"Jun 19", score:90, read:"up", load:"up", place:"up", state:"ok" },
+  { b:"b11", title:"Trend following in 2026", date:"Jul 17", score:88, read:"up", load:"up", place:"flat", state:"ok" },
+  { b:"b11", title:"The case for cash", date:"Jul 24", score:82, read:"up", load:"flat", place:"flat", state:"review" },
+];
+
+const STATUS = {
+  live:{label:"Live",cls:"pill--live"}, booked:{label:"Booked",cls:"pill--booked"},
+  action:{label:"Needs action",cls:"pill--action"}, pending:{label:"Awaiting show",cls:"pill--pending"},
+  done:{label:"Completed",cls:"pill--done"}, dead:{label:"Declined",cls:"pill--dead"},
+};
+const CSTATUS = {
+  active:{label:"Live",cls:"pill--live"}, upcoming:{label:"Upcoming",cls:"pill--booked"},
+  complete:{label:"Completed",cls:"pill--done"}, draft:{label:"Draft",cls:"pill--pending"},
+};
+
+const money = n => "$" + n.toLocaleString("en-US");
+const short = n => n >= 1000 ? Math.round(n/1000)+"K" : String(n);
+const initials = s => s.replace(/^The /,"").split(" ").slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const colorFor = s => COLORS[[...s].reduce((a,c)=>a+c.charCodeAt(0),0) % COLORS.length];
+const live = b => b.status !== "dead";
+const epsOf = id => EPISODES.filter(e => e.b === id);
+const byId = id => BOOKINGS.find(b => b.id === id);
+const campById = id => CAMPAIGNS.find(c => c.id === id);
+const scoreCls = s => s >= 85 ? "score--g" : s >= 75 ? "score--a" : "score--r";
+
+function blockers(b){
+  if (b.status === "dead" || b.status === "done" || b.status === "pending") return [];
+  const out = [];
+  if (!b.creative) out.push("Talking points");
+  if (!b.tracking) out.push("Tracking");
+  if (!b.brandInfo) out.push("Brand info");
+  return out;
+}
+const needsAction = b => blockers(b).length > 0;
+const statusOf = b => needsAction(b) ? STATUS.action : STATUS[b.status];
+
+let account = "brand", demoState = "full", stash = null;
+const visibleCampaigns = () => account === "agency" ? CAMPAIGNS : CAMPAIGNS.filter(c => c.client === "la");
+const visibleBookings = () => account === "agency"
+  ? BOOKINGS : BOOKINGS.filter(b => !b.c || campById(b.c)?.client === "la");
+const bookingsOf = cid => BOOKINGS.filter(b => b.c === cid);
+const unfiled = () => visibleBookings().filter(b => !b.c && live(b));
+
+let currentCampaign = null, tab = "bookings", ltab = "campaigns";
+const sel = new Set();
+
+/* ══ level 1 ══ */
+function stat(label, value, foot, path){
+  return `<div class="stat"><div class="stat__top"><svg class="ico" viewBox="0 0 24 24">${path}</svg>
+    <div class="stat__label">${label}</div></div>
+    <div class="stat__value">${value}</div><div class="stat__foot">${foot}</div></div>`;
+}
+
+function renderListStats(){
+  const bs = visibleBookings().filter(live), cs = visibleCampaigns();
+  const captured = bs.reduce((a,b)=>a+b.captured,0);
+  const auth = bs.filter(b=>b.paid&&!b.captured).reduce((a,b)=>a+b.amount,0);
+  const uf = unfiled();
+  document.getElementById("listStats").innerHTML =
+    stat("Total spend", money(captured+auth),
+      `<b>${money(captured)}</b> captured &middot; <b>${money(auth)}</b> authorized`,
+      `<path d="M12 2v20M17 5.5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke-linecap="round"/>`) +
+    stat("Campaigns", cs.length, `<b>${cs.filter(c=>c.state==="active").length}</b> live now`,
+      `<path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/>`) +
+    stat("Bookings", bs.length, `across <b>${new Set(bs.map(b=>b.show)).size} shows</b>`,
+      `<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2" stroke-linecap="round"/>`) +
+    (uf.length
+      ? `<div class="stat" style="border-color:#F0D9A8;background:#FFFCF4">
+           <div class="stat__top" style="color:var(--amber)">
+             <svg class="ico" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h9A1.5 1.5 0 0 1 21 10v7.5A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5Z"/></svg>
+             <div class="stat__label">Not in a campaign</div></div>
+           <div class="stat__value">${uf.length}</div>
+           <div class="stat__foot"><b>${money(uf.reduce((a,b)=>a+b.amount,0))}</b> unattributed</div></div>`
+      : stat("Reads aired", EPISODES.filter(e => visibleBookings().some(b=>b.id===e.b)).length,
+          "all logged", `<path d="M12 3v10.5M12 18.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5ZM8 6h8" stroke-linecap="round"/>`)) +
+    `<div class="stat stat--locked">
+       <div class="stat__top"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+         <div class="stat__label">Tracking</div></div>
+       <div class="stat__value">${cs.filter(c=>c.pixel).length} of ${cs.length} live</div>
+       <div class="stat__foot"><a href="#" style="color:var(--accent);font-weight:600;text-decoration:none">Set up a pixel &rarr;</a></div>
+     </div>`;
+}
+
+function campRowHTML(c){
+  const bs = bookingsOf(c.id).filter(live);
+  const spent = bs.reduce((a,b)=>a+b.amount,0);
+  const pctv = c.budget ? Math.min(100, Math.round(spent/c.budget*100)) : 0;
+  const eps = bs.flatMap(b => epsOf(b.id)).length;
+  const del = bs.length ? Math.round(eps/(bs.length*4)*100) : 0;
+  const st = CSTATUS[c.state];
+  return `<tr data-c="${c.id}">
+    <td><div style="font-size:12.5px;font-weight:600">${c.name}</div>
+      <div class="show__meta">${bs.length} booking${bs.length===1?"":"s"} &middot; ${eps} read${eps===1?"":"s"}</div></td>
+    <td style="text-align:center"><span class="pill ${st.cls}">${st.label}</span></td>
+    <td style="text-align:center"><div class="dates">${c.start} - ${c.end}</div></td>
+    <td style="text-align:center">${new Set(bs.map(b=>b.show)).size}</td>
+    <td style="text-align:center">${bs.length}</td>
+    <td><div class="money">${money(spent)} <span class="money__sub">of ${money(c.budget)}</span></div>
+      <div class="meter" style="margin:4px 0 0"><i style="width:${pctv}%"></i></div></td>
+    <td style="text-align:center"><div class="dates">${del}%</div>
+      <div class="meter meter--g" style="margin-top:4px"><i style="width:${Math.min(100,del)}%"></i></div></td>
+    <td style="text-align:center">${c.pixel
+      ? `<span class="pill pill--live">Pixel on</span>`
+      : `<span class="pill pill--plain">Not set up</span>`}</td></tr>`;
+}
+
+function renderCampaigns(){
+  const q = document.getElementById("cq").value.trim().toLowerCase();
+  const f = document.querySelector("#cSegs .seg--on").dataset.cfilter;
+  const rows = visibleCampaigns()
+    .filter(c => !f || c.state === f)
+    .filter(c => !q || c.name.toLowerCase().includes(q));
+  const uf = unfiled();
+  let html = "";
+
+  if (uf.length && !f && !q){
+    html += `<tr class="unfiled" data-unfiled="1">
+      <td><div style="font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:7px">
+        <svg class="ico" style="width:14px;height:14px;color:var(--amber)" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h9A1.5 1.5 0 0 1 21 10v7.5A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5Z"/></svg>
+        Not in a campaign</div>
+        <div class="show__meta">Bought in the marketplace, not filed yet</div></td>
+      <td style="text-align:center"><span class="pill pill--action">Needs filing</span></td>
+      <td style="text-align:center"><span style="color:var(--text-tertiary)">-</span></td>
+      <td style="text-align:center">${new Set(uf.map(b=>b.show)).size}</td>
+      <td style="text-align:center">${uf.length}</td>
+      <td><div class="money">${money(uf.reduce((a,b)=>a+b.amount,0))}</div>
+        <div class="money__sub">no budget to sit against</div></td>
+      <td style="text-align:center"><span style="color:var(--text-tertiary)">-</span></td>
+      <td style="text-align:center"><span class="pill pill--dead">No attribution</span></td></tr>`;
+  }
+
+  if (account === "agency"){
+    [...new Set(rows.map(c => c.client))].forEach(cl => {
+      const cr = rows.filter(c => c.client === cl);
+      const spend = cr.flatMap(c => bookingsOf(c.id).filter(live)).reduce((a,b)=>a+b.amount,0);
+      html += `<tr class="grouphead"><td colspan="8">${CLIENTS[cl]}
+        <span>${cr.length} campaign${cr.length===1?"":"s"} &middot; ${money(spend)}</span></td></tr>`;
+      html += cr.map(campRowHTML).join("");
+    });
+  } else {
+    html += rows.map(campRowHTML).join("");
+  }
+
+  document.getElementById("crows").innerHTML = html ||
+    `<tr><td colspan="8" style="padding:38px;text-align:center;color:var(--text-secondary)">No campaigns match</td></tr>`;
+  const spent = rows.flatMap(c => bookingsOf(c.id).filter(live)).reduce((a,b)=>a+b.amount,0);
+  document.getElementById("cfootL").textContent = `${rows.length} campaign${rows.length===1?"":"s"}`;
+  document.getElementById("cfootR").textContent =
+    `${money(spent)} of ${money(rows.reduce((a,c)=>a+c.budget,0))}`;
+  document.getElementById("nCamp").textContent = visibleCampaigns().length;
+
+  document.querySelectorAll("#crows tr[data-c]").forEach(tr =>
+    tr.addEventListener("click", () => showDetail(tr.dataset.c)));
+  const ufRow = document.querySelector("#crows tr[data-unfiled]");
+  if (ufRow) ufRow.addEventListener("click", () => {
+    setLTab("bookings");
+    document.querySelectorAll("#aSegs .seg").forEach(s =>
+      s.classList.toggle("seg--on", s.dataset.afilter === "unfiled"));
+    renderAllBookings();
+  });
+}
+
+function campaignOptions(currentId){
+  return `<option value=""${!currentId?" selected":""}>Not in a campaign</option>` +
+    visibleCampaigns().map(c =>
+      `<option value="${c.id}"${c.id===currentId?" selected":""}>${c.name}</option>`).join("");
+}
+
+function bookingRowHTML(b, opts){
+  const st = statusOf(b), eps = epsOf(b.id);
+  const cb = opts.select
+    ? `<td class="cbcell"><input type="checkbox" data-cb="${b.id}" ${sel.has(b.id)?"checked":""}></td>` : "";
+  const campCell = opts.campaign
+    ? `<td><select class="csel ${b.c?"":"csel--none"}" data-move="${b.id}">${campaignOptions(b.c)}</select></td>` : "";
+  const openCell = opts.open
+    ? `<td><div class="links">
+        <span class="rel"><button class="iconbtn"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/></svg></button>
+        ${b.unread?'<i class="badge-dot"></i>':""}</span>
+        <button class="iconbtn"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M14 3v5h5M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/></svg></button>
+        <button class="iconbtn"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-width="2"/></svg></button>
+      </div></td>` : "";
+  return `<tr data-b="${b.id}" class="${sel.has(b.id)?"is-sel":""}${!b.c&&live(b)?" unfiled":""}">
+    ${cb}
+    <td><div class="show">
+      <div class="show__art" style="background:${colorFor(b.show)}">${initials(b.show)}</div>
+      <div style="min-width:0"><div class="show__name">${b.show}</div>
+        <div class="show__meta">${b.host}</div></div></div></td>
+    ${campCell}
+    <td><div style="font-size:12px;font-weight:500;line-height:1.15">${b.pos} &middot; ${b.len}</div>
+      <div class="show__meta">${b.type}${b.cpm?` &middot; $${b.cpm} CPM`:""}</div></td>
+    <td style="text-align:center"><div class="dates">${b.start}${b.end!=="-"?" - "+b.end:""}</div>
+      <div class="dates__sub">${b.weeks?b.weeks+" weeks":"-"}</div></td>
+    <td style="text-align:center"><span class="pill ${st.cls}">${st.label}</span></td>
+    <td style="text-align:right"><div class="money">${b.amount?money(b.captured||b.amount):"-"}</div>
+      <div class="money__sub">${b.amount?(b.captured?"captured":"authorized"):"not charged"}</div></td>
+    <td style="text-align:center">${b.weeks?`<span style="font-weight:600">${eps.length}</span>
+      <span class="money__sub">of ${b.weeks}</span>`:`<span style="color:var(--text-tertiary)">-</span>`}</td>
+    ${openCell}</tr>`;
+}
+
+function renderAllBookings(){
+  const q = document.getElementById("aq").value.trim().toLowerCase();
+  const f = document.querySelector("#aSegs .seg--on").dataset.afilter;
+  const rows = visibleBookings().filter(live)
+    .filter(b => f === "unfiled" ? !b.c : true)
+    .filter(b => !f || f === "unfiled" || (f === "action" ? needsAction(b) : b.status === f))
+    .filter(b => !q || b.show.toLowerCase().includes(q) || b.host.toLowerCase().includes(q));
+
+  document.getElementById("arows").innerHTML =
+    rows.map(b => bookingRowHTML(b, {select:true, campaign:true})).join("") ||
+    `<tr><td colspan="8" style="padding:38px;text-align:center;color:var(--text-secondary)">Nothing here</td></tr>`;
+  document.getElementById("afootL").textContent =
+    `${rows.length} booking${rows.length===1?"":"s"} · ${new Set(rows.map(b=>b.show)).size} shows`;
+  document.getElementById("afootR").textContent = money(rows.reduce((a,b)=>a+b.amount,0));
+  document.getElementById("nAllBook").textContent = visibleBookings().filter(live).length;
+  wireBookingRows("#arows");
+}
+
+function wireBookingRows(scope){
+  document.querySelectorAll(scope + " tr[data-b]").forEach(tr =>
+    tr.addEventListener("click", e => {
+      if (e.target.closest("input,select,button")) return;
+      openBooking(tr.dataset.b);
+    }));
+  document.querySelectorAll(scope + " [data-cb]").forEach(cb =>
+    cb.addEventListener("change", () => {
+      cb.checked ? sel.add(cb.dataset.cb) : sel.delete(cb.dataset.cb);
+      syncBulk(); refreshRowSel();
+    }));
+  document.querySelectorAll(scope + " [data-move]").forEach(s =>
+    s.addEventListener("change", () => move([s.dataset.move], s.value || null)));
+}
+
+function refreshRowSel(){
+  document.querySelectorAll("tr[data-b]").forEach(tr =>
+    tr.classList.toggle("is-sel", sel.has(tr.dataset.b)));
+}
+
+/* the one move operation every surface calls */
+function move(ids, target){
+  ids.forEach(id => { const b = byId(id); if (b) b.c = target; });
+  sel.clear(); syncBulk();
+  renderZero();
+  if (!visibleCampaigns().length) return;
+  renderListStats();
+  renderCampaigns();
+  if (ltab === "bookings") renderAllBookings();
+  if (currentCampaign && campById(currentCampaign.id)) showDetail(currentCampaign.id);
+}
+
+function syncBulk(){
+  const el = document.getElementById("bulk");
+  el.classList.toggle("bulk--on", sel.size > 0);
+  if (!sel.size) return;
+  const bs = [...sel].map(byId);
+  document.getElementById("bulkN").textContent = `${sel.size} booking${sel.size===1?"":"s"} selected`;
+  document.getElementById("bulkSum").textContent =
+    `${money(bs.reduce((a,b)=>a+b.amount,0))} · ${new Set(bs.map(b=>b.show)).size} shows`;
+  document.getElementById("bulkTarget").innerHTML =
+    `<option value="" disabled selected>Choose campaign</option>` +
+    visibleCampaigns().map(c => `<option value="${c.id}">${c.name}</option>`).join("") +
+    `<option value="__none">Remove from campaign</option>` +
+    `<option value="__new">+ New campaign from selection</option>`;
+}
+function clearSel(){
+  sel.clear(); syncBulk(); refreshRowSel();
+  document.querySelectorAll("[data-cb]").forEach(cb => cb.checked = false);
+  const a = document.getElementById("allCb"), b = document.getElementById("allCb2");
+  if (a) a.checked = false; if (b) b.checked = false;
+}
+
+/* ══ level 2 ══ */
+function showList(){
+  currentCampaign = null;
+  document.getElementById("viewList").classList.remove("hide");
+  document.getElementById("viewDetail").classList.add("hide");
+  clearSel(); window.scrollTo(0,0);
+}
+
+function setLTab(name){
+  ltab = name;
+  document.querySelectorAll("[data-ltab]").forEach(t =>
+    t.classList.toggle("tabbtn--on", t.dataset.ltab === name));
+  document.getElementById("paneCampaigns").classList.toggle("hide", name !== "campaigns");
+  document.getElementById("paneBookingsAll").classList.toggle("hide", name !== "bookings");
+  clearSel();
+  name === "bookings" ? renderAllBookings() : renderCampaigns();
+}
+
+function showDetail(cid){
+  currentCampaign = campById(cid);
+  const c = currentCampaign, bs = bookingsOf(cid).filter(live);
+  const eps = bs.flatMap(b => epsOf(b.id)), st = CSTATUS[c.state];
+  document.getElementById("dcName").textContent = c.name;
+  document.getElementById("dcTitle").textContent = c.name;
+  document.getElementById("dcStatus").className = "pill " + st.cls;
+  document.getElementById("dcStatus").textContent = st.label;
+  document.getElementById("dcFlight").textContent = `${c.start} - ${c.end}`;
+  document.getElementById("dcShows").textContent = `${new Set(bs.map(b=>b.show)).size} shows`;
+  const cl = document.getElementById("dcClient");
+  cl.classList.toggle("hide", account !== "agency");
+  cl.textContent = CLIENTS[c.client] || "";
+  document.getElementById("dcSpent").textContent = money(bs.reduce((a,b)=>a+b.amount,0));
+  document.getElementById("dcBudget").textContent = money(c.budget);
+  document.getElementById("nBook").textContent = bs.length;
+  document.getElementById("nEp").textContent = eps.length;
+  document.getElementById("viewList").classList.add("hide");
+  document.getElementById("viewDetail").classList.remove("hide");
+  setTab(tab);
+  window.scrollTo(0,0);
+}
+
+function setTab(name){
+  tab = name;
+  document.querySelectorAll("[data-tab]").forEach(t =>
+    t.classList.toggle("tabbtn--on", t.dataset.tab === name));
+  ["Bookings","Performance","Episodes"].forEach(p =>
+    document.getElementById("pane"+p).classList.toggle("hide", p.toLowerCase() !== name));
+  renderTabStats();
+  if (name === "bookings") renderBookings();
+  if (name === "episodes") renderEpisodes();
+  if (name === "performance") renderPerformance();
+}
+
+function renderTabStats(){
+  const c = currentCampaign, bs = bookingsOf(c.id).filter(live);
+  const eps = bs.flatMap(b => epsOf(b.id));
+  const el = document.getElementById("tabStats");
+  el.className = "stats";
+  if (tab === "bookings"){
+    const captured = bs.reduce((a,b)=>a+b.captured,0);
+    const auth = bs.filter(b=>b.paid&&!b.captured).reduce((a,b)=>a+b.amount,0);
+    const na = bs.filter(needsAction);
+    el.innerHTML =
+      stat("Spend", money(captured+auth), `<b>${money(captured)}</b> captured`,
+        `<path d="M12 2v20M17 5.5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke-linecap="round"/>`) +
+      stat("Bookings", bs.length, `across <b>${new Set(bs.map(b=>b.show)).size} shows</b>`,
+        `<path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/>`) +
+      stat("Live", bs.filter(b=>b.status==="live").length,
+        `<b>${bs.filter(b=>b.status==="booked").length}</b> booked, not yet aired`,
+        `<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2" stroke-linecap="round"/>`) +
+      stat("Needs action", na.length,
+        na.length ? na.flatMap(blockers).slice(0,2).join(", ") : "Nothing outstanding",
+        `<path d="M12 8.5v4.5M12 16.5h.01M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke-linecap="round"/>`) +
+      stat("Avg CPM", bs.length ? "$"+Math.round(bs.reduce((a,b)=>a+b.cpm,0)/bs.length) : "-",
+        `${bs.reduce((a,b)=>a+b.weeks,0)} weeks booked`,
+        `<path d="M4 18 9 12l4 4 7-8" stroke-linecap="round"/>`);
+  }
+  if (tab === "episodes"){
+    const avg = eps.length ? Math.round(eps.reduce((a,e)=>a+e.score,0)/eps.length) : 0;
+    el.innerHTML =
+      stat("Reads aired", eps.length, `of <b>${bs.length*4} expected</b>`,
+        `<path d="M12 3v10.5M12 18.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5ZM8 6h8" stroke-linecap="round"/>`) +
+      stat("Avg score", avg+"%", `across <b>${new Set(eps.map(e=>byId(e.b).show)).size} shows</b>`,
+        `<path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8L6.7 20l1-6L3.4 9.9l6-.9L12 3.5Z"/>`) +
+      stat("Flagged", eps.filter(e=>e.state==="issue").length, "score under 75",
+        `<path d="M12 8.5v4.5M12 16.5h.01M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke-linecap="round"/>`) +
+      stat("To review", eps.filter(e=>e.state==="review").length, "waiting on you",
+        `<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/>`) +
+      stat("Cleared", eps.filter(e=>e.state==="ok").length, "no action needed",
+        `<path d="m5 12.5 4.5 4.5L19 7" stroke-linecap="round"/>`);
+  }
+  if (tab === "performance"){
+    el.className = "stats stats--6";
+    const on = c.pixel;
+    el.innerHTML = [["Impressions", on?"612K":"---"],["Spend", on?money(bs.reduce((a,b)=>a+b.amount,0)):"---"],
+      ["Visitors", on?"18,402":"---"],["Clicks", on?"9,118":"---"],
+      ["Cnvr", on?"3.1%":"---"],["ROAS", on?"2.4x":"---"]].map(([l,v]) =>
+      `<div class="stat${on?"":" stat--locked"}">
+        <div class="stat__top"><svg class="ico" viewBox="0 0 24 24"><path d="M4 18 9 12l4 4 7-8" stroke-linecap="round"/></svg>
+          <div class="stat__label">${l}</div></div>
+        <div class="stat__value"${on?"":' style="font-size:25px"'}>${v}</div>
+        <div class="stat__foot">${on?"vs goal "+short(c.goal):"Needs a pixel"}</div></div>`).join("");
+  }
+}
+
+function renderBookings(){
+  const q = document.getElementById("bq").value.trim().toLowerCase();
+  const f = document.querySelector("#bookSegs .seg--on").dataset.bfilter;
+  const rows = bookingsOf(currentCampaign.id).filter(live)
+    .filter(b => !f || (f === "action" ? needsAction(b) : b.status === f))
+    .filter(b => !q || b.show.toLowerCase().includes(q) || b.host.toLowerCase().includes(q));
+
+  document.getElementById("brows").innerHTML =
+    rows.map(b => bookingRowHTML(b, {select:true, open:true})).join("") ||
+    `<tr><td colspan="8" style="padding:38px;text-align:center;color:var(--text-secondary)">
+      No bookings in this campaign yet.
+      <button id="emptyAdd" style="color:var(--accent);font-weight:600">Add some</button></td></tr>`;
+  document.getElementById("bfootL").textContent =
+    `${rows.length} booking${rows.length===1?"":"s"} · ${new Set(rows.map(b=>b.show)).size} shows`;
+  document.getElementById("bfootR").textContent = money(rows.reduce((a,b)=>a+b.amount,0));
+  wireBookingRows("#brows");
+  const ea = document.getElementById("emptyAdd");
+  if (ea) ea.addEventListener("click", () => openAddTo(currentCampaign.id));
+}
+
+const MARK = { up:"&#128077;", flat:"&#9654;", down:"&#128078;" };
+function renderEpisodes(){
+  const q = document.getElementById("eq").value.trim().toLowerCase();
+  const f = document.querySelector("#epSegs .seg--on").dataset.efilter;
+  const ids = new Set(bookingsOf(currentCampaign.id).map(b=>b.id));
+  const rows = EPISODES.filter(e => ids.has(e.b))
+    .filter(e => !f || e.state === f)
+    .filter(e => !q || e.title.toLowerCase().includes(q) || byId(e.b).show.toLowerCase().includes(q));
+
+  document.getElementById("erows").innerHTML = rows.map(e => {
+    const b = byId(e.b);
+    return `<tr data-b="${b.id}">
+      <td><div class="show"><div class="show__art" style="background:${colorFor(b.show)}">${initials(b.show)}</div>
+        <div><div class="show__name">${b.show}</div><div class="show__meta">${b.host}</div></div></div></td>
+      <td><div style="font-size:12px;font-weight:500;line-height:1.15">${e.title}</div></td>
+      <td style="text-align:center"><div class="dates">${e.date}</div></td>
+      <td style="text-align:center"><div class="dates">${b.pos}</div><div class="dates__sub">${b.len}</div></td>
+      <td style="text-align:center"><span class="score ${scoreCls(e.score)}"><i></i>${e.score}%</span></td>
+      <td><div class="marks"><span>Load <b>${MARK[e.load]}</b></span>
+        <span>Read <b>${MARK[e.read]}</b></span><span>Place <b>${MARK[e.place]}</b></span></div></td>
+      <td style="text-align:center">${e.state==="review"
+        ? `<button class="btn btn--ghost btn--sm" style="font-size:12px;padding:4px 11px">Review</button>`
+        : e.state==="issue" ? `<span class="pill pill--action">Flagged</span>`
+        : `<span style="color:var(--text-tertiary)">Cleared</span>`}</td></tr>`;
+  }).join("") || `<tr><td colspan="7" style="padding:38px;text-align:center;color:var(--text-secondary)">No episodes match</td></tr>`;
+
+  const avg = rows.length ? Math.round(rows.reduce((a,e)=>a+e.score,0)/rows.length) : 0;
+  document.getElementById("efootL").textContent = `${rows.length} episode${rows.length===1?"":"s"}`;
+  document.getElementById("efootR").textContent = `Avg score ${avg}%`;
+  document.querySelectorAll("#erows tr[data-b]").forEach(tr =>
+    tr.addEventListener("click", () => openBooking(tr.dataset.b)));
+}
+
+function renderPerformance(){
+  const c = currentCampaign, bs = bookingsOf(c.id).filter(live);
+  const el = document.getElementById("panePerformance");
+  if (!c.pixel){
+    el.innerHTML = `<div style="margin-top:22px"></div><div class="empty">
+      <h3>No pixel on this campaign yet</h3>
+      <p>The campaign exists and its bookings, spend and reads all work without one.
+      A pixel only adds attribution on top: visitors, conversions and ROAS.</p>
+      <button class="btn btn--accent">Set up tracking</button>
+      <p class="hint" style="max-width:460px;margin:18px auto 0">
+      ${bs.filter(b=>b.tracking).length} of ${bs.length} bookings here already carry a tracking link,
+      so they would start reporting the moment a pixel is attached.</p></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="bar"><div class="segs">
+      <button class="seg seg--on">By show</button><button class="seg">By week</button></div></div>
+    <div class="tablewrap"><div class="scroll"><table style="min-width:960px">
+      <thead><tr><th style="width:240px">Show</th><th>Impressions</th><th>Spend</th>
+        <th>Visitors</th><th>Clicks</th><th>Cnvr</th><th>ROAS</th></tr></thead>
+      <tbody>${bs.map((b,i) => {
+        const imp = [246000,198000,168000][i%3], vis = Math.round(imp*.031);
+        return `<tr data-b="${b.id}">
+          <td><div class="show"><div class="show__art" style="background:${colorFor(b.show)}">${initials(b.show)}</div>
+            <div><div class="show__name">${b.show}</div><div class="show__meta">${b.pos} &middot; ${b.len}</div></div></div></td>
+          <td style="text-align:center">${short(imp)}</td>
+          <td style="text-align:right"><span class="money">${money(b.amount)}</span></td>
+          <td style="text-align:center">${vis.toLocaleString()}</td>
+          <td style="text-align:center">${Math.round(vis*.49).toLocaleString()}</td>
+          <td style="text-align:center">${(2.4+(i%3)*.5).toFixed(1)}%</td>
+          <td style="text-align:center"><b>${(1.8+(i%3)*.4).toFixed(1)}x</b></td></tr>`;
+      }).join("")}</tbody></table></div></div>`;
+  el.querySelectorAll("tr[data-b]").forEach(tr =>
+    tr.addEventListener("click", () => openBooking(tr.dataset.b)));
+}
+
+/* ══ empty state ══ */
+function renderZero(){
+  const wrap = document.getElementById("zeroWrap"), body = document.getElementById("listBody");
+  if (visibleCampaigns().length){ wrap.innerHTML = ""; body.classList.remove("hide"); return; }
+  body.classList.add("hide");
+  const uf = visibleBookings().filter(live);
+  wrap.innerHTML = `<div class="zero">
+    <div class="zero__ic"><svg class="ico" style="width:24px;height:24px" viewBox="0 0 24 24">
+      <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h9A1.5 1.5 0 0 1 21 10v7.5A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5Z"/></svg></div>
+    <h2>${uf.length ? "Group your bookings into a campaign" : "No campaigns yet"}</h2>
+    <p>${uf.length
+      ? `You have <b>${uf.length} booking${uf.length===1?"":"s"}</b> worth
+         <b>${money(uf.reduce((a,b)=>a+b.amount,0))}</b> sitting outside a campaign.
+         A campaign groups them so spend rolls up in one place${account==="agency"?", keeps each client separate":""}
+         and gives tracking somewhere to report to. You do not need a pixel to make one.`
+      : `Campaigns group the shows you buy so spend rolls up in one place and tracking has somewhere
+         to report to. Buy a show first, or create an empty campaign and file bookings into it later.`}</p>
+    <div class="zero__acts">
+      <button class="btn btn--primary btn--lg" id="zeroCreate">Create your first campaign</button>
+      <button class="btn btn--ghost btn--lg">Browse shows</button></div>
+    ${uf.length ? `<div class="zero__peek">
+      <div class="zero__peekhead"><span>Waiting to be filed</span><span>${money(uf.reduce((a,b)=>a+b.amount,0))}</span></div>
+      ${uf.slice(0,4).map(b => `<div class="zrow">
+        <span class="show__art" style="background:${colorFor(b.show)};width:22px;height:22px;font-size:9px">${initials(b.show)}</span>
+        <span style="font-weight:600">${b.show}</span>
+        <span style="color:var(--text-secondary);font-size:11.5px">${b.pos} &middot; ${b.start}</span>
+        <span class="m">${money(b.amount)}</span></div>`).join("")}
+      ${uf.length>4 ? `<div class="zrow" style="color:var(--text-secondary)">+ ${uf.length-4} more</div>` : ""}
+    </div>` : ""}</div>`;
+  document.getElementById("zeroCreate").addEventListener("click", () => openCreate());
+}
+
+/* ══ booking drawer ══ */
+const scrim = document.getElementById("scrim"), drawer = document.getElementById("drawer");
+const tickSVG = d => d
+  ? `<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2.4" stroke-linecap="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>`
+  : `<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8" stroke-linecap="round"/></svg>`;
+
+let drawerBooking = null;
+function openBooking(id){
+  const b = byId(id); drawerBooking = id;
+  const st = statusOf(b), art = document.getElementById("dArt");
+  art.textContent = initials(b.show); art.style.background = colorFor(b.show);
+  document.getElementById("dName").textContent = b.show;
+  document.getElementById("dMeta").innerHTML =
+    `${b.pos} &middot; ${b.len} &middot; ${b.type}${b.cpm?" &middot; $"+b.cpm+" CPM":""}`;
+  document.getElementById("dStatus").className = "pill " + st.cls;
+  document.getElementById("dStatus").textContent = st.label;
+  document.getElementById("dDates").textContent = b.end === "-" ? "No dates" : `${b.start} - ${b.end}`;
+  document.getElementById("dNote").textContent = b.note;
+  document.getElementById("dCampSel").innerHTML = campaignOptions(b.c);
+
+  const items = [
+    { label:"Spot requested", done:true },
+    { label: b.paid ? "Payment authorized" : "Payment pending", done:!!b.paid },
+    { label: b.creative ? "View talking points" : "Add talking points", done:!!b.creative },
+    { label: b.tracking ? "View tracking & pixels" : "Add tracking & pixels", done:!!b.tracking },
+    { label: b.brandInfo ? "View brand info" : "Add brand info", done:!!b.brandInfo },
+  ];
+  document.getElementById("dCheck").innerHTML = items.map(it =>
+    `<button class="check__row ${it.done?"":"is-todo"}">${tickSVG(it.done)}
+      <span class="lbl">${it.label}</span>
+      <svg class="ico arrow" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-width="2"/></svg></button>`).join("");
+  document.getElementById("dProgress").style.width =
+    (items.filter(x=>x.done).length/items.length*100)+"%";
+
+  const eps = epsOf(b.id);
+  document.getElementById("dEpWrap").classList.toggle("hide", !eps.length);
+  document.getElementById("dEps").innerHTML = eps.map(e =>
+    `<div class="miniep"><span class="d">${e.date}</span>
+      <span style="font-weight:500">${e.title}</span>
+      <span class="s score ${scoreCls(e.score)}"><i></i>${e.score}%</span></div>`).join("");
+
+  document.getElementById("dCost").innerHTML = `
+    <dt>${b.cpm?`${b.len} ${b.pos.toLowerCase()} @ $${b.cpm} CPM`:"Spot"}</dt><dd>${money(b.amount)}</dd>
+    <dt>Weeks booked</dt><dd>${b.weeks||"-"}</dd>
+    <dt class="tot">${b.captured?"Charged":b.paid?"Authorized, not yet charged":"Not charged"}</dt>
+    <dd class="tot">${money(b.captured||(b.paid?b.amount:0))}</dd>`;
+
+  scrim.classList.add("scrim--on"); drawer.classList.add("drawer--on");
+}
+function closeDrawer(){ scrim.classList.remove("scrim--on"); drawer.classList.remove("drawer--on"); }
+
+/* ══ create / add bookings ══ */
+const scrim2 = document.getElementById("scrim2"), cdrawer = document.getElementById("cdrawer");
+let cdStep = 1, cdMode = "create", cdTargetId = null;
+let draft = { name:"", client:"la", start:"", end:"", budget:"", pixel:"later" };
+const picked = new Set();
+
+function openCreate(seed){
+  cdMode = "create"; cdStep = 1; cdTargetId = null;
+  draft = { name:"", client:"la", start:"", end:"", budget:"", pixel:"later" };
+  picked.clear(); (seed||[]).forEach(id => picked.add(id));
+  document.getElementById("cdTitle").textContent = "New campaign";
+  document.getElementById("cdSteps").classList.remove("hide");
+  renderCd(); scrim2.classList.add("scrim--on"); cdrawer.classList.add("drawer--on");
+}
+function openAddTo(cid){
+  cdMode = "add"; cdStep = 2; cdTargetId = cid; picked.clear();
+  document.getElementById("cdTitle").textContent = `Add bookings to ${campById(cid).name}`;
+  document.getElementById("cdSteps").classList.add("hide");
+  renderCd(); scrim2.classList.add("scrim--on"); cdrawer.classList.add("drawer--on");
+}
+function closeCd(){ scrim2.classList.remove("scrim--on"); cdrawer.classList.remove("drawer--on"); }
+
+/* create mode has no target yet, so everything is fair game. add mode
+   hides only what is already in the campaign you are adding to. */
+const assignable = () => visibleBookings().filter(live)
+  .filter(b => cdMode === "create" ? true : b.c !== cdTargetId);
+
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function parseD(s){
+  if (!s || s === "-") return null;
+  const m = s.match(/([A-Za-z]{3})\s+(\d+)(?:,\s*(\d{4}))?/);
+  return m ? new Date(+(m[3]||2026), MON.indexOf(m[1]), +m[2]) : null;
+}
+function deriveFlight(bs){
+  const ds = bs.map(b => parseD(b.start)).filter(Boolean);
+  const de = bs.map(b => parseD(b.end)).filter(Boolean);
+  if (!ds.length || !de.length) return null;
+  const s = new Date(Math.min(...ds)), e = new Date(Math.max(...de));
+  const f = d => `${MON[d.getMonth()]} ${d.getDate()}`;
+  return { start:f(s), end:`${f(e)}, ${e.getFullYear()}`, label:`${f(s)} - ${f(e)}, ${e.getFullYear()}` };
+}
+
+function renderCd(){
+  const body = document.getElementById("cdBody"), foot = document.getElementById("cdFoot");
+  document.getElementById("sd1").className = "stepdot " + (cdStep===1?"stepdot--on":"stepdot--done");
+  document.getElementById("sd2").className = "stepdot " + (cdStep===2?"stepdot--on":"");
+
+  if (cdStep === 1){
+    body.innerHTML = `
+      <div class="field"><label for="fName">Campaign name</label>
+        <input id="fName" value="${draft.name}" placeholder="Q4 Performance" /></div>
+      ${account === "agency" ? `<div class="field"><label for="fClient">Client</label>
+        <select id="fClient">${Object.entries(CLIENTS).map(([k,v]) =>
+          `<option value="${k}"${draft.client===k?" selected":""}>${v}</option>`).join("")}
+          <option value="__new">+ Add a new client</option></select>
+        <div class="help">Each client keeps their own campaigns, spend and tracking. Nothing rolls up across clients.</div>
+      </div>` : ""}
+      <div class="grid2">
+        <div class="field"><label for="fStart">Starts</label>
+          <input id="fStart" value="${draft.start}" placeholder="Optional" /></div>
+        <div class="field"><label for="fEnd">Ends</label>
+          <input id="fEnd" value="${draft.end}" placeholder="Optional" /></div>
+      </div>
+      <div class="field"><label for="fBudget">Budget</label>
+        <input id="fBudget" value="${draft.budget}" placeholder="Optional" />
+        <div class="help">Leave the dates and budget empty and we will set them from the bookings you add next.</div></div>
+      <div class="field"><label for="fPixel">Tracking</label>
+        <select id="fPixel">
+          <option value="later"${draft.pixel==="later"?" selected":""}>Set up a pixel later</option>
+          <option value="now"${draft.pixel==="now"?" selected":""}>Attach a pixel now</option></select>
+        <div class="help">A campaign works without a pixel. Bookings, spend and reads report either way.
+        A pixel only adds visitors, conversions and ROAS on top.</div></div>`;
+    foot.innerHTML = `<div class="tally"></div>
+      <button class="btn btn--ghost" id="cdCancel">Cancel</button>
+      <button class="btn btn--primary" id="cdNext">Next, add bookings</button>`;
+    document.getElementById("fName").addEventListener("input", e => {
+      draft.name = e.target.value;
+      document.getElementById("cdNext").disabled = !draft.name.trim();
+    });
+    document.getElementById("fStart").addEventListener("input", e => draft.start = e.target.value);
+    document.getElementById("fEnd").addEventListener("input", e => draft.end = e.target.value);
+    document.getElementById("fBudget").addEventListener("input", e => draft.budget = e.target.value);
+    const fc = document.getElementById("fClient");
+    if (fc) fc.addEventListener("change", e => draft.client = e.target.value);
+    document.getElementById("fPixel").addEventListener("change", e => draft.pixel = e.target.value);
+    document.getElementById("cdCancel").addEventListener("click", closeCd);
+    document.getElementById("cdNext").addEventListener("click", () => { cdStep = 2; renderCd(); });
+    document.getElementById("cdNext").disabled = !draft.name.trim();
+    return;
+  }
+
+  const pool = assignable();
+  const free = pool.filter(b => !b.c), taken = pool.filter(b => b.c);
+  const pickHTML = b => `<div class="pick ${picked.has(b.id)?"is-on":""}" data-pick="${b.id}">
+    <input type="checkbox" ${picked.has(b.id)?"checked":""} tabindex="-1" />
+    <span class="show__art" style="background:${colorFor(b.show)}">${initials(b.show)}</span>
+    <span class="pick__txt">
+      <span class="pick__name">${b.show}</span>
+      <span class="pick__meta">${b.pos} &middot; ${b.len} &middot; ${b.start} - ${b.end}</span>
+      ${b.c ? `<span class="pick__from">Moving out of ${campById(b.c).name}</span>` : ""}
+    </span>
+    <span class="pick__m">${money(b.amount)}<s>${b.weeks} weeks</s></span></div>`;
+
+  body.innerHTML = `
+    ${free.length ? `<div><div class="pickgroup">Not in a campaign (${free.length})
+      <button data-all="1">Select all</button></div>${free.map(pickHTML).join("")}</div>` : ""}
+    ${taken.length ? `<div><div class="pickgroup">Already in another campaign (${taken.length})</div>
+      ${taken.map(pickHTML).join("")}
+      <p class="hint" style="margin-top:8px">A booking sits in one campaign only, so picking one of these
+      moves it and takes its spend and reads with it.</p></div>` : ""}
+    ${!pool.length ? `<div class="empty"><h3>Nothing left to add</h3>
+      <p>Every booking on this account is already in this campaign.</p></div>` : ""}`;
+
+  const chosen = [...picked].map(byId).filter(Boolean);
+  const derived = deriveFlight(chosen);
+  foot.innerHTML = `
+    <div class="tally">${chosen.length
+      ? `<b>${chosen.length}</b><s>booking${chosen.length===1?"":"s"} &middot;</s>
+         <b>${money(chosen.reduce((a,b)=>a+b.amount,0))}</b>
+         ${derived && !draft.start ? `<s>&middot; ${derived.label}</s>` : ""}`
+      : `<s>Pick the shows this campaign covers</s>`}</div>
+    ${cdMode==="create" ? `<button class="btn btn--ghost" id="cdBack">Back</button>` : ""}
+    <button class="btn btn--primary" id="cdDone" ${cdMode==="add"&&!chosen.length?"disabled":""}>
+      ${cdMode==="create" ? "Create campaign"
+        : `Add ${chosen.length||""} booking${chosen.length===1?"":"s"}`}</button>`;
+
+  document.querySelectorAll("[data-pick]").forEach(el =>
+    el.addEventListener("click", () => {
+      const id = el.dataset.pick;
+      picked.has(id) ? picked.delete(id) : picked.add(id);
+      renderCd();
+    }));
+  const sa = document.querySelector("[data-all]");
+  if (sa) sa.addEventListener("click", e => {
+    e.stopPropagation();
+    const allOn = free.every(b => picked.has(b.id));
+    free.forEach(b => allOn ? picked.delete(b.id) : picked.add(b.id));
+    renderCd();
+  });
+  const back = document.getElementById("cdBack");
+  if (back) back.addEventListener("click", () => { cdStep = 1; renderCd(); });
+  document.getElementById("cdDone").addEventListener("click", commitCd);
+}
+
+function commitCd(){
+  const chosen = [...picked].map(byId).filter(Boolean);
+  if (cdMode === "add"){
+    const t = cdTargetId;
+    move([...picked], t); closeCd(); showDetail(t); return;
+  }
+  const flight = deriveFlight(chosen);
+  const id = "c" + Date.now().toString(36).slice(-5);
+  const budget = draft.budget
+    ? +String(draft.budget).replace(/[^\d]/g,"") || 0
+    : Math.round(chosen.reduce((a,b)=>a+b.amount,0) * 1.15 / 500) * 500;
+  CAMPAIGNS.push({
+    id,
+    client: account === "agency" ? (draft.client === "__new" ? "ph" : draft.client) : "la",
+    name: draft.name.trim() || "Untitled campaign",
+    state: chosen.length ? "active" : "draft",
+    start: draft.start || (flight ? flight.start : "Not set"),
+    end:   draft.end   || (flight ? flight.end   : "Not set"),
+    budget, pixel: draft.pixel === "now", goal: 500000,
+  });
+  move([...picked], id);
+  closeCd();
+  renderZero(); renderListStats(); setLTab("campaigns"); showDetail(id);
+}
+
+/* ══ wiring ══ */
+scrim.addEventListener("click", closeDrawer);
+scrim2.addEventListener("click", closeCd);
+document.getElementById("closeBtn").addEventListener("click", closeDrawer);
+document.getElementById("closeBtn2").addEventListener("click", closeCd);
+document.addEventListener("keydown", e => { if (e.key === "Escape"){ closeDrawer(); closeCd(); } });
+document.getElementById("bulkClear").addEventListener("click", clearSel);
+document.getElementById("addBookBtn").addEventListener("click", () => openAddTo(currentCampaign.id));
+document.getElementById("dCampSel").addEventListener("change", e => {
+  move([drawerBooking], e.target.value || null);
+  openBooking(drawerBooking);
+});
+
+document.querySelectorAll("[data-ltab]").forEach(t =>
+  t.addEventListener("click", () => setLTab(t.dataset.ltab)));
+document.querySelectorAll("[data-tab]").forEach(t =>
+  t.addEventListener("click", () => setTab(t.dataset.tab)));
+
+function wireSegs(q, cb){
+  document.querySelectorAll(q + " .seg").forEach(s =>
+    s.addEventListener("click", () => {
+      document.querySelectorAll(q + " .seg").forEach(x => x.classList.remove("seg--on"));
+      s.classList.add("seg--on"); cb();
+    }));
+}
+wireSegs("#cSegs", renderCampaigns);
+wireSegs("#aSegs", () => { clearSel(); renderAllBookings(); });
+wireSegs("#bookSegs", renderBookings);
+wireSegs("#epSegs", renderEpisodes);
+
+document.getElementById("cq").addEventListener("input", renderCampaigns);
+document.getElementById("aq").addEventListener("input", renderAllBookings);
+document.getElementById("bq").addEventListener("input", renderBookings);
+document.getElementById("eq").addEventListener("input", renderEpisodes);
+
+function wireAll(cbId, scope){
+  document.getElementById(cbId).addEventListener("change", e => {
+    document.querySelectorAll(scope + " [data-cb]").forEach(cb => {
+      cb.checked = e.target.checked;
+      e.target.checked ? sel.add(cb.dataset.cb) : sel.delete(cb.dataset.cb);
+    });
+    syncBulk(); refreshRowSel();
+  });
+}
+wireAll("allCb", "#arows");
+wireAll("allCb2", "#brows");
+
+document.getElementById("bulkTarget").addEventListener("change", e => {
+  const v = e.target.value;
+  if (v === "__new"){ const ids = [...sel]; clearSel(); openCreate(ids); return; }
+  move([...sel], v === "__none" ? null : v);
+});
+
+document.getElementById("demoAccount").addEventListener("change", e => {
+  account = e.target.value;
+  document.getElementById("avatar").textContent = account === "agency" ? "AG" : "LA";
+  boot();
+});
+document.getElementById("demoState").addEventListener("change", e => {
+  demoState = e.target.value;
+  if (demoState === "new"){
+    stash = CAMPAIGNS.slice();
+    CAMPAIGNS = [];
+    BOOKINGS.forEach(b => { b._c = b.c; b.c = null; });
+  } else if (stash){
+    CAMPAIGNS = stash; stash = null;
+    BOOKINGS.forEach(b => { if (b._c !== undefined){ b.c = b._c; delete b._c; } });
+  }
+  boot();
+});
+
+function boot(){
+  showList(); renderZero();
+  if (visibleCampaigns().length){ renderListStats(); setLTab(ltab); }
+}
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpotsNow · Supply Partner Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #17212B; --primary-hover: #282828;
+      --text-primary: #0E1323; --text-secondary: #707481; --text-tertiary: #9AA0AC;
+      --border: #E7E7E7; --input-border: #DEE0E4; --btn-border: #C5CBD5;
+      --header-bg: #F3F4F6; --row-hover: #F9FAFB; --secondary-lite: #F3F4F6;
+      --page-bg: #FFFFFF; --white: #ffffff;
+      --success-bg: #F0FDF4; --success-text: #15803D; --success-line: #BBE7C9;
+      --danger-bg: #FEF2F2; --danger-text: #B91C1C;
+      --warn-bg: #FEFCE8; --warn-text: #A16207;
+      --info-bg: #EFF6FF; --info-text: #1D4ED8;
+      --money: #15803D; --money-bg: #F0FDF4;
+      --shadow-sm: 0 1px 2px 0 rgba(14,19,35,.05);
+      --shadow-md: 0 4px 14px rgba(14,19,35,.08);
+      --shadow-pop: 0 12px 34px rgba(14,19,35,.13);
+      --radius-card: 12px; --radius-btn: 6px; --radius-pill: 4px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; background: var(--page-bg); color: var(--text-primary); -webkit-font-smoothing: antialiased; line-height: 1.45; }
+    button { font-family: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ─── APP BAR ─── */
+    .bar-inner { max-width: 1280px; margin: 0 auto; width: 100%; }
+    .appbar { position: sticky; top: 0; z-index: 40; background: var(--white); border-bottom: 1px solid var(--border); }
+    .appbar .bar-inner { display: flex; align-items: center; gap: 16px; padding: 12px 32px; }
+    .brand { display: flex; align-items: center; gap: 11px; flex-shrink: 0; }
+    .brand__logo { width: 34px; height: 34px; border-radius: 8px; overflow: hidden; flex-shrink: 0; display: flex; }
+    .brand__logo svg { width: 100%; height: 100%; display: block; }
+    .brand__name b { display: block; font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; color: var(--text-primary); line-height: 1.15; }
+    .brand__name span { display: block; font-size: 11px; font-weight: 600; color: var(--text-tertiary); letter-spacing: .02em; }
+    .appbar__right { margin-left: auto; display: flex; align-items: center; gap: 10px; position: relative; }
+    .live-dot { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--text-secondary); background: var(--white); border: 1px solid var(--input-border); padding: 6px 11px; border-radius: 999px; }
+    .live-dot i { width: 7px; height: 7px; border-radius: 50%; background: var(--money); box-shadow: 0 0 0 3px var(--success-bg); }
+    .sync-btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--primary); background: var(--primary); color: #fff; border-radius: var(--radius-btn); padding: 8px 14px; font-size: 12.5px; font-weight: 600; }
+    .sync-btn:hover { background: var(--primary-hover); }
+    .topav { width: 34px; height: 34px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 12.5px; flex-shrink: 0; }
+    .topav:hover { box-shadow: 0 0 0 3px var(--secondary-lite); }
+    .switch { position: absolute; top: 44px; right: 0; width: 256px; background: var(--white); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-pop); padding: 7px; z-index: 50; display: none; }
+    .switch.open { display: block; }
+    .switch__lbl { font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--text-tertiary); padding: 8px 10px 5px; }
+    .switch button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 9px; border: none; background: none; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--text-secondary); text-align: left; }
+    .switch button:hover { background: var(--secondary-lite); color: var(--text-primary); }
+    .switch button.on { color: var(--text-primary); }
+    .switch button .ck { margin-left: auto; color: var(--money); }
+    .mini-av { width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 10px; flex-shrink: 0; }
+
+    /* ─── SHELL ─── */
+    .nav { display: flex; gap: 3px; margin-left: 16px; }
+    .tab { border: none; background: none; padding: 8px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .tab:hover { color: var(--text-primary); background: var(--nav-hover); }
+    .tab.active { color: var(--text-primary); background: var(--secondary-lite); }
+    .tab svg { width: 15px; height: 15px; opacity: .85; }
+    .tab.active svg { opacity: 1; }
+    .tab .ct { font-size: 11px; font-weight: 700; min-width: 19px; height: 18px; padding: 0 6px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--secondary-lite); color: var(--text-secondary); }
+    .tab.active .ct { background: var(--primary); color: #fff; }
+    .tab .ct.zero { display: none; }
+    .nav-add { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--btn-border); background: var(--white); color: var(--text-primary); border-radius: var(--radius-btn); padding: 7px 13px; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow-sm); white-space: nowrap; }
+    .nav-add:hover { background: var(--secondary-lite); }
+    .nav-add svg { width: 15px; height: 15px; opacity: .8; }
+    .th-sort { border: none; background: none; font-family: inherit; font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--text-secondary); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 0; }
+    .th-sort:hover { color: var(--text-primary); }
+    .caret { font-size: 9px; color: var(--text-primary); width: 8px; }
+
+    .page { max-width: 1280px; margin: 0 auto; padding: 26px 32px 90px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fade .18s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+    /* ─── PAGE HEADER ─── */
+    .phead { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
+    .phead h1 { font-size: 36px; font-weight: 700; letter-spacing: -1px; line-height: 42px; color: var(--text-primary); }
+    .phead__sub { font-size: 14px; color: var(--text-secondary); margin-top: 6px; font-weight: 400; max-width: 640px; }
+    .phead__tools { display: flex; align-items: flex-end; gap: 12px; }
+    .filt { display: flex; flex-direction: column; gap: 5px; }
+    .filt > label { font-size: 12px; font-weight: 500; color: var(--text-secondary); padding-left: 1px; }
+
+    /* search + select (admin) */
+    .search { display: flex; align-items: center; gap: 8px; background: var(--white); border: 1px solid var(--input-border); border-radius: var(--radius-btn); padding: 0 11px; height: 34px; width: 268px; box-shadow: var(--shadow-sm); }
+    .search:focus-within { border-color: #A9B0BC; }
+    .search input { border: none; background: none; outline: none; font-family: inherit; font-size: 13px; width: 100%; color: var(--text-primary); }
+    .search svg { color: var(--text-secondary); flex-shrink: 0; }
+    .sel { height: 34px; border: 1px solid var(--input-border); background: var(--white); border-radius: var(--radius-btn); padding: 0 10px; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--text-primary); box-shadow: var(--shadow-sm); }
+    .sel:focus { outline: none; border-color: #A9B0BC; }
+    .mine-check { display: inline-flex; align-items: center; gap: 7px; height: 34px; font-size: 13px; font-weight: 500; color: var(--text-secondary); cursor: pointer; white-space: nowrap; }
+    .mine-check input { width: 15px; height: 15px; accent-color: var(--primary); }
+    /* custom select (marketplace style, not native) */
+    .selbtn { height: 34px; min-width: 156px; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--input-border); background: var(--white); border-radius: var(--radius-btn); padding: 0 11px; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--text-primary); box-shadow: var(--shadow-sm); }
+    .selbtn:hover { border-color: var(--btn-border); }
+    .selbtn__chev { width: 15px; height: 15px; color: var(--text-tertiary); flex-shrink: 0; }
+    .selmenu { position: absolute; z-index: 72; background: var(--white); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-pop); padding: 5px; min-width: 170px; display: none; }
+    .selmenu.open { display: block; }
+    .selmenu button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 9px; border: none; background: none; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--text-primary); text-align: left; }
+    .selmenu button:hover { background: var(--secondary-lite); }
+    .selmenu button .chk { color: var(--primary); font-size: 12px; }
+
+    /* ─── SLACK LINE ─── */
+    .slackline { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-secondary); background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin: 18px 0 0; box-shadow: var(--shadow-sm); }
+    .slackline__ico { width: 26px; height: 26px; border-radius: 7px; background: #4A154B; display: grid; place-items: center; flex-shrink: 0; }
+    .slackline b { color: var(--text-primary); font-weight: 600; }
+    .slackline code { background: var(--secondary-lite); padding: 1px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 600; color: var(--text-primary); font-family: ui-monospace, Menlo, monospace; }
+    .slackline .chan-edit { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--text-secondary); border: 1px solid var(--input-border); background: var(--white); border-radius: var(--radius-btn); padding: 5px 10px; }
+    .slackline .chan-edit:hover { border-color: var(--btn-border); color: var(--text-primary); }
+
+    /* ─── RUN LINE ─── */
+    .runline { display: flex; align-items: center; gap: 9px; font-size: 12.5px; font-weight: 400; color: var(--text-secondary); margin: 16px 0 14px; flex-wrap: wrap; }
+    .runline b { color: var(--text-primary); font-weight: 700; }
+    .runline .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--text-tertiary); }
+    .runstat { border: none; background: none; font-family: inherit; font-size: 12.5px; font-weight: 400; color: var(--text-secondary); cursor: pointer; padding: 3px 7px; border-radius: 6px; }
+    .runstat:hover { background: var(--secondary-lite); color: var(--text-primary); }
+    .runstat.on { background: var(--secondary-lite); color: var(--text-primary); }
+    .runstat b { color: var(--text-primary); font-weight: 700; }
+
+    /* ─── STATUS FILTER BAR (was left rail) ─── */
+    .ob-side { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .ob-side__item { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--input-border); background: var(--white); padding: 7px 12px; border-radius: var(--radius-btn); font-size: 12.5px; font-weight: 600; color: var(--text-secondary); box-shadow: var(--shadow-sm); }
+    .ob-side__item svg { width: 15px; height: 15px; opacity: .8; }
+    .ob-side__item .c { font-size: 11px; font-weight: 700; color: var(--text-tertiary); background: var(--secondary-lite); border-radius: 999px; min-width: 20px; text-align: center; padding: 1px 6px; }
+    .ob-side__item:hover { border-color: var(--btn-border); color: var(--text-primary); }
+    .ob-side__item.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .ob-side__item.on svg { opacity: 1; }
+    .ob-side__item.on .c { background: rgba(255,255,255,.2); color: #fff; }
+    .ob-side__div { width: 1px; height: 22px; background: var(--border); margin: 0 3px; }
+    .ob-side__mine { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding: 7px 4px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); cursor: pointer; user-select: none; }
+    .ob-side__mine input { width: 15px; height: 15px; accent-color: var(--primary); }
+
+    /* ─── TABLE WRAP ─── */
+    .tblwrap, .ob-card, .card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .ob-toolbar { display: none; }
+    table.ob { width: 100%; border-collapse: collapse; }
+    table.ob { table-layout: fixed; }
+    table.ob thead th { background: var(--header-bg); text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--text-secondary); padding: 11px 18px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    table.ob thead th.right { text-align: right; }
+    table.ob thead th.center { text-align: center; }
+    table.ob tbody td { padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; height: 60px; }
+    table.ob tbody td.center { text-align: center; }
+    table.ob tbody tr:last-child td { border-bottom: none; }
+    table.ob tbody tr.brow:hover { background: var(--row-hover); }
+    .right { text-align: right; }
+    .num { font-variant-numeric: tabular-nums; }
+    .money-txt { color: var(--money); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pod__name { font-weight: 600; font-size: 13.5px; letter-spacing: -.01em; color: var(--text-primary); }
+    .pod { display: flex; align-items: center; gap: 11px; }
+    .showlogo { width: 36px; height: 36px; border-radius: 6px; background: var(--secondary-lite); border: 1px solid var(--border); display: grid; place-items: center; font-weight: 700; font-size: 12px; color: var(--text-secondary); flex-shrink: 0; letter-spacing: -.02em; }
+    .pod__link { display: inline-block; font-weight: 600; font-size: 13.5px; letter-spacing: -.01em; color: var(--text-primary); text-decoration: none; }
+    .pod__link:hover { color: var(--info-text); text-decoration: underline; }
+    .pod__meta { font-size: 12px; color: var(--text-tertiary); font-weight: 400; margin-top: 2px; }
+    .linkbtn { border: none; background: none; padding: 0; font-family: inherit; font-size: 11.5px; color: var(--info-text); font-weight: 600; cursor: pointer; }
+    .linkbtn:hover { text-decoration: underline; }
+    .flink { display: inline-block; font-weight: 600; font-size: 13px; color: var(--text-primary); text-decoration: none; }
+    .flink:hover { color: var(--info-text); text-decoration: underline; }
+    .forbrand__note { font-size: 11.5px; color: var(--text-tertiary); font-weight: 400; margin-top: 2px; max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* request drawer */
+    .reqbrand { display: flex; flex-direction: column; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .reqmeta { display: grid; grid-template-columns: repeat(3,1fr); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-top: 14px; }
+    .reqstat { padding: 12px 14px; border-right: 1px solid var(--border); }
+    .reqstat:last-child { border-right: none; }
+    .reqstat__l { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-tertiary); }
+    .reqstat__v { font-size: 13.5px; font-weight: 700; margin-top: 4px; color: var(--text-primary); }
+    .reqmsg { background: var(--header-bg); border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px; font-size: 13px; line-height: 1.6; color: var(--text-primary); white-space: pre-wrap; }
+    .showlink { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--info-text); }
+    .showlink:hover { text-decoration: underline; }
+    .cellsub { font-size: 11.5px; color: var(--text-tertiary); font-weight: 400; margin-top: 2px; }
+    .totalrow td { background: var(--header-bg); font-weight: 700; }
+    .barcell { height: 6px; width: 130px; background: var(--secondary-lite); border-radius: 9px; margin-top: 6px; overflow: hidden; }
+    .barcell > i { display: block; height: 100%; background: var(--primary); border-radius: 9px; }
+    .cellflex { display: flex; align-items: center; gap: 10px; }
+    .cellflex b { font-weight: 600; letter-spacing: -.01em; }
+
+    /* chips (initials avatars) */
+    .chip { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; color: #fff; font-size: 12px; flex-shrink: 0; background: var(--primary); letter-spacing: -.02em; }
+    .chip--sm { width: 30px; height: 30px; border-radius: 7px; font-size: 11px; }
+    .chip--xs { width: 26px; height: 26px; border-radius: 999px; font-size: 10px; }
+    .chip--brand { background: var(--secondary-lite); color: var(--text-secondary); border: 1px solid var(--border); }
+    .avstack { display: flex; }
+    .avstack .chip--xs { margin-left: -7px; border: 2px solid var(--white); }
+    .avstack .chip--xs:first-child { margin-left: 0; }
+
+    /* pills */
+    /* badges — repo style: subtle fill + 1px inset ring */
+    .pill { display: inline-flex; align-items: center; width: fit-content; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px; white-space: nowrap; box-shadow: inset 0 0 0 1px rgba(16,19,35,.07); }
+    .pill--won { background: #F0FDF4; color: #15803D; box-shadow: inset 0 0 0 1px rgba(22,163,74,.24); }
+    .pill--contacted { background: #EFF6FF; color: #1D4ED8; box-shadow: inset 0 0 0 1px rgba(37,99,235,.22); }
+    .pill--req { background: #EFF6FF; color: #1D4ED8; box-shadow: inset 0 0 0 1px rgba(37,99,235,.22); }
+    .pill--todo { background: var(--warn-bg); color: var(--warn-text); box-shadow: inset 0 0 0 1px rgba(161,98,20,.2); }
+    .pill--noanswer { background: var(--secondary-lite); color: var(--text-secondary); box-shadow: inset 0 0 0 1px rgba(112,116,129,.18); }
+    .pill--declined { background: var(--danger-bg); color: var(--danger-text); box-shadow: inset 0 0 0 1px rgba(180,35,24,.2); }
+    .pill--listed { background: #F3EEFF; color: #6D28D9; box-shadow: inset 0 0 0 1px rgba(109,40,217,.22); }
+    .pill--demand { background: #F3EEFF; color: #6D28D9; box-shadow: inset 0 0 0 1px rgba(109,40,217,.22); }
+    .pill--lock { background: var(--secondary-lite); color: var(--text-tertiary); box-shadow: inset 0 0 0 1px rgba(112,116,129,.15); }
+    .pill--dark { background: var(--primary); color: #fff; box-shadow: none; }
+    .proof-file { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--white); font-size: 12.5px; font-weight: 600; color: var(--text-primary); box-shadow: var(--shadow-sm); }
+    .proof-file svg { width: 16px; height: 16px; color: #B42318; flex-shrink: 0; }
+    .proof-file:hover { background: var(--secondary-lite); }
+    .vet-banner { margin-top: 12px; padding: 11px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 600; }
+    .vet-banner.approved { background: #F0FDF4; border: 1px solid var(--success-line); color: var(--success-text); }
+    .vet-banner.denied { background: var(--danger-bg); border: 1px solid #F3C7C4; color: var(--danger-text); }
+    .roles { display: grid; gap: 9px; }
+    .rolebox { display: flex; align-items: center; gap: 12px; border: 1px solid var(--input-border); border-radius: 10px; padding: 11px 13px; }
+    .rolebox:hover { border-color: var(--btn-border); }
+    .roles .rolebox__main { display: flex; align-items: center; gap: 11px; flex: 1; cursor: pointer; min-width: 0; margin: 0; }
+    .roles .rolebox__main input { width: 16px; height: 16px; padding: 0; border: none; box-shadow: none; accent-color: var(--primary); flex-shrink: 0; }
+    .rolebox__main b { font-size: 13px; font-weight: 600; display: block; }
+    .rolebox__main span { font-size: 11.5px; color: var(--text-tertiary); }
+    .rolebox__rate { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .roles .rolebox__rate input { width: 54px; padding: 7px 8px; border: 1px solid var(--input-border); border-radius: 7px; font-size: 13px; font-family: inherit; text-align: right; color: var(--text-primary); background: var(--white); box-shadow: none; }
+    .roles .rolebox__rate input:focus { outline: none; border-color: #A9B0BC; }
+    .rolebox__rate span { font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+    .seg { display: inline-flex; background: var(--secondary-lite); border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
+    .seg button { border: none; background: none; padding: 6px 14px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); border-radius: 6px; font-family: inherit; }
+    .seg button.on { background: var(--white); color: var(--text-primary); box-shadow: var(--shadow-sm); }
+
+    /* buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; border-radius: var(--radius-btn); padding: 7px 13px; font-size: 12.5px; font-weight: 600; font-family: inherit; transition: .13s; white-space: nowrap; }
+    .btn svg { width: 14px; height: 14px; }
+    .btn--primary { background: var(--primary); color:#fff; border-color: var(--primary); }
+    .btn--primary:hover { background: var(--primary-hover); }
+    .btn--ghost { background: var(--white); border-color: var(--btn-border); color: var(--text-primary); box-shadow: var(--shadow-sm); }
+    .btn--ghost:hover { background: var(--secondary-lite); }
+    .btn--money { background: var(--white); border-color: var(--success-line); color: var(--success-text); box-shadow: var(--shadow-sm); }
+    .btn--money:hover { background: var(--success-bg); }
+    .btn--sm { padding: 6px 11px; font-size: 12px; }
+    .btn--xs { padding: 5px 10px; font-size: 11.5px; height: 28px; }
+    .btn--contact { min-width: 112px; }
+    .btn--done { background: var(--secondary-lite); border-color: transparent; color: var(--text-tertiary); box-shadow: none; }
+    .btn--done:not(:disabled):hover { background: var(--nav-current); color: var(--text-secondary); }
+    .btn:disabled { cursor: default; }
+
+    /* assign / owner */
+    .assign-btn { display: inline-flex; align-items:center; gap:5px; font-size: 12px; font-weight: 600; color: var(--text-secondary); border: 1px solid var(--btn-border); border-radius: var(--radius-btn); padding: 5px 10px; white-space: nowrap; background: var(--white); box-shadow: var(--shadow-sm); }
+    .assign-btn:hover { color: var(--text-primary); background: var(--secondary-lite); }
+    .owner-set { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--text-primary); background: none; border: 1px solid transparent; border-radius: var(--radius-btn); padding: 3px 6px; }
+    .owner-set:hover { background: var(--secondary-lite); border-color: var(--border); }
+    .rowacts { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+    .kebab { width: 28px; height: 28px; border-radius: var(--radius-btn); border: none; background: none; color: var(--text-tertiary); display: inline-grid; place-items: center; }
+    .kebab:hover { background: var(--secondary-lite); color: var(--text-primary); }
+
+    /* floating menu */
+    .menu { position: absolute; z-index: 70; background: var(--white); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-pop); padding: 6px; min-width: 190px; display: none; }
+    .menu.open { display: block; }
+    .menu__lbl { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-tertiary); padding: 7px 9px 4px; }
+    .menu button { width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 9px; border: none; background: none; border-radius: 7px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); text-align: left; }
+    .menu button:hover { background: var(--secondary-lite); color: var(--text-primary); }
+    .menu button.danger:hover { color: var(--danger-text); }
+
+    /* stat cards */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 22px 0 20px; }
+    .stat { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px 18px; box-shadow: var(--shadow-sm); }
+    .stat__label { font-size: 11px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--text-secondary); }
+    .stat__value { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; margin-top: 9px; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .stat__value.money { color: var(--money); }
+    .stat__sub { font-size: 12px; color: var(--text-secondary); margin-top: 7px; font-weight: 400; }
+
+    .empty { text-align: center; padding: 52px 20px; color: var(--text-tertiary); font-size: 13px; }
+    .empty svg { width: 32px; height: 32px; opacity: .4; margin-bottom: 10px; }
+    .empty b { display:block; color: var(--text-secondary); font-size: 14px; }
+    .muted { color: var(--text-tertiary); }
+    .footnote { margin-top: 30px; font-size: 12px; color: var(--text-tertiary); text-align: center; }
+
+    /* modal */
+    .scrim { position: fixed; inset: 0; background: rgba(14,19,35,.4); z-index: 60; display: none; }
+    .scrim.open { display: block; }
+    .modal { position: fixed; z-index: 61; top: 50%; left: 50%; transform: translate(-50%,-46%); width: 480px; max-width: 94vw; max-height: 90vh; overflow-y: auto; background: var(--white); border-radius: var(--radius-card); box-shadow: var(--shadow-pop); opacity: 0; pointer-events: none; transition: .2s; border: 1px solid var(--border); }
+    .modal.open { opacity: 1; pointer-events: auto; transform: translate(-50%,-50%); }
+    .modal__head { padding: 20px 22px 4px; position: relative; }
+    .modal__head h3 { font-size: 18px; font-weight: 700; letter-spacing: -.03em; display: flex; align-items: center; gap: 10px; }
+    .modal__head p { font-size: 13px; color: var(--text-secondary); margin-top: 6px; line-height: 1.5; }
+    .modal__body { padding: 16px 22px 4px; }
+    .modal__foot { padding: 14px 22px 20px; display: flex; gap: 10px; justify-content: flex-end; }
+    .x { border: 1px solid var(--border); background: var(--white); width: 30px; height: 30px; border-radius: var(--radius-btn); color: var(--text-secondary); font-size: 14px; display: grid; place-items: center; position: absolute; top: 18px; right: 18px; }
+    .x:hover { background: var(--secondary-lite); color: var(--text-primary); }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .field input, .field select { width: 100%; padding: 10px 12px; border: 1px solid var(--input-border); border-radius: var(--radius-btn); font-size: 13.5px; font-family: inherit; color: var(--text-primary); background: var(--white); box-shadow: var(--shadow-sm); }
+    .field input:focus, .field select:focus { outline: none; border-color: #A9B0BC; }
+    .commission-note { background: var(--success-bg); border: 1px solid var(--success-line); border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--success-text); font-weight: 600; margin-top: 4px; display: flex; align-items: center; justify-content: space-between; }
+    .commission-note .money { font-size: 17px; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .winctx { display:flex; align-items:center; gap:11px; background: var(--header-bg); border:1px solid var(--border); border-radius: 10px; padding: 11px 13px; margin-bottom: 16px; }
+
+    /* side drawer */
+    .drawer { position: fixed; top: 0; right: 0; height: 100vh; width: 480px; max-width: 96vw; background: var(--white); border-left: 1px solid var(--border); box-shadow: -14px 0 44px rgba(14,19,35,.16); z-index: 61; transform: translateX(100%); transition: transform .26s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; }
+    .drawer.open { transform: translateX(0); }
+    .drawer__head { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .drawer__head h3 { font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+    .drawer__head p { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; line-height: 1.5; }
+    .drawer__head p b { color: var(--text-primary); font-weight: 600; }
+    .drawer__head .x { position: static; }
+    .drawer__body { padding: 18px 22px; overflow-y: auto; flex: 1; }
+    .drawer__foot { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--input-border); border-radius: var(--radius-btn); font-family: inherit; font-size: 13px; color: var(--text-primary); background: var(--white); resize: vertical; line-height: 1.55; box-shadow: var(--shadow-sm); }
+    textarea:focus { outline: none; border-color: #A9B0BC; }
+    .faded { opacity: .4; pointer-events: none; filter: grayscale(.3); transition: opacity .15s; }
+    .manual-check { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 13px; font-weight: 600; color: var(--text-primary); cursor: pointer; padding: 11px 13px; border: 1px solid var(--input-border); border-radius: 10px; }
+    .manual-check input { width: 16px; height: 16px; accent-color: var(--primary); }
+    .bcc-note { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 11px 13px; background: var(--info-bg); border: 1px solid #DBE6FF; border-radius: 10px; font-size: 12.5px; color: var(--info-text); font-weight: 500; }
+    .bcc-note[hidden] { display: none; }
+    .bcc-note b { font-weight: 700; }
+    .copy-btn { margin-left: auto; width: 28px; height: 28px; border-radius: 7px; border: 1px solid #C7D6F5; background: var(--white); color: var(--info-text); display: grid; place-items: center; flex-shrink: 0; }
+    .copy-btn svg { width: 14px; height: 14px; }
+    .copy-btn:hover { background: #fff; border-color: var(--info-text); }
+    .copy-btn.copied { background: var(--success-bg); border-color: var(--success-line); color: var(--success-text); }
+    .attach { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--btn-border); background: var(--white); border-radius: var(--radius-btn); padding: 8px 13px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); box-shadow: var(--shadow-sm); cursor: pointer; }
+    .attach:hover { background: var(--secondary-lite); color: var(--text-primary); }
+    .attach svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .attach.has { border-color: var(--success-line); color: var(--success-text); background: var(--success-bg); max-width: 100%; }
+    .attach.has span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .img-upload { display: flex; align-items: center; gap: 13px; }
+    .img-preview { width: 52px; height: 52px; border-radius: 50%; background-color: var(--secondary-lite); background-size: cover; background-position: center; border: 1px dashed var(--btn-border); display: grid; place-items: center; color: var(--text-tertiary); font-size: 19px; flex-shrink: 0; }
+    .img-preview.has { border-style: solid; color: transparent; }
+    .chip-img { object-fit: cover; padding: 0; background: none; border: none; }
+
+    /* switcher add-partner */
+    .switch__div { height: 1px; background: var(--border); margin: 6px 4px; }
+    .switch__add { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 9px; border: none; background: none; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--text-primary); text-align: left; }
+    .switch__add:hover { background: var(--secondary-lite); }
+
+    /* toast */
+    #toasts { position: fixed; bottom: 22px; right: 22px; z-index: 90; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+    .toast { background: var(--white); color: var(--text-primary); padding: 12px 15px; border-radius: 10px; font-size: 13px; font-weight: 500; box-shadow: var(--shadow-pop); border: 1px solid var(--border); display: flex; align-items: center; gap: 11px; animation: slidein .28s cubic-bezier(.4,0,.2,1); max-width: 360px; }
+    .toast .ti { width: 24px; height: 24px; border-radius: 6px; background: var(--secondary-lite); color: var(--text-secondary); display: grid; place-items: center; flex-shrink: 0; font-size: 13px; }
+    .toast.good .ti { background: var(--success-bg); color: var(--success-text); }
+    @keyframes slidein { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    @media (max-width: 880px) {
+      .appbar, .nav { padding-left: 16px; padding-right: 16px; }
+      .page { padding: 20px 16px 80px; }
+      .stats { grid-template-columns: repeat(2,1fr); }
+      .brand__name span { display: none; }
+      .search { width: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- APP BAR (logo + nav + actions, one line) -->
+  <div class="appbar">
+    <div class="bar-inner">
+      <div class="brand">
+        <div class="brand__logo"><svg viewBox="0 0 96 96" width="34" height="34" xmlns="http://www.w3.org/2000/svg"><rect width="96" height="96" rx="21" fill="#17212b"/><path transform="translate(19 21.2) scale(0.7426)" d="M78.078 1.79314L75.3917 22.0607C75.3043 22.6722 74.9112 23.1527 74.3434 23.3492C74.1686 23.4147 73.9939 23.4584 73.8192 23.4584C73.4042 23.4584 73.0111 23.3055 72.7272 23.0216L66.6994 17.3214L39.1154 47.1767C38.351 48.0066 37.2809 48.4652 36.2107 48.4652C35.5774 48.4652 34.944 48.3123 34.3543 48.0066L18.6514 39.7074C16.7076 38.6809 15.965 36.2785 16.9915 34.3347C18.018 32.391 20.3986 31.6484 22.3423 32.6749L35.359 39.5545L60.9336 11.8614L55.3207 6.55425C54.9058 6.13929 54.731 5.52778 54.9058 4.95994C55.0586 4.3921 55.5391 3.95529 56.1288 3.84609L76.2216 0.0240946C76.7239 -0.0632654 77.2262 0.0896158 77.5975 0.439056C77.9688 0.788496 78.1435 1.29082 78.078 1.79314ZM0.0218405 38.4188C0.0218405 57.5725 15.5501 73.1007 34.7038 73.1007C53.8574 73.1007 69.3857 57.5725 69.3857 38.4188C69.3857 33.7887 68.4684 29.3771 66.8304 25.3585L59.0772 33.7451C59.3611 35.252 59.514 36.8245 59.514 38.4188C59.514 52.1343 48.3974 63.2509 34.6819 63.2509C20.9664 63.2509 9.84984 52.1343 9.84984 38.4188C9.84984 24.7033 20.9664 13.5867 34.6819 13.5867C39.5959 13.5867 44.1823 15.0282 48.048 17.4961L54.8184 10.1579C49.14 6.09562 42.1949 3.71506 34.6819 3.71506C15.5282 3.71506 0 19.2433 0 38.397L0.0218405 38.4188Z" fill="#ffffff"/></svg></div>
+        <div class="brand__name"><b>SpotsNow</b><span>Supply Partner Dashboard</span></div>
+      </div>
+      <nav class="nav" id="tabs">
+        <button class="tab active" data-view="inbox" onclick="go('inbox')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+          Supplier Requests <span class="ct" id="ct-inbox">0</span>
+        </button>
+        <button class="tab" data-view="advleads" onclick="go('advleads')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+          Advertiser Leads <span class="ct" id="ct-adv">0</span>
+        </button>
+        <button class="tab" data-view="creators" onclick="go('creators')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V5l9-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="12" cy="16" r="3"/></svg>
+          Creators <span class="ct" id="ct-creators">0</span>
+        </button>
+        <button class="tab" data-view="earnings" onclick="go('earnings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Earnings
+        </button>
+        <button class="tab" data-view="leaderboard" onclick="go('leaderboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          Leaderboard
+        </button>
+      </nav>
+      <div class="appbar__right">
+        <button class="nav-add" id="nav-add" onclick="openAddPartner()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+          Add partner
+        </button>
+        <button class="topav" id="topav" onclick="toggleSwitch(event)"></button>
+        <div class="switch" id="switch"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page">
+
+    <!-- ───────── INBOX ───────── -->
+    <section class="view active" id="view-inbox">
+      <div class="phead">
+        <div>
+          <h1>Supplier Requests</h1>
+        </div>
+        <div class="phead__tools">
+          <button class="btn btn--ghost" style="align-self:flex-end" onclick="openListShow()">＋ List a show</button>
+          <div class="filt">
+            <label>Search podcasts</label>
+            <div class="search">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="ob-search" placeholder="Search podcasts or brands" oninput="renderInbox()" />
+            </div>
+          </div>
+          <div class="filt">
+            <label>Status</label>
+            <button class="selbtn" id="status-trigger" onclick="toggleStatusMenu(event)">
+              <span id="status-label">New</span>
+              <svg class="selbtn__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+          <label class="mine-check"><input type="checkbox" id="mine-toggle" onchange="toggleMine(this.checked)"> Only mine</label>
+        </div>
+      </div>
+
+      <div class="runline" id="runline"></div>
+
+      <div class="ob-card">
+        <div class="ob-toolbar"><div id="ob-title"></div></div>
+        <table class="ob">
+          <thead><tr>
+            <th style="width:18%">Podcast</th>
+            <th style="width:20%">For advertiser</th>
+            <th style="width:14%"><button class="th-sort" onclick="setSort('requested')">Requested <span class="caret" id="caret-requested"></span></button></th>
+            <th style="width:12%"><button class="th-sort" onclick="setSort('status')">Status <span class="caret" id="caret-status"></span></button></th>
+            <th style="width:13%"><button class="th-sort" onclick="setSort('claimed')">Claimed by <span class="caret" id="caret-claimed"></span></button></th>
+            <th class="right" style="width:23%">Outcome</th>
+          </tr></thead>
+          <tbody id="ob-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ───────── ADVERTISER LEADS (demand) ───────── -->
+    <section class="view" id="view-advleads">
+      <div class="phead">
+        <div>
+          <h1>Advertiser Leads</h1>
+        </div>
+        <div class="phead__tools">
+          <a class="btn btn--ghost" href="https://docs.google.com/forms/d/1j7aS6AQ2Oa7PbonclsyZpHDxfuVIkS6lRYIAqvoX6zs/viewform" target="_blank" rel="noopener">Refer via form</a>
+          <button class="btn btn--primary" onclick="openAddLead()">＋ Add lead</button>
+        </div>
+      </div>
+      <div class="runline" id="adv-runline"></div>
+      <div class="ob-card">
+        <table class="ob">
+          <thead><tr><th style="width:24%">Advertiser</th><th style="width:16%">Category</th><th style="width:20%">Contact</th><th style="width:12%">Status</th><th class="right" style="width:13%">Deal value</th><th class="right" style="width:15%">Outcome</th></tr></thead>
+          <tbody id="adv-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ───────── CREATORS ───────── -->
+    <section class="view" id="view-creators">
+      <div class="phead">
+        <div>
+          <h1>Creators</h1>
+          <div class="phead__sub">Every show onboarded through a partner, how many jobs it has run, and who brought it in.</div>
+        </div>
+      </div>
+      <div id="creators-stats" class="stats"></div>
+      <div class="card" id="creators-body"></div>
+    </section>
+
+    <!-- ───────── EARNINGS ───────── -->
+    <section class="view" id="view-earnings">
+      <div class="phead">
+        <div>
+          <h1 id="earn-title">Earnings</h1>
+          <div class="phead__sub" id="earn-sub"></div>
+        </div>
+        <div class="phead__tools">
+          <div class="seg" id="earn-seg">
+            <button data-t="all" class="on" onclick="setEarnType('all')">All</button>
+            <button data-t="supply" onclick="setEarnType('supply')">Supply</button>
+            <button data-t="demand" onclick="setEarnType('demand')">Demand</button>
+          </div>
+        </div>
+      </div>
+      <div id="earn-stats" class="stats"></div>
+      <div class="card" id="earn-body"></div>
+    </section>
+
+    <!-- ───────── LEADERBOARD ───────── -->
+    <section class="view" id="view-leaderboard">
+      <div class="phead">
+        <div>
+          <h1>Leaderboard</h1>
+          <div class="phead__sub">Who brought who through. Ranked by revenue booked across all supply partners this cycle.</div>
+        </div>
+      </div>
+      <div class="card" id="lb-body" style="margin-top:20px"></div>
+    </section>
+
+    <div class="footnote">SpotsNow Supply Partner Dashboard · demo build with sample data · Slack + revenue feeds wire in when we go live</div>
+  </div>
+
+  <div class="scrim" id="scrim" onclick="closeModals()"></div>
+
+  <!-- Connect drawer (Won) -->
+  <div class="drawer" id="connect-drawer">
+    <div class="drawer__head">
+      <div>
+        <h3>Connect the show</h3>
+        <p>Send the intro that hands <b id="c-podcast"></b> off to <b id="c-brand"></b>.</p>
+      </div>
+      <button class="x" onclick="closeModals()">✕</button>
+    </div>
+    <div class="drawer__body">
+      <div id="connect-fields">
+      <div class="row2">
+        <div class="field"><label>Show contact name</label><input id="c-name" placeholder="e.g. Eli" /></div>
+        <div class="field"><label>Contact email</label><input id="c-email" type="email" placeholder="host@show.com" /></div>
+      </div>
+      <div class="field"><label>Claimed by</label><select id="c-owner"></select></div>
+      <div class="field"><label>Subject</label><input id="c-subject" placeholder="Brand <> Show Intro" /></div>
+      <div class="field"><label>Intro message <span class="muted" style="font-weight:500">· goes to the contact's email</span></label><textarea id="c-msg" rows="12"></textarea></div>
+      <div class="field"><label>Attachment</label><button type="button" class="attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg> Attach file</button></div>
+      </div>
+      <label class="manual-check"><input type="checkbox" id="c-manual" onchange="toggleManual(this.checked)"> Manually introduced</label>
+      <div class="bcc-note" id="bcc-note" hidden>
+        <span>Add <b>Partnerships@spotsnow.io</b> to your BCC so we can track it.</span>
+        <button class="copy-btn" onclick="copyBcc(this)" title="Copy email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+      </div>
+    </div>
+    <div class="drawer__foot">
+      <button class="btn btn--ghost" onclick="closeModals()">Back</button>
+      <button class="btn btn--primary" id="connect-cta" onclick="confirmConnect()">Send intro &amp; mark won</button>
+    </div>
+  </div>
+
+  <!-- Request drawer (advertiser message) -->
+  <div class="drawer" id="request-drawer">
+    <div class="drawer__head">
+      <div>
+        <h3 id="r-title">Advertiser request</h3>
+        <p id="r-sub"></p>
+      </div>
+      <button class="x" onclick="closeModals()">✕</button>
+    </div>
+    <div class="drawer__body">
+      <div class="reqbrand" id="r-brand"></div>
+      <div class="reqmeta" id="r-meta"></div>
+      <div class="field" style="margin-top:16px"><label>Their message</label><div class="reqmsg" id="r-msg"></div></div>
+      <div id="r-podlink" style="margin-top:14px"></div>
+    </div>
+    <div class="drawer__foot">
+      <button class="btn btn--ghost" onclick="closeModals()">Close</button>
+      <button class="btn btn--primary" id="r-claim" onclick="claimFromRequest()">Claim podcast</button>
+    </div>
+  </div>
+
+  <!-- Add partner modal -->
+  <div class="modal" id="partner-modal">
+    <div class="modal__head">
+      <button class="x" onclick="closeModals()">✕</button>
+      <h3>Add partner</h3>
+      <p>Add a supply partner. They'll be able to claim podcasts and earn commission on what they book.</p>
+    </div>
+    <div class="modal__body">
+      <div class="field"><label>Profile image</label>
+        <div class="img-upload">
+          <div class="img-preview" id="pp-preview">＋</div>
+          <label class="attach">Upload image<input type="file" id="pp-img" accept="image/*" hidden onchange="ppPreview(event)" /></label>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>First name</label><input id="pp-first" placeholder="First" /></div>
+        <div class="field"><label>Last name</label><input id="pp-last" placeholder="Last" /></div>
+      </div>
+      <div class="field"><label>Company name</label><input id="pp-company" placeholder="Company" /></div>
+      <div class="field"><label>Email</label><input id="pp-email" type="email" placeholder="name@company.com" /></div>
+      <div class="field"><label>Partner type &amp; commission</label>
+        <div class="roles">
+          <div class="rolebox">
+            <label class="rolebox__main"><input type="checkbox" id="pp-supply" checked><div><b>Supply partner</b><span>Refers shows &amp; podcasts</span></div></label>
+            <div class="rolebox__rate"><input type="number" id="pp-supply-rate" min="0" max="100" value="15" /><span>%</span></div>
+          </div>
+          <div class="rolebox">
+            <label class="rolebox__main"><input type="checkbox" id="pp-demand"><div><b>Advertising partner</b><span>Refers advertisers</span></div></label>
+            <div class="rolebox__rate"><input type="number" id="pp-demand-rate" min="0" max="100" value="15" /><span>%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" onclick="closeModals()">Cancel</button>
+      <button class="btn btn--primary" onclick="saveAddPartner()">Add partner</button>
+    </div>
+  </div>
+
+  <!-- Channel modal -->
+  <div class="modal" id="chan-modal">
+    <div class="modal__head">
+      <button class="x" onclick="closeModals()">✕</button>
+      <h3>Slack source channel</h3>
+      <p>Which channel should we watch for advertiser briefs? When we go live this maps straight to the real channel.</p>
+    </div>
+    <div class="modal__body">
+      <div class="field"><label>Channel</label><input id="chan-input" placeholder="#advertiser-requests" /></div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" onclick="closeModals()">Cancel</button>
+      <button class="btn btn--primary" onclick="saveChan()">Save</button>
+    </div>
+  </div>
+
+  <!-- List a show (supply) -->
+  <div class="modal" id="listshow-modal">
+    <div class="modal__head">
+      <button class="x" onclick="closeModals()">✕</button>
+      <h3>List a show</h3>
+      <p>Add a podcast or channel you can bring to advertisers. It's added to your requests, claimed to you.</p>
+    </div>
+    <div class="modal__body">
+      <div class="field"><label>Show / channel name</label><input id="ls-name" placeholder="Show name" /></div>
+      <div class="row2">
+        <div class="field"><label>Category</label><input id="ls-cat" placeholder="e.g. True Crime" /></div>
+        <div class="field"><label>Avg downloads / episode</label><input id="ls-audience" type="number" min="0" placeholder="50000" /></div>
+      </div>
+      <div class="field"><label>Show contact email</label><input id="ls-contact" type="email" placeholder="host@show.com" /></div>
+      <div class="field"><label>Notes</label><textarea id="ls-notes" rows="3" placeholder="Anything the team should know — how you know the host, terms discussed, etc."></textarea></div>
+      <div class="field"><label>Onboarding proof <span class="muted" style="font-weight:500">· email or confirmation you onboarded the show</span></label>
+        <label class="attach" id="ls-proof-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg> <span id="ls-proof-name">Attach file</span><input type="file" id="ls-proof" hidden onchange="lsProof(event)" /></label>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" onclick="closeModals()">Cancel</button>
+      <button class="btn btn--primary" onclick="saveListShow()">List show</button>
+    </div>
+  </div>
+
+  <!-- Add advertiser lead (demand) -->
+  <div class="modal" id="lead-modal">
+    <div class="modal__head">
+      <button class="x" onclick="closeModals()">✕</button>
+      <h3>Add advertiser lead</h3>
+      <p>Refer an advertiser you're bringing to SpotsNow. You earn commission when they book.</p>
+    </div>
+    <div class="modal__body">
+      <div class="field"><label>Advertiser / brand</label><input id="al-brand" placeholder="Brand name" /></div>
+      <div class="row2">
+        <div class="field"><label>Category</label><input id="al-cat" placeholder="e.g. Fintech" /></div>
+        <div class="field"><label>Contact email</label><input id="al-contact" type="email" placeholder="name@brand.com" /></div>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" onclick="closeModals()">Cancel</button>
+      <button class="btn btn--primary" onclick="saveLead()">Add lead</button>
+    </div>
+  </div>
+
+  <!-- Demand win -->
+  <div class="modal" id="advwin-modal">
+    <div class="modal__head">
+      <button class="x" onclick="closeModals()">✕</button>
+      <h3><span class="pill pill--won">Won</span> Log the booking</h3>
+      <p>How much did <b id="aw-brand"></b> book for? We qualify your commission on it.</p>
+    </div>
+    <div class="modal__body">
+      <div class="field"><label>Deal value booked</label><input id="aw-value" type="number" min="0" placeholder="$ amount" oninput="calcAwComm()" /></div>
+      <div class="commission-note"><span>Your commission (<span id="aw-rate"></span>)</span><span class="money" id="aw-comm">$0</span></div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" onclick="closeModals()">Cancel</button>
+      <button class="btn btn--money" onclick="confirmAdvWin()">Confirm won</button>
+    </div>
+  </div>
+
+  <!-- Vet a manual listing (admin approve/deny) -->
+  <div class="modal" id="vet-modal">
+    <div class="modal__head">
+      <button class="x" onclick="closeModals()">✕</button>
+      <h3>Verify manual listing</h3>
+      <p id="vet-sub"></p>
+    </div>
+    <div class="modal__body">
+      <div class="reqmeta" id="vet-meta"></div>
+      <div class="field" style="margin-top:14px"><label>Their notes</label><div class="reqmsg" id="vet-notes"></div></div>
+      <div class="field"><label>Onboarding proof</label><div id="vet-proof"></div></div>
+      <div id="vet-status"></div>
+    </div>
+    <div class="modal__foot" id="vet-foot"></div>
+  </div>
+
+  <div class="menu" id="ownermenu"></div>
+  <div class="selmenu" id="status-menu"></div>
+  <div id="toasts"></div>
+
+  <script>
+  /* ══════════════════════ DATA LAYER ══════════════════════
+     Real wiring later: Slack brief -> parsed podcast targets.
+     A "target" row is one podcast we need to reach for one brief.
+     Every write goes through save() so persistence is one call to move. */
+  const KEY = 'spotsnow_partner_outreach_v10';
+
+  const PARTNERS = [
+    { id:'p1', name:'Cam Pritchard', initials:'CP', supplyRate:0.15, demandRate:0.15, supply:true,  demand:true,  admin:true  },
+    { id:'p2', name:'Marcus Reed',   initials:'MR', supplyRate:0.15, demandRate:0.15, supply:true,  demand:false, admin:false },
+    { id:'p3', name:'Priya Nair',    initials:'PN', supplyRate:0.15, demandRate:0.12, supply:true,  demand:true,  admin:false },
+    { id:'p4', name:'Dan Okafor',    initials:'DO', supplyRate:0.15, demandRate:0.12, supply:false, demand:true,  admin:false },
+  ];
+  // Partner intake forms (Google Forms)
+  const SHOW_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScNS6mhUyQYw_FyjNiMbDl2AhCkLkoi85Bo-Jtqb0eYrd7GLg/viewform';
+  const ADV_FORM  = 'https://docs.google.com/forms/d/1j7aS6AQ2Oa7PbonclsyZpHDxfuVIkS6lRYIAqvoX6zs/viewform';
+
+  /* advertiser briefs = the demand that spawns podcast targets */
+  const BRIEFS = {
+    b1:{ brand:'Ridge Wallet', domain:'ridge.com', cat:'Men’s DTC', budget:12000, want:'True crime + comedy, host-read 60s', msg:'Ridge here — planning a Q3 push into true crime and comedy. We want host-read 60s mid-rolls with promo code RIDGE, roughly $12k across 3-4 shows. Ideal audience is US male 25-44. Happy to share creative and talking points once shows are locked.' },
+    b2:{ brand:'AG1', domain:'drinkag1.com', cat:'Health', budget:25000, want:'Health & wellness, strong retention', msg:'AG1 team here. Looking for health & wellness shows with strong listener retention for a multi-month run. ~$25k across 5 shows, host-read. We will provide talking points and a landing page for tracking.' },
+    b3:{ brand:'Notion', domain:'notion.so', cat:'SaaS', budget:9000, want:'Productivity channels, 90s dedicated', msg:'Hey — Notion here. We would love 2-3 productivity YouTube channels for 90s dedicated integrations. Budget ~$9k. Case-study angle preferred, showing a real workflow in the tool.' },
+    b4:{ brand:'Aura', domain:'aura.com', cat:'Security', budget:15000, want:'True crime, promo-URL tracking', msg:'Aura here. True crime is our sweet spot — 4 shows, host-read, tracked via a promo URL. ~$15k. Audience 35-60, US. We can supply scripts and offer details.' },
+    b5:{ brand:'BetterHelp', domain:'betterhelp.com', cat:'Health', budget:20000, want:'Mental-health friendly shows', msg:'BetterHelp team. Seeking mental-health friendly shows for 4-5 host-reads, ~$20k. Sensitive category — we will share approved talking points and required disclaimers up front.' },
+  };
+
+  function seed(){
+    return {
+      me:'p1', channel:'#advertiser-requests', seq:200,
+      targets:[
+        // brief b1 — Ridge (true crime + comedy)
+        t(1,'Crime Junkie','True Crime',2100,'b1','todo',null,0),
+        t(2,'Morbid','True Crime',1400,'b1','todo',null,0),
+        t(3,'Small Town Murder','Comedy · True Crime',900,'b1','contacted','p1',0),
+        t(4,'2 Bears 1 Cave','Comedy',1600,'b1','todo',null,0),
+        t(5,'Bad Friends','Comedy',1250,'b1','won','p1',7500),
+        // brief b2 — AG1 (health/wellness)
+        t(6,'Huberman Lab','Health · Science',3200,'b2','todo',null,0),
+        t(7,'The Peter Attia Drive','Health',1100,'b2','contacted','p2',0),
+        t(8,'On Purpose w/ Jay Shetty','Wellness',2400,'b2','won','p1',9000),
+        t(9,'Feel Better, Live More','Wellness',780,'b2','todo',null,0),
+        t(10,'The Mel Robbins Podcast','Self-help',1900,'b2','noanswer','p3',0),
+        // brief b3 — Notion (productivity)
+        t(11,'Ali Abdaal','Productivity · YT',1700,'b3','todo',null,0,'YouTube'),
+        t(12,'Thomas Frank','Productivity · YT',640,'b3','contacted','p1',0,'YouTube'),
+        t(13,'The Deep Dive','Productivity',420,'b3','todo',null,0),
+        // brief b4 — Aura (true crime)
+        t(14,'My Favorite Murder','True Crime',2600,'b4','todo',null,0),
+        t(15,'Casefile','True Crime',1500,'b4','todo','p4',0),
+        t(16,'Serial','True Crime',1800,'b4','noanswer','p1',0),
+        t(17,'RedHanded','True Crime',700,'b4','won','p3',6200),
+        // brief b5 — BetterHelp (mental health)
+        t(18,'The Daily Stoic','Mindset',980,'b5','won','p1',6500),
+        t(19,'Good Inside w/ Dr. Becky','Parenting',560,'b5','won','p2',7800),
+        t(20,'Therapy for Black Girls','Mental Health',430,'b5','todo',null,0),
+        t(21,'We Can Do Hard Things','Mental Health',1300,'b5','contacted','p2',0),
+        t(22,'Where Should We Begin','Relationships',510,'b5','todo',null,0),
+        // manually listed shows (self-listed) that have booked — need admin approval before commission releases
+        { id:80, podcast:'The Circuit Breaker', cat:'Tech', reach:340, brief:null, status:'won', owner:'p2', deal:5400, fmt:'Podcast', ts:Date.now()-8*86400e3, contactedAt:Date.now()-7*86400e3, listed:true, approval:'pending', contact:'host@circuitbreaker.fm', notes:'Known the host 3 years — they sell their own ads. Confirmed $5.4k for a 2-episode flight. Onboarding email attached.', proof:'circuitbreaker-onboarding.pdf' },
+        { id:81, podcast:'Overengineered', cat:'Tech', reach:210, brief:null, status:'won', owner:'p1', deal:3200, fmt:'Podcast', ts:Date.now()-20*86400e3, contactedAt:Date.now()-19*86400e3, listed:true, approval:'approved', contact:'team@overengineered.io', notes:'Existing SpotsNow relationship, I onboarded them at the LA meetup.', proof:'overengineered-signed.pdf' },
+      ],
+      // demand side — advertiser leads a partner referred in
+      advLeads:[
+        al(1,'Nutrafol','nutrafol.com','Beauty','marketing@nutrafol.com','won','p1',8000),
+        al(2,'Ollie','myollie.com','Pet','ops@myollie.com','contacted','p4',0),
+        al(3,'Rocket Money','rocketmoney.com','Fintech','growth@rocketmoney.com','won','p4',12000),
+        al(4,'Whoop','whoop.com','Wearables','partnerships@whoop.com','new','p4',0),
+        al(5,'Mint Mobile','mintmobile.com','Telecom','ads@mintmobile.com','won','p3',9500),
+        al(6,'Fum','tryfum.com','Wellness','growth@tryfum.com','contacted','p4',0),
+      ],
+    };
+  }
+  function al(id,brand,domain,cat,contact,status,owner,deal){ return { id, brand, domain, cat, contact, status, owner, deal:deal||0, ts:Date.now()-(id*90*60000) }; }
+  function t(id,podcast,cat,reach,brief,status,owner,deal,fmt){
+    const ts = Date.now()-(id*47*60000);
+    const o = { id, podcast, cat, reach, brief, status, owner:owner||null, deal:deal||0, fmt:fmt||'Podcast', ts };
+    if(status!=='todo') o.contactedAt = ts + Math.min((Date.now()-ts)/2, 3*3600e3); // outreach logged after the request landed
+    return o;
+  }
+
+  /* incoming briefs the poller drips in (stand-in for Slack) */
+  const INCOMING = [
+    { brand:'Liquid Death', domain:'liquiddeath.com', cat:'Beverage', budget:13000, want:'Irreverent comedy + music', msg:'Liquid Death here. We only work with irreverent comedy and music shows — the funnier the better. 3 shows, host-read, creative freedom encouraged. ~$13k.', pods:[['Your Mom’s House','Comedy',1450],['The Basement Yard','Comedy',980],['Distractible','Comedy',1700]] },
+    { brand:'Rocket Money', domain:'rocketmoney.com', cat:'Fintech', budget:17000, want:'Personal finance + news', msg:'Rocket Money team. Personal finance and news pods that skew 25-45. 4 shows, promo code tracking, ~$17k. We will provide the offer and disclosures.', pods:[['The Ramsey Show','Finance',2200],['Planet Money','Finance · News',1600],['The Daily','News',3400]] },
+    { brand:'Factor', domain:'factor75.com', cat:'Food', budget:11000, want:'Fitness channels, 90s dedicated', msg:'Factor here. Fitness YouTube channels for 90s dedicated integrations, ~$11k across 2-3 channels. Meal-prep angle works great.', pods:[['The Mind Pump','Fitness',890],['Mark Bell Power Project','Fitness',540]] },
+  ];
+
+  /* ══════════════════════ STATE ══════════════════════ */
+  let DB = load();
+  let bucket = 'todo';    // status filter selection
+  let mineOnly = false;
+  let sortKey = 'requested', sortDir = 'desc'; // default: most recently requested first
+  let earnType = 'all'; // earnings filter: all | supply | demand
+  const newIds = new Set();
+
+  function load(){ try { const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.targets) return s; } catch(e){} return seed(); }
+  function save(){ localStorage.setItem(KEY, JSON.stringify(DB)); }
+  function partnersList(){ return [...PARTNERS, ...(DB.partners||[])]; }
+  function me(){ return partnersList().find(p=>p.id===DB.me) || PARTNERS[0]; }
+  function partner(id){ return partnersList().find(p=>p.id===id); }
+  function isAdmin(){ return !!me().admin; }
+  function pRate(p,type){ if(!p) return 0.15; return (type==='demand' ? (p.demandRate ?? p.rate) : (p.supplyRate ?? p.rate)) ?? 0.15; }
+  // non-admins see their own + the shared active request pool (others' claimed shown anonymized)
+  function visibleTargets(){ return isAdmin() ? DB.targets : DB.targets.filter(x=> x.owner===DB.me || ((x.status==='todo'||x.status==='contacted') && !x.listed)); }
+  // listed (self-listed) shows only pay out once an admin approves; request-sourced always qualify
+  function qualifies(x){ return !x.listed || x.approval==='approved'; }
+  function approvalBadge(a){ return a==='approved' ? '<span class="pill pill--won">Approved</span>' : a==='denied' ? '<span class="pill pill--declined">Denied</span>' : '<span class="pill pill--todo">Pending</span>'; }
+
+  /* ══════════════════════ HELPERS ══════════════════════ */
+  function ago(ts){ const s=(Date.now()-ts)/1000; if(s<60)return'just now'; if(s<3600)return Math.floor(s/60)+'m ago'; if(s<86400)return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
+  function fmtDate(ts){ return new Date(ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); }
+  // Terms: commission paid within 30 days of quarter end. Booked in a quarter -> due 30 days after that quarter ends.
+  function payDue(ts){ const d=new Date(ts); const qEndMonth=Math.floor(d.getMonth()/3)*3+2; const end=new Date(d.getFullYear(), qEndMonth+1, 0); const due=new Date(end.getTime()+30*86400e3); return due.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+  function bookedAt(x){ return (x.connect&&x.connect.at) || x.contactedAt || x.ts; }
+  function money(n){ return '$'+Math.round(n).toLocaleString(); }
+  function kreach(n){ return n>=1000 ? (n/1000).toFixed(n>=10000?0:1)+'M' : n+'K'; } // reach stored in thousands
+  function initials(name){ return name.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+  function esc(s){ return (s||'').replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+  function briefsList(){ const m={}; Object.assign(m, BRIEFS, DB.briefs||{}); return m; }
+  function bget(id){ return briefsList()[id]; }
+
+  /* ══════════════════════ NAV ══════════════════════ */
+  function go(view){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('view-'+view).classList.add('active');
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view===view));
+    closeMenu(); window.scrollTo({top:0,behavior:'smooth'}); render();
+  }
+
+  function render(){ renderMe(); roleTabs(); renderTabs(); renderInbox(); renderAdvLeads(); renderCreators(); renderEarnings(); renderLeaderboard(); }
+
+  /* show/hide tabs by the current partner's roles + admin */
+  function roleTabs(){
+    const m=me(); const adm=isAdmin();
+    const show=(v,cond)=>{ const t=document.querySelector(`.tab[data-view="${v}"]`); if(t) t.style.display=cond?'':'none'; };
+    show('inbox', m.supply);
+    show('advleads', m.demand);
+    show('creators', m.supply || adm); // supply partners see their own creators; admins see everyone's
+    show('leaderboard', adm);          // leaderboard = admin only
+  }
+
+  function renderMe(){
+    const m=me();
+    const av=document.getElementById('topav');
+    av.innerHTML = m.img ? `<img class="chip-img" src="${m.img}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(m.initials);
+    const sc=document.getElementById('slack-chan'); if(sc) sc.textContent=DB.channel;
+    document.getElementById('switch').innerHTML = `<div class="switch__lbl">View as partner</div>` +
+      partnersList().map(p=>`<button class="${p.id===DB.me?'on':''}" onclick="switchTo('${p.id}')">${p.img?`<img class="mini-av chip-img" src="${p.img}" alt="">`:`<span class="mini-av">${esc(p.initials)}</span>`}<span>${esc(p.name)}<br><span class="muted" style="font-size:11px;font-weight:500">${p.company?esc(p.company):(p.email?esc(p.email):[p.supply&&Math.round(pRate(p,'supply')*100)+'% supply',p.demand&&Math.round(pRate(p,'demand')*100)+'% demand'].filter(Boolean).join(' · '))}</span></span>${p.id===DB.me?'<span class="ck">✓</span>':''}</button>`).join('');
+    const na=document.getElementById('nav-add'); if(na) na.style.display = isAdmin()?'':'none';
+  }
+
+  function renderTabs(){
+    const todo = visibleTargets().filter(x=>x.status==='todo').length;
+    setCt('ct-inbox', todo);
+    setCt('ct-creators', creatorRows().length);
+    const advOpen=(DB.advLeads||[]).filter(a=>a.owner===DB.me&&(a.status==='new'||a.status==='contacted')).length;
+    setCt('ct-adv', advOpen);
+  }
+  function setCt(id,n){ const e=document.getElementById(id); e.textContent=n; e.classList.toggle('zero', n===0); }
+
+  /* ══════════════════════ INBOX ══════════════════════ */
+  const BUCKETS = [
+    { k:'todo', label:'New', icon:'<path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/>' },
+    { k:'won', label:'Won', icon:'<path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/>' },
+    { k:'noanswer', label:'Not Answered', icon:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>' },
+  ];
+  // "New" = unresolved (still open, whether or not contacted). Resolved = won | noanswer.
+  function inBucket(x, k){ return k==='all' ? true : k==='todo' ? (x.status==='todo'||x.status==='contacted') : x.status===k; }
+  function bucketCount(k){ return DB.targets.filter(x=>inBucket(x,k)).length; }
+  function selBucket(k){ bucket=k; closeMenu(); renderInbox(); }
+  function toggleMine(v){ mineOnly=v; renderInbox(); }
+
+  /* custom Status select (marketplace-style, not native) */
+  const STATUS_OPTS=[{k:'todo',l:'New'},{k:'contacted',l:'Contacted'},{k:'won',l:'Won'},{k:'noanswer',l:'Not answered'},{k:'all',l:'All podcasts'}];
+  function toggleStatusMenu(e){
+    e.stopPropagation();
+    const m=document.getElementById('status-menu'); const wasOpen=m.classList.contains('open');
+    closeMenu(); m.classList.remove('open');
+    if(!wasOpen){
+      m.innerHTML=STATUS_OPTS.map(o=>`<button onclick="pickStatus('${o.k}')">${o.l}${bucket===o.k?'<span class="chk">✓</span>':''}</button>`).join('');
+      const r=e.currentTarget.getBoundingClientRect();
+      m.style.top=(r.bottom+window.scrollY+5)+'px'; m.style.left=(r.left+window.scrollX)+'px'; m.style.minWidth=r.width+'px';
+      m.classList.add('open');
+    }
+  }
+  function pickStatus(k){ document.getElementById('status-menu').classList.remove('open'); selBucket(k); }
+
+  /* column sorting */
+  function setSort(k){ if(sortKey===k){ sortDir=sortDir==='asc'?'desc':'asc'; } else { sortKey=k; sortDir=k==='requested'?'desc':'asc'; } renderInbox(); }
+  function sortRows(rows){
+    const dir=sortDir==='asc'?1:-1;
+    const val=x=> sortKey==='status' ? (({todo:0,contacted:1,noanswer:2,won:3})[x.status] ?? 9)
+      : sortKey==='claimed' ? (partner(x.owner)?.name||'￿').toLowerCase()
+      : x.ts; // requested (default)
+    return rows.sort((a,b)=>{ const va=val(a),vb=val(b); return va<vb?-dir : va>vb?dir : b.ts-a.ts; });
+  }
+
+  function renderInbox(){
+    const T = visibleTargets();
+    const counts = { todo:0, contacted:0, won:0, noanswer:0, declined:0, all:T.length };
+    T.forEach(x=>counts[x.status]++);
+    // filter controls sync
+    const sl2=document.getElementById('status-label'); if(sl2) sl2.textContent=(STATUS_OPTS.find(o=>o.k===bucket)?.l)||'New';
+    const mt=document.getElementById('mine-toggle'); if(mt) mt.checked=mineOnly;
+    ['requested','status','claimed'].forEach(k=>{ const c=document.getElementById('caret-'+k); if(c) c.textContent = sortKey===k?(sortDir==='asc'?'▲':'▼'):''; });
+
+    // rows — "New" holds unresolved (incl. contacted); marking contacted doesn't move it
+    let rows = T.filter(x=>inBucket(x,bucket));
+    if (mineOnly) rows = rows.filter(x=>x.owner===DB.me);
+    const q = (document.getElementById('ob-search')?.value||'').toLowerCase().trim();
+    if (q) rows = rows.filter(x=> x.podcast.toLowerCase().includes(q) || (bget(x.brief)?.brand||'').toLowerCase().includes(q));
+    rows = sortRows(rows);
+    const ot=document.getElementById('ob-title'); if(ot) ot.innerHTML = `${(BUCKETS.find(b=>b.k===bucket)?.label)||'All podcasts'} · ${rows.length}`;
+
+    // run line
+    const lost = counts.noanswer + counts.declined;
+    const rstat=(k,n,label)=>`<button class="runstat ${bucket===k?'on':''}" onclick="selBucket('${k}')"><b>${n}</b> ${label}</button>`;
+    document.getElementById('runline').innerHTML =
+      rstat('todo',counts.todo,'new requests') + '<span class="sep"></span>' +
+      rstat('contacted',counts.contacted,'contacted') + '<span class="sep"></span>' +
+      rstat('won',counts.won,'won') + '<span class="sep"></span>' +
+      rstat('noanswer',lost,'lost');
+
+    const tb = document.getElementById('ob-rows');
+    if(!rows.length){ tb.innerHTML = `<tr><td colspan="6"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg><b>Nothing here</b><div style="margin-top:3px">No podcasts in this bucket right now.</div></div></td></tr>`; return; }
+    tb.innerHTML = rows.map(row).join('');
+  }
+
+  function row(x){
+    const b = bget(x.brief) || {brand:'—',cat:''};
+    const statusPill = {
+      todo:`<span class="pill pill--todo">New</span>`,
+      contacted:`<span class="pill pill--contacted">Contacted</span>`,
+      noanswer:`<span class="pill pill--noanswer">Not answered</span>`,
+      won:`<span class="pill pill--won">Won · ${money(x.deal)}</span>`,
+    }[x.status];
+    const mine = x.owner===DB.me;
+    const canSeeWho = isAdmin() || mine;   // non-admins don't see who else claimed a lead
+    const canAct = isAdmin() || mine || !x.owner;
+    // owner cell
+    const owner = !x.owner
+      ? `<button class="assign-btn" onclick="assignMe(${x.id})">＋ Claim</button>`
+      : canSeeWho
+        ? `<button class="owner-set" onclick="ownerMenu(event,${x.id})">${pAvatar(partner(x.owner),'xs')}${mine?'You':esc(partner(x.owner)?.name.split(' ')[0]||'—')}</button>`
+        : `<span class="pill pill--lock">Lead claimed</span>`;
+    // outcome actions
+    let acts;
+    if (x.status==='won'){
+      const val = x.deal>0
+        ? `<span class="money-txt" style="font-size:12.5px;margin-right:2px">+${money(x.deal*pRate(partner(x.owner),'supply'))}</span>`
+        : (isAdmin() ? `<button class="btn btn--money btn--xs" onclick="openWinValue('supply',${x.id})">Log value</button>` : `<span class="muted" style="font-size:12px">Value pending</span>`);
+      acts = `${val}<button class="btn btn--ghost btn--xs" onclick="openConnect(${x.id})">Intro</button>`;
+    } else if (!canAct){
+      acts = `<span class="muted" style="font-size:12px">—</span>`;
+    } else {
+      const contactBtn = x.status==='todo'
+        ? `<button class="btn btn--ghost btn--xs btn--contact" onclick="markContacted(${x.id})">Mark contacted</button>`
+        : `<button class="btn btn--done btn--xs btn--contact" disabled>Contacted</button>`;
+      const naBtn = x.status==='noanswer'
+        ? `<button class="btn btn--done btn--xs" onclick="reopen(${x.id})" title="Reopen">Not answered</button>`
+        : `<button class="btn btn--ghost btn--xs" onclick="markNoAnswer(${x.id})">Not answered</button>`;
+      acts = `${contactBtn}${naBtn}<button class="btn btn--money btn--xs" onclick="openConnect(${x.id})">Won</button>`;
+    }
+    const contacted = !!x.contactedAt;
+    const timeCell = `<div class="pod__name" title="${fmtDate(x.ts)}">${ago(x.ts)}</div>` +
+      (contacted
+        ? `<div class="pod__meta" style="color:var(--text-secondary);font-weight:600">Contacted ${ago(x.contactedAt)}</div>`
+        : `<div class="pod__meta">${fmtDate(x.ts)}</div>`);
+    return `<tr class="brow">
+      <td><div class="pod"><div class="showlogo">${esc(initials(x.podcast))}</div><div><a class="pod__link" href="https://spotsnow.io/show/${slug(x.podcast)}" target="_blank" rel="noopener">${esc(x.podcast)}</a><div class="pod__meta">${x.brief?`<button class="linkbtn" onclick="openRequest(${x.id})">Request</button>`:'<span class="muted" style="font-size:11.5px">Listed show</span>'}</div></div></div></td>
+      <td>${x.brief?`<a class="flink" href="https://${esc(b.domain||'')}" target="_blank" rel="noopener">${esc(b.brand)}</a><div class="forbrand__note">${esc(b.cat||'')}</div>`:`<span class="muted" style="font-weight:600">Self-listed</span><div class="forbrand__note">by ${esc(partner(x.owner)?.name.split(' ')[0]||'you')}</div>`}</td>
+      <td>${timeCell}</td>
+      <td>${statusPill}</td>
+      <td>${owner}</td>
+      <td class="right"><div class="rowacts">${acts}</div></td>
+    </tr>`;
+  }
+
+  /* ── row actions ── */
+  let lsProofName='';
+  function lsProof(e){ const f=e.target.files&&e.target.files[0]; if(!f)return; lsProofName=f.name; document.getElementById('ls-proof-name').textContent=f.name; document.getElementById('ls-proof-label').classList.add('has'); }
+  function openListShow(){
+    ['ls-name','ls-cat','ls-audience','ls-contact','ls-notes'].forEach(i=>document.getElementById(i).value='');
+    lsProofName=''; document.getElementById('ls-proof-name').textContent='Attach file'; document.getElementById('ls-proof-label').classList.remove('has');
+    openModal('listshow-modal'); setTimeout(()=>document.getElementById('ls-name').focus(),120);
+  }
+  function saveListShow(){
+    const name=document.getElementById('ls-name').value.trim();
+    if(!name){ toast('Enter the show name.'); return; }
+    const cat=document.getElementById('ls-cat').value.trim()||'Podcast';
+    const dl=+document.getElementById('ls-audience').value||0;
+    const contact=document.getElementById('ls-contact').value.trim();
+    const notes=document.getElementById('ls-notes').value.trim();
+    DB.seq++;
+    DB.targets.unshift({ id:DB.seq, podcast:name, cat, reach:Math.max(1,Math.round(dl/1000)), brief:null, status:'todo', owner:DB.me, deal:0, fmt:'Podcast', ts:Date.now(), listed:true, contact, notes, proof:lsProofName });
+    save(); render(); toast(`Listed ${name}${lsProofName?' with proof attached':''}.`, true); closeModals();
+  }
+  function assignMe(id){ const x=DB.targets.find(t=>t.id===id); x.owner=DB.me; save(); render(); toast(`You claimed ${x.podcast}.`, true); }
+  function markContacted(id){ const x=DB.targets.find(t=>t.id===id); if(!x.owner)x.owner=DB.me; x.status='contacted'; x.contactedAt=Date.now(); save(); render(); toast(`Logged outreach to ${x.podcast}.`); }
+  // no answer -> release the lead back to the shared pool so it comes live again (a cooldown before others can reclaim will be configurable)
+  function markNoAnswer(id){ const x=DB.targets.find(t=>t.id===id); x.status='todo'; x.owner=null; x.contactedAt=null; x.reopenedAt=Date.now(); save(); render(); toast(`No answer — ${x.podcast} released back to the pool.`); }
+  function markDeclined(id){ const x=DB.targets.find(t=>t.id===id); if(!x.owner)x.owner=DB.me; if(!x.contactedAt)x.contactedAt=Date.now(); x.status='declined'; save(); render(); toast(`${x.podcast} declined.`); }
+  function reopen(id){ const x=DB.targets.find(t=>t.id===id); x.status='contacted'; save(); render(); toast(`Reopened ${x.podcast}.`); }
+
+  /* owner reassign menu */
+  function ownerMenu(e,id){
+    e.stopPropagation();
+    const menu=document.getElementById('ownermenu');
+    menu.innerHTML = `<div class="menu__lbl">Claimed by</div>` +
+      partnersList().map(p=>`<button onclick="setOwner(${id},'${p.id}')">${pAvatar(p,'xs')}${esc(p.name)}${p.id===DB.me?' (You)':''}</button>`).join('') +
+      `<button class="danger" onclick="setOwner(${id},null)"><span class="chip chip--xs chip--brand" style="color:var(--text-tertiary)">–</span>Unassign</button>`;
+    popMenu(e.currentTarget, menu);
+  }
+  function setOwner(id,pid){ const x=DB.targets.find(t=>t.id===id); x.owner=pid; save(); closeMenu(); render(); }
+  function popMenu(anchor, menu){
+    const r = anchor.getBoundingClientRect();
+    menu.style.top = (r.bottom + window.scrollY + 6)+'px';
+    menu.style.left = Math.max(12, r.right + window.scrollX - menu.offsetWidth || r.left)+'px';
+    menu.classList.add('open');
+    const mw = menu.offsetWidth; menu.style.left = Math.min(window.innerWidth-mw-12, r.left + window.scrollX)+'px';
+  }
+  function closeMenu(){ document.getElementById('ownermenu').classList.remove('open'); }
+
+  /* ── request drawer (view the advertiser message) ── */
+  let requestId=null;
+  function openRequest(id){
+    requestId=id; const x=DB.targets.find(t=>t.id===id); const b=bget(x.brief); if(!b) return;
+    document.getElementById('r-title').textContent = `${b.brand} · request`;
+    document.getElementById('r-sub').textContent = `Advertiser brief that surfaced ${x.podcast}.`;
+    document.getElementById('r-brand').innerHTML = `<a class="flink" href="https://${esc(b.domain||'')}" target="_blank" rel="noopener" style="font-size:16px;font-weight:700">${esc(b.brand)}</a><div class="muted" style="font-size:12px;margin-top:2px">${esc(b.domain||'')}</div>`;
+    document.getElementById('r-meta').innerHTML = [ reqStat('Budget', money(b.budget)), reqStat('Category', b.cat), reqStat('Requested', fmtDate(x.ts)) ].join('');
+    document.getElementById('r-msg').textContent = b.msg || b.want || '—';
+    document.getElementById('r-podlink').innerHTML = `<a class="showlink" href="https://spotsnow.io/show/${slug(x.podcast)}" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg> View ${esc(x.podcast)} on SpotsNow</a>`;
+    const cb=document.getElementById('r-claim');
+    if(x.owner){ cb.textContent = x.owner===DB.me?'Claimed by you':`Claimed by ${partner(x.owner)?.name.split(' ')[0]||'—'}`; cb.disabled=true; }
+    else { cb.textContent='Claim podcast'; cb.disabled=false; }
+    openModal('request-drawer');
+  }
+  function reqStat(label,val){ return `<div class="reqstat"><div class="reqstat__l">${esc(label)}</div><div class="reqstat__v">${esc(String(val))}</div></div>`; }
+  function claimFromRequest(){ if(requestId==null)return; assignMe(requestId); closeModals(); }
+
+  /* ── connect drawer (Won) ── */
+  let connectId=null;
+  function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
+  function connectTemplate(x,b){
+    return `Hey ${x.podcast},\n\nI want to connect you to the team at ${b.brand} (${b.domain}). They would love to run a campaign with you. They are copied into this email thread via SpotsNow. So if you could share a quote and availability that would be amazing.\n\nThanks,\n\n${me().name}`;
+  }
+  function openConnect(id){
+    connectId=id; const x=DB.targets.find(t=>t.id===id); const b=bget(x.brief);
+    document.getElementById('c-podcast').textContent=x.podcast;
+    document.getElementById('c-brand').textContent=b.brand;
+    document.getElementById('c-name').value = x.connect?.name || '';
+    document.getElementById('c-email').value = x.connect?.email || '';
+    document.getElementById('c-subject').value = x.connect?.subject || `${b.brand} <> ${x.podcast} Intro`;
+    const sel=document.getElementById('c-owner');
+    sel.innerHTML = partnersList().map(p=>`<option value="${p.id}" ${(x.owner||DB.me)===p.id?'selected':''}>${esc(p.name)}${p.id===DB.me?' (You)':''}</option>`).join('');
+    document.getElementById('c-msg').value = x.connect?.msg || connectTemplate(x,b);
+    document.getElementById('c-manual').checked=false; toggleManual(false);
+    openModal('connect-drawer'); setTimeout(()=>document.getElementById('c-name').focus(),150);
+  }
+  function toggleManual(on){
+    document.getElementById('connect-fields').classList.toggle('faded', on);
+    document.getElementById('bcc-note').hidden = !on;
+    document.getElementById('connect-cta').textContent = on ? 'Mark won' : 'Send intro & mark won';
+  }
+  function copyBcc(btn){
+    navigator.clipboard?.writeText('Partnerships@spotsnow.io');
+    btn.classList.add('copied'); toast('Copied Partnerships@spotsnow.io', true);
+    setTimeout(()=>btn.classList.remove('copied'),1400);
+  }
+  function confirmConnect(){
+    const x=DB.targets.find(t=>t.id===connectId);
+    const manual=document.getElementById('c-manual').checked;
+    x.status='won'; x.owner=document.getElementById('c-owner').value;
+    if(!x.contactedAt)x.contactedAt=Date.now();
+    const rep=partner(x.owner);
+    if(manual){
+      x.connect={ manual:true, at:Date.now() };
+      save(); closeModals(); render();
+      toast(`${x.podcast} marked won — manual intro${x.deal?` · ${money(x.deal*pRate(rep,'supply'))} commission`:''}.`, true);
+      return;
+    }
+    x.connect={ name:document.getElementById('c-name').value.trim(), email:document.getElementById('c-email').value.trim(), subject:document.getElementById('c-subject').value.trim(), msg:document.getElementById('c-msg').value, at:Date.now() };
+    save(); closeModals(); render();
+    toast(`Intro sent${x.connect.email?` to ${x.connect.email}`:''} — ${x.podcast} connected to ${bget(x.brief).brand}${x.deal?` · ${money(x.deal*pRate(rep,'supply'))} commission`:''}.`, true);
+  }
+
+  /* ── add partner (admin only) ── */
+  let ppImgData='';
+  function ppPreview(e){ const f=e.target.files&&e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ ppImgData=r.result; const pv=document.getElementById('pp-preview'); pv.style.backgroundImage=`url(${ppImgData})`; pv.textContent=''; pv.classList.add('has'); }; r.readAsDataURL(f); }
+  function openAddPartner(){
+    document.getElementById('switch').classList.remove('open');
+    ppImgData=''; const pv=document.getElementById('pp-preview'); pv.style.backgroundImage=''; pv.textContent='＋'; pv.classList.remove('has');
+    ['pp-first','pp-last','pp-company','pp-email'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('pp-supply-rate').value='15'; document.getElementById('pp-demand-rate').value='15';
+    document.getElementById('pp-supply').checked=true; document.getElementById('pp-demand').checked=false;
+    openModal('partner-modal'); setTimeout(()=>document.getElementById('pp-first').focus(),120);
+  }
+  function saveAddPartner(){
+    const first=document.getElementById('pp-first').value.trim();
+    const last=document.getElementById('pp-last').value.trim();
+    const company=document.getElementById('pp-company').value.trim();
+    const email=document.getElementById('pp-email').value.trim();
+    const supply=document.getElementById('pp-supply').checked;
+    const demand=document.getElementById('pp-demand').checked;
+    const supplyRate=(+document.getElementById('pp-supply-rate').value||15)/100;
+    const demandRate=(+document.getElementById('pp-demand-rate').value||15)/100;
+    const name=(first+' '+last).trim();
+    if(!name){ toast('Enter the partner name.'); return; }
+    if(!supply&&!demand){ toast('Pick at least one partner type.'); return; }
+    DB.partners=DB.partners||[]; DB.seq++;
+    const id='pp'+DB.seq;
+    DB.partners.push({ id, name, first, last, company, email, img:ppImgData||'', initials:initials(name), supplyRate, demandRate, supply, demand, admin:false });
+    save(); closeModals(); render();
+    const kinds=[supply&&`supply ${Math.round(supplyRate*100)}%`, demand&&`demand ${Math.round(demandRate*100)}%`].filter(Boolean).join(' · ');
+    toast(`Added ${name} (${kinds}).`, true);
+  }
+  function pAvatar(p,size){ const cls='chip chip--'+size; return p&&p.img ? `<img class="${cls} chip-img" src="${p.img}" alt="">` : `<span class="${cls}">${p?esc(p.initials):'?'}</span>`; }
+
+  /* ══════════════════════ ADVERTISER LEADS (demand) ══════════════════════ */
+  function renderAdvLeads(){
+    const mine=(DB.advLeads||[]).filter(a=>a.owner===DB.me);
+    const won=mine.filter(a=>a.status==='won');
+    const payout=won.reduce((s,a)=>s+a.deal*pRate(me(),'demand'),0);
+    document.getElementById('adv-runline').innerHTML =
+      `<span class="pill pill--demand">Demand partner</span> <span class="sep"></span> <b>${mine.length}</b> advertisers referred <span class="sep"></span> <b>${won.length}</b> won <span class="sep"></span> <b>${money(payout)}</b> payout`;
+    const tb=document.getElementById('adv-rows');
+    const rows=mine.slice().sort((a,b)=>b.ts-a.ts);
+    if(!rows.length){ tb.innerHTML=`<tr><td colspan="6"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg><b>No leads yet</b><div style="margin-top:3px">Add an advertiser you're referring to SpotsNow.</div></div></td></tr>`; return; }
+    tb.innerHTML=rows.map(advRow).join('');
+  }
+  function advRow(a){
+    const statusPill={ new:'<span class="pill pill--todo">New</span>', contacted:'<span class="pill pill--contacted">Contacted</span>', noanswer:'<span class="pill pill--noanswer">Not answered</span>', won:`<span class="pill pill--won">Won${a.deal>0?` · ${money(a.deal)}`:''}</span>` }[a.status];
+    let acts;
+    if(a.status==='won'){
+      acts = a.deal>0
+        ? `<span class="money-txt" style="font-size:12.5px">+${money(a.deal*pRate(partner(a.owner),'demand'))}</span>`
+        : (isAdmin() ? `<button class="btn btn--money btn--xs" onclick="openWinValue('demand',${a.id})">Log value</button>` : `<span class="muted" style="font-size:12px">Value pending</span>`);
+    } else {
+      const cb=a.status==='new'?`<button class="btn btn--ghost btn--xs btn--contact" onclick="markAdv(${a.id},'contacted')">Mark contacted</button>`:`<button class="btn btn--done btn--xs btn--contact" disabled>Contacted</button>`;
+      const nb=a.status==='noanswer'?`<button class="btn btn--done btn--xs" onclick="markAdv(${a.id},'contacted')" title="Reopen">Not answered</button>`:`<button class="btn btn--ghost btn--xs" onclick="markAdv(${a.id},'noanswer')">Not answered</button>`;
+      acts=`${cb}${nb}<button class="btn btn--money btn--xs" onclick="markAdv(${a.id},'won')">Won</button>`;
+    }
+    return `<tr class="brow">
+      <td><div class="pod"><div class="showlogo">${esc(initials(a.brand))}</div><div><a class="pod__link" href="https://${esc(a.domain||'')}" target="_blank" rel="noopener">${esc(a.brand)}</a></div></div></td>
+      <td>${esc(a.cat||'')}</td>
+      <td class="muted" style="font-size:12.5px">${esc(a.contact||'—')}</td>
+      <td>${statusPill}</td>
+      <td class="right num">${a.deal?money(a.deal):'<span class="muted">—</span>'}</td>
+      <td class="right"><div class="rowacts">${acts}</div></td>
+    </tr>`;
+  }
+  function markAdv(id,status){ const a=DB.advLeads.find(x=>x.id===id); if(!a)return; a.status=status; save(); render(); }
+  function openAddLead(){ ['al-brand','al-cat','al-contact'].forEach(i=>document.getElementById(i).value=''); openModal('lead-modal'); setTimeout(()=>document.getElementById('al-brand').focus(),120); }
+  function saveLead(){
+    const brand=document.getElementById('al-brand').value.trim();
+    if(!brand){ toast('Enter the advertiser name.'); return; }
+    const cat=document.getElementById('al-cat').value.trim(); const contact=document.getElementById('al-contact').value.trim();
+    const domain=brand.toLowerCase().replace(/[^a-z0-9]+/g,'')+'.com';
+    DB.advLeads=DB.advLeads||[]; DB.seq++;
+    DB.advLeads.unshift({ id:DB.seq, brand, domain, cat, contact, status:'new', owner:DB.me, deal:0, ts:Date.now() });
+    save(); closeModals(); render(); toast(`Added ${brand} to your leads.`, true);
+  }
+  let winValCtx=null; // {type:'supply'|'demand', id} — log the deal value once known
+  function openWinValue(type,id){
+    winValCtx={type,id};
+    const ent = type==='supply' ? DB.targets.find(t=>t.id===id) : DB.advLeads.find(a=>a.id===id);
+    document.getElementById('aw-brand').textContent = type==='supply' ? ent.podcast : ent.brand;
+    document.getElementById('aw-value').value=ent.deal||'';
+    document.getElementById('aw-rate').textContent=Math.round(pRate(me(),type)*100)+'%';
+    calcAwComm(); openModal('advwin-modal'); setTimeout(()=>document.getElementById('aw-value').focus(),120);
+  }
+  function openAdvWin(id){ openWinValue('demand',id); }
+  function calcAwComm(){ const v=+document.getElementById('aw-value').value||0; const t=winValCtx?winValCtx.type:'demand'; document.getElementById('aw-comm').textContent=money(v*pRate(me(),t)); }
+  function confirmAdvWin(){
+    if(!winValCtx)return; const {type,id}=winValCtx; const v=+document.getElementById('aw-value').value||0;
+    if(v<=0){ toast('Enter the deal value.'); return; }
+    const ent = type==='supply' ? DB.targets.find(t=>t.id===id) : DB.advLeads.find(a=>a.id===id);
+    ent.deal=v; ent.status='won';
+    save(); closeModals(); render();
+    const name = type==='supply'?ent.podcast:ent.brand;
+    toast(`${name} · ${money(v)} booked · ${money(v*pRate(me(),type))} commission.`, true);
+  }
+
+  /* ══════════════════════ CREATORS ══════════════════════ */
+  function wonTargets(){ const w=DB.targets.filter(x=>x.status==='won'); return isAdmin()?w:w.filter(x=>x.owner===DB.me); }
+  function creatorRows(){
+    const map={};
+    wonTargets().forEach(x=>{
+      const k=x.podcast.toLowerCase();
+      if(!map[k]) map[k]={ name:x.podcast, cat:x.cat, revenue:0, jobs:0, owners:new Set(), brands:new Set(), listed:false, tid:x.id };
+      map[k].revenue+=x.deal; map[k].jobs++; map[k].owners.add(x.owner);
+      const bn=bget(x.brief)?.brand; if(bn) map[k].brands.add(bn);
+      if(x.listed){ map[k].listed=true; map[k].tid=x.id; }
+    });
+    return Object.values(map).sort((a,b)=>b.revenue-a.revenue);
+  }
+  function renderCreators(){
+    const rows=creatorRows();
+    const rev=rows.reduce((s,r)=>s+r.revenue,0), jobs=rows.reduce((s,r)=>s+r.jobs,0);
+    document.getElementById('creators-stats').innerHTML=[
+      stat('Creators onboarded', rows.length, 'Unique shows'),
+      stat('Spots sold', jobs, 'Total bookings'),
+      stat('Revenue driven', money(rev), 'Across all partners'),
+      stat('Partner commission', money(wonTargets().reduce((s,x)=>s+(qualifies(x)?x.deal*pRate(partner(x.owner),'supply'):0),0)), 'Released', true),
+    ].join('');
+    const body=document.getElementById('creators-body');
+    if(!rows.length){ body.innerHTML=emptyRow('No creators yet','Win a podcast to populate this.'); return; }
+    body.innerHTML = `<table class="ob"><thead><tr><th style="width:26%">Creator / show</th><th style="width:16%">Brought by</th><th style="width:18%">Onboarded via</th><th class="right" style="width:10%">Jobs</th><th class="right" style="width:15%">Revenue</th><th class="right" style="width:15%">Commission</th></tr></thead><tbody>${rows.map(r=>{
+      const comm = wonTargets().filter(x=>x.podcast.toLowerCase()===r.name.toLowerCase()).reduce((s,x)=>s+(qualifies(x)?x.deal*pRate(partner(x.owner),'supply'):0),0);
+      const av=[...r.owners].map(id=>pAvatar(partner(id),'xs')).join('');
+      const appr = r.listed ? (DB.targets.find(x=>x.id===r.tid)?.approval||'pending') : 'approved';
+      const source = r.listed
+        ? `<div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start"><div style="display:flex;gap:6px;align-items:center"><span class="pill pill--listed">Listed</span>${approvalBadge(appr)}</div><button class="linkbtn" onclick="openVet(${r.tid})">View proof</button></div>`
+        : `<span class="pill pill--req">Request</span>`;
+      const sub = r.listed ? 'Self-listed' : [...r.brands].filter(Boolean).map(esc).join(', ');
+      const commCell = (r.listed && appr!=='approved') ? `<span class="muted" style="font-size:12px">${appr==='denied'?'Denied':'Held'}</span>` : `<span class="money-txt">${money(comm)}</span>`;
+      return `<tr class="brow"><td><b>${esc(r.name)}</b><div class="cellsub">${sub}</div></td>
+        <td><div class="avstack">${av}</div></td>
+        <td>${source}</td>
+        <td class="right num">${r.jobs}</td>
+        <td class="right num" style="font-weight:700">${money(r.revenue)}</td>
+        <td class="right">${commCell}</td></tr>`;
+    }).join('')}</tbody></table>`;
+  }
+
+  /* ── vet a manual listing (admin approve/deny) ── */
+  let vetId=null;
+  function openVet(tid){
+    vetId=tid; const x=DB.targets.find(t=>t.id===tid); if(!x)return;
+    const p=partner(x.owner);
+    document.getElementById('vet-sub').textContent = `${x.podcast} — listed by ${p?.name||'—'}. Approve to release the revenue and commission to them.`;
+    document.getElementById('vet-meta').innerHTML = [ reqStat('Listed by', p?.name||'—'), reqStat('Contact', x.contact||'—'), reqStat('Deal value', x.deal?money(x.deal):'Pending') ].join('');
+    document.getElementById('vet-notes').textContent = x.notes || 'No notes provided.';
+    document.getElementById('vet-proof').innerHTML = x.proof
+      ? `<a class="proof-file" href="#" onclick="toast('Demo — the uploaded proof downloads here when live.');return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>${esc(x.proof)}</a>`
+      : '<span class="muted">No proof attached.</span>';
+    const st=x.approval||'pending';
+    document.getElementById('vet-status').innerHTML = st==='pending' ? '' : `<div class="vet-banner ${st}">${st==='approved'?'Approved — commission released to '+(p?.name.split(' ')[0]||'partner')+'.':'Denied — no commission paid.'}</div>`;
+    document.getElementById('vet-foot').innerHTML = isAdmin()
+      ? `<button class="btn btn--ghost" onclick="denyListing()">Deny</button><button class="btn btn--money" onclick="approveListing()">Approve</button>`
+      : `<button class="btn btn--ghost" onclick="closeModals()">Close</button>`;
+    openModal('vet-modal');
+  }
+  function approveListing(){ const x=DB.targets.find(t=>t.id===vetId); if(!x)return; x.approval='approved'; save(); closeModals(); render(); toast(`Approved ${x.podcast} — commission released to ${partner(x.owner)?.name.split(' ')[0]||'partner'}.`, true); }
+  function denyListing(){ const x=DB.targets.find(t=>t.id===vetId); if(!x)return; x.approval='denied'; save(); closeModals(); render(); toast(`Denied ${x.podcast}.`); }
+
+  /* ══════════════════════ EARNINGS ══════════════════════ */
+  function renderEarnings(){
+    const m=me();
+    const adm=isAdmin();
+    const wonS = adm ? DB.targets.filter(x=>x.status==='won') : DB.targets.filter(x=>x.status==='won'&&x.owner===DB.me);
+    const wonD = adm ? (DB.advLeads||[]).filter(a=>a.status==='won') : (DB.advLeads||[]).filter(a=>a.status==='won'&&a.owner===DB.me);
+    const all=[
+      ...wonS.map(x=>({type:'Supply', name:x.podcast, forName:bget(x.brief)?.brand||(x.listed?'Self-listed':'—'), owner:x.owner, deal:x.deal, comm:qualifies(x)?x.deal*pRate(partner(x.owner),'supply'):0, held:x.listed&&!qualifies(x), due:payDue(bookedAt(x))})),
+      ...wonD.map(a=>({type:'Demand', name:a.brand, forName:'Advertiser referral', owner:a.owner, deal:a.deal, comm:a.deal*pRate(partner(a.owner),'demand'), held:false, due:payDue(a.ts)})),
+    ];
+    const rev=all.reduce((s,i)=>s+i.deal,0), commission=all.reduce((s,i)=>s+i.comm,0);
+    document.getElementById('earn-title').textContent = adm ? 'Network Earnings' : `${m.name.split(' ')[0]}'s Earnings`;
+    document.getElementById('earn-sub').textContent = adm ? 'Revenue and commission across all partners.' : 'Revenue booked and commission across supply and demand.';
+    document.getElementById('earn-stats').innerHTML=[
+      stat('Commission earned', money(commission), `${money(rev)} booked`, true),
+      stat('Supply wins', wonS.length, 'Shows booked'),
+      stat('Demand wins', wonD.length, 'Advertisers booked'),
+      stat('Avg / win', all.length?money(commission/all.length):'$0', 'Commission per deal'),
+    ].join('');
+    document.querySelectorAll('#earn-seg button').forEach(b=>b.classList.toggle('on', b.dataset.t===earnType));
+    let items = earnType==='all' ? all : all.filter(i=>i.type.toLowerCase()===earnType);
+    const body=document.getElementById('earn-body');
+    if(!items.length){ body.innerHTML=emptyRow('No earnings here','Win a show or advertiser to start earning.'); return; }
+    items.sort((a,b)=>b.deal-a.deal);
+    const total=items.reduce((s,i)=>s+i.comm,0);
+    const pcol = adm ? '<th style="width:15%">Brought by</th>' : '';
+    body.innerHTML=`<table class="ob"><thead><tr><th style="width:${adm?'20':'24'}%">Source</th><th style="width:12%">Type</th>${pcol}<th style="width:16%">For</th><th style="width:13%">Payment due</th><th class="right" style="width:12%">Revenue</th><th class="right" style="width:14%">Commission</th></tr></thead><tbody>${items.map(i=>`
+      <tr class="brow"><td><b>${esc(i.name)}</b></td>
+        <td>${i.type==='Supply'?'<span class="pill pill--contacted">Supply</span>':'<span class="pill pill--demand">Demand</span>'}</td>
+        ${adm?`<td><div class="cellflex">${pAvatar(partner(i.owner),'xs')}<span style="font-size:12.5px">${esc(partner(i.owner)?.name.split(' ')[0]||'—')}</span></div></td>`:''}
+        <td>${esc(i.forName)}</td>
+        <td>${i.due}</td>
+        <td class="right num">${money(i.deal)}</td>
+        <td class="right ${i.held?'muted':'money-txt'}">${i.held?'Held':money(i.comm)}</td></tr>`).join('')}<tr class="totalrow"><td colspan="${adm?6:5}" class="right">Total commission</td><td class="right money-txt" style="font-size:14px">${money(total)}</td></tr></tbody></table>`;
+  }
+  function setEarnType(t){ earnType=t; renderEarnings(); }
+
+  /* ══════════════════════ LEADERBOARD ══════════════════════ */
+  function renderLeaderboard(){
+    const rows=partnersList().map(p=>{
+      const wonS=DB.targets.filter(x=>x.status==='won'&&x.owner===p.id);
+      const wonD=(DB.advLeads||[]).filter(a=>a.status==='won'&&a.owner===p.id);
+      const active=DB.targets.filter(x=>(x.status==='todo'||x.status==='contacted')&&x.owner===p.id).length
+        + (DB.advLeads||[]).filter(a=>(a.status==='new'||a.status==='contacted')&&a.owner===p.id).length;
+      const rev=wonS.reduce((s,x)=>s+(qualifies(x)?x.deal:0),0)+wonD.reduce((s,a)=>s+a.deal,0);
+      const commission=wonS.reduce((s,x)=>s+(qualifies(x)?x.deal*pRate(p,'supply'):0),0)+wonD.reduce((s,a)=>s+a.deal*pRate(p,'demand'),0);
+      return { p, wins:wonS.length+wonD.length, active, rev, commission };
+    }).sort((a,b)=>b.rev-a.rev);
+    const max=Math.max(1,...rows.map(r=>r.rev));
+    const roleTags=p=>`${p.supply?'<span class="pill pill--contacted" style="padding:2px 8px;font-size:10px">Supply</span>':''}${p.demand?' <span class="pill pill--demand" style="padding:2px 8px;font-size:10px">Demand</span>':''}`;
+    document.getElementById('lb-body').innerHTML=`<table class="ob"><thead><tr><th style="width:6%">#</th><th style="width:30%">Partner</th><th style="width:16%">Type</th><th class="right" style="width:11%">Active</th><th class="right" style="width:11%">Wins</th><th class="right" style="width:13%">Revenue</th><th class="right" style="width:13%">Commission</th></tr></thead><tbody>${rows.map((r,i)=>`
+      <tr class="brow"><td><span style="font-weight:800;color:${i===0?'#A16207':'var(--text-tertiary)'}">${i+1}</span></td>
+        <td><div class="cellflex">${pAvatar(r.p,'sm')}<div><b>${esc(r.p.name)}</b>${r.p.id===DB.me?' <span class="pill pill--dark" style="padding:2px 8px;font-size:10px">You</span>':''}<div class="barcell"><i style="width:${Math.round(r.rev/max*100)}%"></i></div></div></div></td>
+        <td>${roleTags(r.p)}</td>
+        <td class="right num">${r.active}</td><td class="right num">${r.wins}</td>
+        <td class="right num" style="font-weight:700">${money(r.rev)}</td><td class="right money-txt">${money(r.commission)}</td></tr>`).join('')}</tbody></table>`;
+  }
+
+  /* ══════════════════════ COMPONENTS ══════════════════════ */
+  function stat(label,val,sub,money){ return `<div class="stat"><div class="stat__label">${esc(label)}</div><div class="stat__value${money?' money':''}">${val}</div><div class="stat__sub">${esc(sub||'')}</div></div>`; }
+  function emptyRow(t,s){ return `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg><b>${esc(t)}</b><div style="margin-top:3px">${esc(s)}</div></div>`; }
+
+  /* ══════════════════════ MODALS / SWITCH / TOAST ══════════════════════ */
+  function openModal(id){ document.getElementById('scrim').classList.add('open'); document.getElementById(id).classList.add('open'); }
+  function closeModals(){ document.getElementById('scrim').classList.remove('open'); document.querySelectorAll('.modal,.drawer').forEach(m=>m.classList.remove('open')); }
+  function toggleSwitch(e){ e.stopPropagation(); document.getElementById('switch').classList.toggle('open'); }
+  function switchTo(id){
+    DB.me=id; save(); document.getElementById('switch').classList.remove('open');
+    const m=me(); const active=document.querySelector('.view.active')?.id.replace('view-','');
+    let target=active;
+    if(active==='inbox'&&!m.supply) target=m.demand?'advleads':'earnings';
+    if(active==='advleads'&&!m.demand) target=m.supply?'inbox':'earnings';
+    if(active==='creators'&&!(m.supply||isAdmin())) target=m.demand?'advleads':'earnings';
+    if(active==='leaderboard'&&!isAdmin()) target=m.supply?'inbox':(m.demand?'advleads':'earnings');
+    if(target&&target!==active) go(target); else render();
+    toast(`Viewing as ${partner(id).name}.`);
+  }
+  document.addEventListener('click', e=>{ if(!e.target.closest('.appbar__right')) document.getElementById('switch').classList.remove('open'); if(!e.target.closest('.menu')&&!e.target.closest('.owner-set')&&!e.target.closest('.kebab')) closeMenu(); if(!e.target.closest('.selmenu')&&!e.target.closest('.selbtn')) document.getElementById('status-menu').classList.remove('open'); });
+
+  function openChan(){ document.getElementById('chan-input').value=DB.channel; openModal('chan-modal'); }
+  function saveChan(){ let v=document.getElementById('chan-input').value.trim(); if(!v)return; if(!v.startsWith('#'))v='#'+v; DB.channel=v; save(); closeModals(); render(); toast(`Now watching ${v}.`, true); }
+
+  function syncNow(){ const sl=document.getElementById('slack-last'); if(sl) sl.textContent='last pull just now'; if(Math.random()<0.85) dripBrief(); else toast('Synced. No new briefs.'); }
+  function dripBrief(){
+    if(DB.targets.filter(x=>x.status==='todo').length > 26) return; // cap the demo firehose
+    const b=INCOMING[(DB.seq-200)%INCOMING.length]; DB.seq++;
+    const bid='bx'+DB.seq; DB.briefs=DB.briefs||{}; DB.briefs[bid]={brand:b.brand,domain:b.domain,cat:b.cat,budget:b.budget,want:b.want,msg:b.msg};
+    b.pods.forEach(([pod,cat,reach],i)=>{ DB.seq++; const nt=t(DB.seq,pod,cat,reach,bid,'todo',null,0); DB.targets.unshift(nt); newIds.add(nt.id); });
+    save(); render();
+    toast(`New brief from ${DB.channel}: ${b.brand} · ${b.pods.length} podcasts to reach`, true);
+  }
+
+  function toast(msg,good){ const t=document.createElement('div'); t.className='toast'+(good?' good':''); t.innerHTML=`<div class="ti">${good?'✓':'ⓘ'}</div><div>${esc(msg)}</div>`; document.getElementById('toasts').appendChild(t); setTimeout(()=>{ t.style.transition='.3s'; t.style.opacity='0'; t.style.transform='translateX(20px)'; setTimeout(()=>t.remove(),300); },4300); }
+
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeModals(); closeMenu(); } });
+  setInterval(()=>{ if(Math.random()<0.4) dripBrief(); const sl=document.getElementById('slack-last'); if(sl) sl.textContent='last pull '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); }, 60000);
+
+  render();
+  </script>
+</body>
+</html>
