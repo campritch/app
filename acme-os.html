@@ -412,11 +412,16 @@
       <div class="addons-menu" id="addonsMenu" hidden>
         <div class="addons-menu__t">Sign in as</div>
         <div id="acctList"></div>
-        <div class="addons-menu__t addons-only" style="margin-top:4px;border-top:1px solid var(--border-light);padding-top:10px">Add-ons · show in nav</div>
+        <div class="addons-menu__t addons-only" style="margin-top:4px;border-top:1px solid var(--border-light);padding-top:10px">Show in nav</div>
+        <label class="addons-row addons-only" onclick="event.stopPropagation()"><span>Command Center</span><input type="checkbox" checked onchange="toggleAddon('commandcenter',this.checked)"></label>
+        <label class="addons-row addons-only" onclick="event.stopPropagation()"><span>Inbox</span><input type="checkbox" checked onchange="toggleAddon('inbox',this.checked)"></label>
         <label class="addons-row addons-only" onclick="event.stopPropagation()"><span>Inventory Agent</span><input type="checkbox" checked onchange="toggleAddon('inventory',this.checked)"></label>
         <label class="addons-row addons-only" onclick="event.stopPropagation()"><span>Vetting Agent</span><input type="checkbox" checked onchange="toggleAddon('vetting',this.checked)"></label>
         <label class="addons-row addons-only" onclick="event.stopPropagation()"><span>Outbound</span><input type="checkbox" checked onchange="toggleAddon('outbound',this.checked)"></label>
         <label class="addons-row addons-only" onclick="event.stopPropagation()"><span>Delivery Agent</span><input type="checkbox" checked onchange="toggleAddon('delivery',this.checked)"></label>
+        <label class="addons-row addons-only" onclick="event.stopPropagation()" style="padding-left:20px"><span>Campaign Portal</span><input type="checkbox" checked onchange="toggleAddon('portal',this.checked)"></label>
+        <label class="addons-row addons-only" onclick="event.stopPropagation()"><span>Shows</span><input type="checkbox" checked onchange="toggleAddon('shows',this.checked)"></label>
+        <label class="addons-row addons-only" onclick="event.stopPropagation()"><span>Settings</span><input type="checkbox" checked onchange="toggleAddon('settings',this.checked)"></label>
       </div>
       <div class="sb-user" id="sbUser" onclick="toggleAddonsMenu(event)" title="Switch account">
         <div class="sb-user__av">CP</div>
@@ -784,10 +789,13 @@ Slots like this tend to move fast once the category opens up. Want me to put tog
       var open=m.hasAttribute('hidden'); if(open){ m.removeAttribute('hidden'); u.classList.add('open'); } else { m.setAttribute('hidden',''); u.classList.remove('open'); } }
     function closeAddonsMenu(){ var m=document.getElementById('addonsMenu'), u=document.getElementById('sbUser'); if(m){ m.setAttribute('hidden',''); } if(u){ u.classList.remove('open'); } }
     function toggleAddon(view,on){
-      // show/hide the add-on's nav item (and its subnav); if hiding the active view, fall back to Network HQ
-      document.querySelectorAll('[data-view="'+view+'"]').forEach(function(n){ n.style.display = on ? '' : 'none'; });
+      // show/hide a module's nav item (and its subnav); if hiding the active module, fall back to Network HQ
+      document.querySelectorAll('.nav-item[data-view="'+view+'"], .nav-item[data-nav="'+view+'"], .subnav-item[data-sub="'+view+'"]').forEach(function(n){ n.style.display = on ? '' : 'none'; });
       var sub=document.getElementById('subnav-'+view); if(sub && !on) sub.hidden=true;
-      if(!on){ var el=document.getElementById('view-'+view); if(el && el.classList.contains('active')) switchView('home'); } }
+      if(!on){
+        var active=document.querySelector('.nav-item.active, .subnav-item.active');
+        if(active && (active.getAttribute('data-view')===view || active.getAttribute('data-nav')===view || active.getAttribute('data-sub')===view)) switchView('home');
+      } }
     document.addEventListener('click', function(e){ var m=document.getElementById('addonsMenu'); if(m && !m.hasAttribute('hidden') && !e.target.closest('#addonsMenu') && !e.target.closest('#sbUser')) closeAddonsMenu(); });
     try { ['acme_spot_events','acme_prodnav','acme_vetnav','acme_role','acme_prod_state','acme_vet_bookings'].forEach(k=>localStorage.removeItem(k)); } catch (e) {}   // Inbox <-> Production demo state starts clean
     // open one spot in Vetting Agent > Production from anywhere: openProductionSpot('Quince|SmartLess')
