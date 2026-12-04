@@ -24,6 +24,15 @@
     button { font-family: inherit; cursor: pointer; } input, textarea, select { font-family: inherit; }
     .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 28px 60px; }
     .h1 { font-size: 20px; font-weight: 700; letter-spacing: -.03em; margin-bottom: 16px; }
+    /* page header band — consistent with the other modules (title + subtitle left, account right) */
+    .topbar { display: flex; align-items: center; gap: 22px; margin-bottom: 20px; }
+    .brand__t { font-size: 19px; font-weight: 700; letter-spacing: -.03em; color: var(--text-primary); }
+    .brand__s { font-size: 12.5px; font-weight: 500; color: var(--text-secondary); margin-top: 2px; }
+    .acct { margin-left: auto; display: inline-flex; align-items: center; gap: 11px; }
+    .acct__who { display: flex; flex-direction: column; text-align: right; line-height: 1.25; }
+    .acct__who b { font-size: 13px; font-weight: 600; } .acct__who small { font-size: 11.5px; color: var(--text-secondary); }
+    .avatar { width: 37px; height: 37px; border-radius: 50%; background: #27272A; color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 13px; flex-shrink: 0; }
+    body.nested .topbar, body.campaign .topbar, body.drawer-only .topbar { display: none !important; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: var(--white); color: var(--text-primary); box-shadow: var(--shadow-btn); white-space: nowrap; }
     .btn:hover { background: var(--secondary-lite); }
@@ -64,9 +73,32 @@
     .pill--blue { background: var(--blue-bg); color: var(--blue-text); } .pill--gray { background: var(--secondary-lite); color: var(--text-secondary); }
     .pill--red { background: var(--red-bg); color: var(--red-text); } .pill--line { background: var(--white); border: 1px solid var(--border); color: var(--text-primary); }
 
+    /* status tabs (list) + section tabs (drawer) — pipeline in the place of a dropdown */
+    .vtabs { display: flex; gap: 2px; padding: 4px 10px 0; border-bottom: 1px solid var(--border-light); overflow-x: auto; scrollbar-width: none; }
+    .vtabs::-webkit-scrollbar { height: 0; }
+    .vtab { border: 0; background: none; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-secondary); padding: 10px 12px; border-bottom: 2px solid transparent; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; }
+    .vtab:hover { color: var(--text-primary); }
+    .vtab.on { color: var(--text-primary); border-bottom-color: var(--primary); }
+    .vtab__n { font-size: 11px; font-weight: 700; color: var(--text-secondary); background: var(--secondary-lite); border-radius: 999px; padding: 1px 7px; min-width: 18px; text-align: center; }
+    .vtab.on .vtab__n { background: var(--primary); color: #fff; }
+    .dtabs { display: flex; gap: 2px; padding: 0 20px; border-bottom: 1px solid var(--border-light); flex: none; }
+    .dtabs .vtab { padding: 11px 2px; margin-right: 18px; }
+
+    /* pipeline stepper — the workflow at a glance */
+    .pipe { display: flex; margin: 6px 0 2px; }
+    .pipe__s { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; }
+    .pipe__s:before { content: ""; position: absolute; top: 8px; left: calc(-50% + 9px); width: calc(100% - 18px); height: 2px; background: var(--border); }
+    .pipe__s:first-child:before { display: none; }
+    .pipe__s.done:before, .pipe__s.now:before { background: var(--primary); }
+    .pipe__d { width: 18px; height: 18px; border-radius: 50%; background: var(--white); border: 2px solid var(--border); display: grid; place-items: center; position: relative; z-index: 1; }
+    .pipe__s.done .pipe__d { background: var(--primary); border-color: var(--primary); }
+    .pipe__s.now .pipe__d { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(23,33,43,.12); }
+    .pipe__l { font-size: 10.5px; font-weight: 600; color: var(--text-secondary); text-align: center; line-height: 1.25; max-width: 72px; }
+    .pipe__s.done .pipe__l, .pipe__s.now .pipe__l { color: var(--text-primary); }
+
     /* one request */
-    .dw-back { position: fixed; inset: 0; background: rgba(16,19,35,.26); z-index: 60; }
-    .dw { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--white); border-left: 1px solid var(--border); box-shadow: -14px 0 40px rgba(16,19,35,.14); z-index: 61; display: flex; flex-direction: column; }
+    .dw-back { position: fixed; inset: 0; background: rgba(13,16,28,.55); z-index: 60; }
+    .dw { position: fixed; top: 0; right: 0; bottom: 0; width: min(1040px, 100%); background: var(--white); border-left: 1px solid var(--border); box-shadow: -14px 0 40px rgba(16,19,35,.14); z-index: 61; display: flex; flex-direction: column; }
     .dw.in { animation: dwin .2s ease-out; } .dw-back.in { animation: dwfade .2s ease-out; }
     @keyframes dwin { from { transform: translateX(28px); opacity: 0; } } @keyframes dwfade { from { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .dw.in, .dw-back.in { animation: none; } }
@@ -75,11 +107,14 @@
     .dw__x { margin-left: auto; flex: none; width: 30px; height: 30px; border-radius: 8px; border: 0; background: none; color: var(--text-secondary); display: grid; place-items: center; } .dw__x:hover { background: var(--secondary-lite); color: var(--text-primary); }
     .dtitle { font-size: 16px; font-weight: 700; letter-spacing: -.02em; line-height: 1.3; padding-top: 1px; }
     .dstat { margin-top: 8px; font-size: 12.5px; color: var(--text-secondary); font-weight: 500; } .dstat b { font-weight: 700; margin-right: 6px; }
-    .dw__body { flex: 1; overflow-y: auto; padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 22px; }
+    .dw__body { flex: 1; overflow-y: auto; padding: 24px 28px 28px; display: flex; flex-direction: column; gap: 26px; }
     .dw__h { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
-    .dw__foot { padding: 12px 20px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; background: var(--white); }
-    .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
-    .m__l { font-size: 11px; font-weight: 600; color: var(--text-secondary); } .m__v { font-size: 13px; font-weight: 600; margin-top: 2px; display: flex; align-items: center; gap: 6px; min-height: 22px; }
+    .dw__foot { padding: 12px 28px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; background: var(--white); }
+    .dw2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 30px; align-items: start; }
+    .mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border-light); border: 1px solid var(--border-light); border-radius: 12px; overflow: hidden; flex-shrink: 0; }
+    .m { background: var(--white); padding: 11px 14px; }
+    @media (max-width: 760px) { .dw2 { grid-template-columns: 1fr; gap: 26px; } .mgrid { grid-template-columns: 1fr 1fr; } }
+    .m__l { font-size: 11px; font-weight: 600; color: var(--text-secondary); } .m__v { font-size: 13px; font-weight: 500; margin-top: 3px; display: flex; align-items: center; gap: 6px; min-height: 22px; }
     .m__v input { border: 0; font: inherit; background: none; color: inherit; padding: 0; outline: none; }
     .creative { background: #F7F8FA; border: 1px solid var(--border-light); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .creative__t { font-size: 12.5px; font-weight: 700; padding: 0 2px 2px; }
@@ -97,18 +132,20 @@
     .play { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--primary); color: #fff; display: grid; place-items: center; flex-shrink: 0; }
     .seek { height: 3px; border-radius: 3px; background: var(--secondary); margin-top: 8px; overflow: hidden; } .seek i { display: block; height: 100%; width: 0; background: var(--accent); }
     .seek.on i { width: 100%; transition: width 9s linear; }
-    .cmt { display: flex; gap: 8px; margin-bottom: 16px; } .cmt .input { flex: 1; }
-    .ev { position: relative; padding: 0 0 14px 20px; font-size: 13px; }
-    .ev:before { content: ""; position: absolute; left: 0; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #fff; border: 2px solid #C5CBD5; }
-    .ev:after { content: ""; position: absolute; left: 5.5px; top: 19px; bottom: 1px; width: 1px; background: var(--border-light); }
-    .ev:last-child { padding-bottom: 0; } .ev:last-child:after { display: none; }
-    .ev--agent:before { border-color: var(--accent); }
-    .ev__h b { font-weight: 600; } .ev__h span { color: var(--text-secondary); font-size: 12px; margin-left: 8px; }
-    .ev__t { color: #3C4150; margin-top: 1px; }
-    .ev--cmt:before { background: var(--navy, #17212B); border-color: var(--navy, #17212B); }
-    .ev--cmt .ev__t { display: inline-block; margin-top: 5px; padding: 8px 12px; background: #F4F5F7; border-radius: 10px; max-width: 640px; white-space: pre-wrap; }
-    .dl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; font-size: 13px; margin: 0; }
-    .dl dt { font-size: 11px; font-weight: 600; color: var(--text-secondary); } .dl dd { font-weight: 600; margin-top: 1px; }
+    .tl { max-width: none; }
+    .cmt { display: flex; gap: 8px; margin-bottom: 14px; } .cmt .input { flex: 1; }
+    .feed { display: flex; flex-direction: column; gap: 14px; background: var(--page-bg); border: 1px solid var(--border-light); border-radius: 16px; padding: 16px; }
+    .ev { display: flex; flex-direction: column; max-width: 80%; align-self: flex-start; align-items: flex-start; }
+    .ev--me { align-self: flex-end; align-items: flex-end; }
+    .ev__h { font-size: 12px; color: var(--text-secondary); margin: 0 6px 4px; }
+    .ev__h b { font-weight: 600; color: var(--text-primary); } .ev__h span { margin-left: 6px; }
+    .ev__t { padding: 9px 13px; border-radius: 16px; border-bottom-left-radius: 5px; font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; color: #3C4150; background: var(--white); border: 1px solid var(--border-light); }
+    .ev--me .ev__t { background: #E6E8EE; border-color: #E6E8EE; border-bottom-left-radius: 16px; border-bottom-right-radius: 5px; }
+    .ev--agent .ev__h b { color: var(--blue-text); }
+    .dl { display: grid; grid-template-columns: 1fr; font-size: 13px; margin: 0; border: 1px solid var(--border-light); border-radius: 12px; overflow: hidden; }
+    .dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 14px; border-top: 1px solid var(--border-light); }
+    .dl > div:first-child { border-top: 0; }
+    .dl dt { font-size: 12px; font-weight: 500; color: var(--text-secondary); flex: none; } .dl dd { font-weight: 500; text-align: right; }
     .sw { width: 34px; height: 20px; border-radius: 20px; border: 0; background: var(--secondary); position: relative; vertical-align: middle; }
     .sw:after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
     .sw.on { background: var(--green-text); } .sw.on:after { left: 16px; }
@@ -134,7 +171,10 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="h1" id="h1">Spots</div>
+  <div class="topbar" id="topbar">
+    <div class="brand"><div class="brand__t" id="h1">Production</div><div class="brand__s" id="sub"></div></div>
+    <div class="acct" id="acct"></div>
+  </div>
   <div id="main"></div>
 </div>
 <div id="drawer"></div>
@@ -170,7 +210,7 @@ const I = {
 const TODAY = '2026-06-16';            // demo clock: a Tuesday, the day next week's requests go out
 const MON0 = '2026-06-15';
 const wk = (n, day) => addDays(MON0, n * 7 + (day || 0));
-const NETS = { ltc: 'Laugh Track Collective', orig: 'Acme Originals' };
+const NETS = { ltc: 'All Things Comedy', orig: 'Acme Originals' };
 const SHOWS = {
   smartless: { name: 'SmartLess', short: 'SmartLess', net: 'ltc', contact: 'Dana (producer)', pub: 'Mon', host: 'Megaphone', ontime: 96 },
   armchair:  { name: 'Armchair Expert', short: 'Armchair', net: 'ltc', contact: 'Rob (producer)', pub: 'Mon / Thu', host: 'Megaphone', ontime: 91 },
@@ -194,14 +234,15 @@ const BR = {
   'Kalshi':       { col: '#00B386', agency: 'Direct', pre: true, pts: ['First legal US exchange for trading on events', 'Regulated by the CFTC (must be read exactly)', '$10 bonus when you trade $100'], cta: 'kalshi.com/{show}', verbatim: true },
   'DraftKings':   { col: '#53A548', agency: 'Direct', pts: ['Official sports betting partner', 'New customers bet $5, get $200 in bonus bets', 'Responsible gaming disclaimer read in full'], cta: 'DraftKings Sportsbook app, code {SHOW}', verbatim: true }
 };
-const ST = { draft: ['Scheduled', 'gray'], requested: ['Requested', 'amber'], production: ['In production', 'blue'], qa: ['Ready for QA', 'amber'], buyer: ['Buyer approval', 'blue'], revision: ['Revision requested', 'red'], approved: ['Approved', 'green'], live: ['Live', 'green'], complete: ['Complete', 'gray'] };
+const ST = { draft: ['Scheduled', 'gray'], requested: ['Requested', 'amber'], production: ['In production', 'blue'], qa: ['Ready for QA', 'amber'], buyer: ['Buyer approval', 'blue'], revision: ['Revision requested', 'red'], approved: ['Approved', 'green'], live: ['Live', 'green'], complete: ['Complete', 'gray'], cancelled: ['Cancelled', 'red'] };
+const ST_OPTS = Object.keys(ST).map(k => [k, ST[k][0]]);   // ordered options for the manual status select
 const AC = { pending: ['Pending', 'gray'], verified: ['Verified', 'green'], flagged: ['Flagged', 'amber'], missed: ['Missed', 'red'] };
 const STEPS = { dai: ['Requested', 'In production', 'Proof', 'Execution', 'Air check'], baked: ['Requested', 'In production', 'Aired', 'Air check'] };
 
 /* ───────── state ───────── */
 let RID = 0, REQS = [], COMMS = [];
 const AUTO = { entries: 31, reminders: 14, renamed: 6, handoffs: 5, airchecks: 9 };
-const S = { tab: 'production', role: 'ops', net: 'all', sendBack: false, editInstr: false, hostShow: 'smartless', status: new URLSearchParams(location.search).get('brand') ? 'all' : 'open', show: 'all', delivery: 'all', q: '', sel: new Set(), open: null };
+const S = { tab: 'production', role: 'ops', net: 'all', sendBack: false, editInstr: false, hostShow: 'smartless', status: 'open', show: 'all', delivery: 'all', q: '', sel: new Set(), open: null, dwtab: 'overview', dwReset: false };
 function scriptOf(r) { const b = BR[r.brand], sh = SHOWS[r.show].short.replace(/\s/g, ''); return { pts: b.pts, cta: b.cta.replace('{show}', sh.toLowerCase()).replace('{SHOW}', sh.toUpperCase()), verbatim: r.verbatim != null ? r.verbatim : !!b.verbatim, personal: r.personal != null ? r.personal : !!b.personal }; }
 function fileName(r) { return SHOWS[r.show].short + ' - ' + r.brand + ' - ' + D(r.date).toLocaleDateString('en-US', { month: 'short' }) + '.mp3'; }
 function title(r) { return r.brand + ' | ' + mdy(r.date) + ' - Host-Read :' + r.len + ' - ' + (r.delivery === 'dai' ? 'Ad-inserted' : 'Baked-in') + (r.makeGood ? ' - Make-good' : ''); }
@@ -308,6 +349,8 @@ function shiftDate(id, v) { const r = req(id); if (!v || v === r.date) return; c
 function togglePre(id) { const r = req(id); r.pre = !r.pre; log(r, 'You (Ad Ops)', 'Buyer pre-approval turned ' + (r.pre ? 'on' : 'off')); refresh(); }
 function hostAck(id, day) { const r = req(id), sh = SHOWS[r.show]; r.status = 'production'; r.ackDay = day; log(r, sh.contact, 'Acknowledged. Publishing ' + day); toast('Acknowledged. Ad ops can see your publish day'); render(); }
 function hostUpload(id) { const r = req(id), sh = SHOWS[r.show]; r.file = F(r.show, r.brand, 93, [], stamp()); r.status = 'qa'; log(r, sh.contact, 'Uploaded ' + r.file.orig); log(r, 'Agent', 'Scored the read against the script: 93% match', true); comm('Ad Ops', 'File in: ' + r.brand + ' on ' + sh.name + ' (93% script match)', 'The file is uploaded and scored. Every talking point and the call to action were read.\n\n[ Review and approve ]', r.id); toast('Uploaded. Ad ops has been notified'); render(); }
+// A show can pull a read back to revise it before it airs. Flows through the same revision path ad ops uses, and the change syncs to the Production tab on refresh.
+function hostRevise(id) { const r = req(id), sh = SHOWS[r.show]; r.status = 'revision'; r.file = null; r.ac = { state: 'pending' }; r.traffic = null; log(r, sh.contact, 'Pulled the read to revise. A new file is on the way'); comm('Ad Ops', 'Revising: ' + r.brand + ' on ' + sh.name, 'The show is revising the ' + r.brand + ' read and will re-upload a new file shortly.', r.id, false); toast('Marked for revision - upload a new file when ready'); emit({ ev: 'log', key: keyOf(r), text: 'Show pulled the read to revise' }); render(); }
 function approveFile(id) {
   const r = req(id), sh = SHOWS[r.show]; r.file.review = 'approved'; log(r, 'You (Ad Ops)', 'Accepted the file'); emit({ ev: 'accept', key: keyOf(r) });
   if (r.pre && !r.buyerOk) { r.status = 'buyer'; log(r, 'Agent', 'Listen link sent to the buyer at ' + BR[r.brand].agency + ' for pre-approval', true); comm('Buyer, ' + BR[r.brand].agency, 'For approval: ' + r.brand + ' read on ' + sh.name, 'The ' + r.brand + ' read for ' + sh.name + ' is ready for your approval ahead of the ' + fmt(r.date) + ' flight.\n\n[ Listen and approve ]', r.id); toast('Accepted. Listen link sent to the buyer'); }
@@ -326,17 +369,35 @@ function pickUp(id) { const r = req(id); r.traffic = 'picked'; log(r, 'Execution
 function completeReq(id) { const r = req(id); r.status = 'complete'; log(r, 'You (Ad Ops)', 'Marked complete'); toast('Complete'); refresh(); if (S.open === id) back(); }   // done with this request: close the panel, back to the list
 function acOk(id) { const r = req(id); r.ac.state = 'verified'; r.ac.note = ''; log(r, 'You (Ad Ops)', 'Listened and cleared the air check'); toast('Air check cleared'); refresh(); }
 function acSend(id) { const r = req(id); r.ac.sent = true; log(r, 'You (Ad Ops)', 'Air check sent to the buyer at ' + BR[r.brand].agency); comm('Buyer, ' + BR[r.brand].agency, 'Air check: ' + r.brand + ' on ' + SHOWS[r.show].name, 'Your ' + r.brand + ' spot aired in ' + r.ac.ep + '.\n\n[ Listen at the timestamp ]', r.id, false); toast('Air check sent to the buyer'); refresh(); }
-function reopen(id) { const r = req(id), sh = SHOWS[r.show]; r.makeGood = true; r.status = 'requested'; r.date = wk(1, daysBetween(wk(Math.floor(daysBetween(MON0, r.date) / 7)), r.date)); r.due = r.delivery === 'dai' ? addDays(r.date, -3) : r.date; r.ac = { state: 'pending' }; r.file = null; r.traffic = null; r.reminders = 0; log(r, 'You (Ad Ops)', 'Reopened as a make-good for ' + fmt(r.date) + '. Same request, full history kept'); comm(sh.contact + ', ' + sh.name, 'Make-good: ' + r.brand + ', ' + dow(r.date) + ' ' + fmt(r.date), requestBody(r), r.id, false); toast('Reopened as a make-good for ' + fmt(r.date)); refresh(); }
+function reopen(id) { const r = req(id), sh = SHOWS[r.show]; r.makeGood = true; r.status = 'requested'; r.date = wk(1, daysBetween(wk(Math.floor(daysBetween(MON0, r.date) / 7)), r.date)); r.due = r.delivery === 'dai' ? addDays(r.date, -3) : r.date; r.ac = { state: 'pending' }; r.file = null; r.traffic = null; r.reminders = 0; log(r, 'You (Ad Ops)', 'Reopened as a make-good for ' + fmt(r.date) + '. New request sent to the show; the original read and its full history stay on this record'); comm(sh.contact + ', ' + sh.name, 'Make-good: ' + r.brand + ', ' + dow(r.date) + ' ' + fmt(r.date), requestBody(r), r.id, false); S.status = 'shows'; S.dwReset = true; toast('Make-good created - new request for ' + dow(r.date) + ' ' + fmt(r.date) + '. Moved to With shows'); refresh(); }
 function me() { return S.role === 'host' ? 'Show' : { ops: 'You (Ad Ops)', producer: 'You (Network producer)', traffic: 'You (Execution team)' }[S.role]; }
 function addComment(id) { const r = req(id), v = $('#cmt').value.trim(); if (!v) return; const who = S.role === 'host' ? SHOWS[r.show].contact : me(); r.tl.unshift({ at: stamp(), who, text: v, auto: false, c: true }); toast('Comment added'); refresh(); }
+function downloadScript(id) {
+  const r = req(id), sh = SHOWS[r.show], s = scriptOf(r);
+  const L = ['Script - ' + r.brand + ' on ' + sh.name, ':' + r.len + ' host-read, ' + r.pos.toLowerCase() + (s.verbatim ? ' - read verbatim' : '') + (s.personal ? ' - personal experience required' : ''), '', 'Talking points'];
+  s.pts.forEach((p, i) => L.push((i + 1) + '. ' + p));
+  L.push('', 'Call to action: ' + s.cta);
+  try { const b = new Blob([L.join('\n')], { type: 'text/plain' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = sh.short + ' - ' + r.brand + ' - script.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0); } catch (e) {}
+  toast('Script downloaded');
+}
 /* ───────── render ───────── */
 const pill = (label, tone) => '<span class="pill pill--' + tone + '">' + esc(label) + '</span>';
 const logo = (b, sm) => '<div class="logo' + (sm ? ' logo--sm' : '') + '" style="background:' + BR[b].col + '">' + initials(b) + '</div>';
+const avInit = w => { const n = String(w).split(/[(,]/)[0].trim().split(/\s+/); return (((n[0] || '?')[0] || '?') + (n[1] ? n[1][0] : '')).toUpperCase(); };
 const scoreCol = s => s >= 85 ? 'var(--green-text)' : s >= 70 ? 'var(--amber-text)' : 'var(--red-text)';
 const TONE = { gray: 'var(--text-secondary)', amber: 'var(--amber-text)', blue: 'var(--blue-text)', red: 'var(--red-text)', green: 'var(--green-text)' };
 const statusOf = r => r.status === 'draft' && r.noScript ? ['Held back', 'red'] : ST[r.status];
 const sendDay = r => fmt(addDays(wk(Math.floor(daysBetween(MON0, r.date) / 7)), -6));
 const needsYou = r => r.status === 'qa' || (r.status === 'draft' && r.noScript) || isLate(r) || (r.status === 'live' && (r.ac.state === 'flagged' || r.ac.state === 'missed'));
+/* Status views, consolidated into workflow phases. The granular status still shows as the pill in the Status column, so nothing is lost. */
+const GROUPS = [
+  ['open', 'All open', r => r.status !== 'complete'],
+  ['scheduled', 'Scheduled', r => r.status === 'draft'],
+  ['shows', 'With shows', r => ['requested', 'production', 'revision'].includes(r.status)],
+  ['review', 'In review', r => ['qa', 'buyer'].includes(r.status)],
+  ['running', 'Running', r => ['approved', 'live'].includes(r.status)],
+  ['complete', 'Complete', r => r.status === 'complete']
+];
 function why(r) {
   return ({
     draft: r.noScript ? 'The booking has no copy link, so it will not go to the show.' : 'Goes to the show on ' + sendDay(r) + '.',
@@ -376,9 +437,14 @@ window.addEventListener('resize', ddClose); window.addEventListener('blur', ddCl
 function render() {
   S.tab = S.role === 'host' ? 'host' : S.role === 'traffic' ? 'traffic' : 'production';
   if (S.open && !req(S.open)) S.open = null;
-  $('#h1').textContent = { production: 'Spots', traffic: 'Execution desk', host: 'My requests' }[S.tab];
+  let _a = null; try { if (window.parent !== window && window.top.currentAccount) _a = window.top.currentAccount(); } catch (e) {}
+  const HEADS = { production: ['Production', 'Every spot from booking to air'], traffic: ['Execution desk', 'Accepted files ready to load'], host: [(_a && _a.name) || 'My requests', 'Reads you owe and what has aired'] };
+  const _hd = HEADS[S.tab] || HEADS.production;
+  $('#h1').textContent = _hd[0]; const _sub = $('#sub'); if (_sub) _sub.textContent = _hd[1];
+  const _ac = $('#acct'); if (_ac) _ac.innerHTML = _a ? '<span class="acct__who"><b>' + esc(_a.name) + '</b><small>' + esc(_a.sub) + '</small></span><span class="avatar">' + esc(_a.ini || initials(_a.name)) + '</span>' : '';
   $('#main').innerHTML = VIEW[S.tab]();
-  const dw = $('#drawer'), old = dw.querySelector('.dw__body'), top = old ? old.scrollTop : 0, fresh = S.anim; S.anim = false;
+  const dw = $('#drawer'), old = dw.querySelector('.dw__body'), fresh = S.anim; S.anim = false;
+  const top = S.dwReset ? 0 : (old ? old.scrollTop : 0); S.dwReset = false;
   dw.innerHTML = S.open ? '<div class="dw-back' + (fresh ? ' in' : '') + '" onclick="back()"></div><aside class="dw' + (fresh ? ' in' : '') + '" role="dialog" aria-modal="true" aria-label="Spot">' + detail(req(S.open)) + '</aside>' : '';
   const body = dw.querySelector('.dw__body'); if (body && !fresh) body.scrollTop = top;
   if (fresh && body) dw.querySelector('.dw__x').focus();
@@ -391,7 +457,7 @@ function openRequest(id) {
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:200;background:transparent;color-scheme:normal';
     f.src = 'acme-production.html?embed=1&drawer=' + encodeURIComponent(id) + '&role=' + S.role + '&host=' + S.hostShow; d.body.appendChild(f); return;
   }
-  S.open = id; S.sendBack = false; S.editInstr = false; S.anim = true; render(); }
+  S.open = id; S.sendBack = false; S.editInstr = false; S.dwtab = 'overview'; S.anim = true; render(); }
 function back() { if (DRAWER && window.frameElement) { window.frameElement.remove(); return; } S.open = null; render(); }
 function doSendBack(id) { S.sendBack = false; askRevision(id); }
 
@@ -399,39 +465,43 @@ function doSendBack(id) { S.sendBack = false; askRevision(id); }
 const VIEW = {};
 VIEW.production = () => {
   const all = scoped(), ops = S.role === 'ops';
-  const test = { open: r => r.status !== 'complete', needs: needsYou, all: () => true }[S.status] || (r => r.status === S.status);
+  const test = (GROUPS.find(g => g[0] === S.status) || GROUPS[0])[2];
   const rs = all.filter(r => test(r) && (S.show === 'all' || r.show === S.show) && (!S.q || (r.brand + ' ' + SHOWS[r.show].name).toLowerCase().includes(S.q.toLowerCase()))).sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : 0);
   const n = netOf(), shows = Object.keys(SHOWS).filter(k => n === 'all' || SHOWS[k].net === n);
-  const views = [['open', 'All open', all.filter(r => r.status !== 'complete').length], ['needs', 'Needs you', all.filter(needsYou).length]].concat(Object.keys(ST).map(k => [k, ST[k][0], all.filter(r => r.status === k).length]).filter(v => v[2] || S.status === v[0]), [['all', 'Everything', all.length]]);
+  const views = GROUPS.map(g => [g[0], g[1], all.filter(g[2]).length]);
   const drafts = [...S.sel].filter(id => req(id) && req(id).status === 'draft'), waiting = [...S.sel].filter(id => req(id) && ['requested', 'production', 'revision'].includes(req(id).status));
   const bulk = (drafts.length ? '<button class="btn btn--primary" onclick="sendDrafts([...S.sel])">' + I.send + 'Send ' + drafts.length + ' to shows</button>' : '') + (waiting.length ? '<button class="btn" onclick="[...S.sel].filter(i=>[\'requested\',\'production\',\'revision\'].includes(req(i).status)).forEach(remind);S.sel.clear();render()">' + I.bell + 'Remind ' + waiting.length + '</button>' : '');
+  const tabs = ONLY ? '' : '<div class="vtabs" role="tablist" aria-label="Status">' + views.map(v =>
+    '<button type="button" role="tab" aria-selected="' + (S.status === v[0]) + '" class="vtab' + (S.status === v[0] ? ' on' : '') + '" onclick="S.status=\'' + v[0] + '\';render()">' + esc(v[1]) + '<span class="vtab__n">' + v[2] + '</span></button>').join('') + '</div>';
   const bar = ONLY ? (bulk ? '<div class="bar"><span class="sp"></span>' + bulk + '</div>' : '') :
     '<div class="bar"><input class="input search" placeholder="Search" value="' + esc(S.q) + '" oninput="S.q=this.value;clearTimeout(window._q);window._q=setTimeout(()=>{render();const s=document.querySelector(\'.search\');s.focus();s.setSelectionRange(s.value.length,s.value.length)},250)">' +
-    dd('view', 'View', S.status, views.map(v => [v[0], v[1] + ' (' + v[2] + ')']), v => { S.status = v; }) +
     dd('show', 'Show', S.show, [['all', 'All shows']].concat(shows.map(k => [k, SHOWS[k].name])), v => { S.show = v; }) +
     '<span class="sp"></span>' + bulk + roleSel() + '</div>';
-  const row = r => { const late = isLate(r), sh = SHOWS[r.show], st = statusOf(r), dai = r.delivery === 'dai';
+  const row = r => { const sh = SHOWS[r.show], st = statusOf(r), dai = r.delivery === 'dai';
     const sub = r.status === 'draft' && !r.noScript ? 'Sends ' + sendDay(r) : r.status === 'production' && r.ackDay ? 'Publishing ' + r.ackDay : r.manual ? 'Thread on manual' : '';
+    // Due is a real deadline only for ad-inserted spots (the MP3). Flag it red when it is within 3 days or past, while the file is still outstanding.
+    const dleft = daysBetween(TODAY, r.due), dueOpen = ['draft', 'requested', 'production', 'revision', 'qa', 'buyer'].includes(r.status), urgent = dai && dueOpen && dleft <= 3;
+    const dueNote = dleft < 0 ? 'Past due' : dleft === 0 ? 'Due today' : 'Due in ' + dleft + ' day' + (dleft === 1 ? '' : 's');
     return '<tr class="rowlink" onclick="openRequest(\'' + r.id + '\')">' +
       (ops ? '<td onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select"' + (S.sel.has(r.id) ? ' checked' : '') + ' onchange="this.checked?S.sel.add(\'' + r.id + '\'):S.sel.delete(\'' + r.id + '\');render()"></td>' : '') +
-      (ONLY ? '' : '<td><div class="cell">' + logo(r.brand) + '<div><div class="cell__t">' + esc(r.brand) + ' | ' + mdy(r.date) + '</div><div class="cell__s">' + esc(BR[r.brand].agency) + (r.makeGood ? ' · Make-good' : '') + '</div></div></div></td>') +
+      '<td><div class="cell__t">' + esc(sh.name) + '</div><div class="cell__s">' + esc(sh.contact) + (r.makeGood ? ' · Make-good' : '') + '</div></td>' +
       '<td>' + pill(dai ? 'Ad-inserted' : 'Baked-in', 'line') + '</td>' +
-      '<td><div class="cell__t">' + esc(sh.name) + '</div>' + (ONLY ? '<div class="cell__s">' + esc(sh.contact) + (r.makeGood ? ' · Make-good' : '') + '</div>' : '') + '</td>' +
+      (ONLY ? '' : '<td><div class="cell__t">' + esc(r.brand) + ' | ' + mdy(r.date) + '</div><div class="cell__s">' + esc(BR[r.brand].agency) + '</div></td>') +
       '<td>:' + r.len + ' ' + r.pos + '</td>' +
       '<td>' + dow(r.date) + ' ' + fmt(r.date) + '</td>' +
-      '<td' + (late ? ' class="late"' : '') + '>' + (dai ? dow(r.due) + ' ' + fmt(r.due) : 'On air date') + (late ? '<div class="cell__s late">Past due</div>' : '') + '</td>' +
+      '<td' + (urgent ? ' class="late"' : '') + '>' + (dai ? dow(r.due) + ' ' + fmt(r.due) : 'On air date') + (urgent ? '<div class="cell__s late">' + dueNote + '</div>' : '') + '</td>' +
       '<td>' + pill(st[0], st[1]) + (sub ? '<div class="cell__s" style="margin-top:3px">' + sub + '</div>' : '') + '</td>' +
       '<td>' + (r.file ? '<b style="color:' + scoreCol(r.file.score) + '">' + r.file.score + '%</b>' : '<span class="muted">' + (dai ? 'No file yet' : '-') + '</span>') + '</td></tr>'; };
   const allSel = rs.length && rs.every(r => S.sel.has(r.id));
-  return '<div class="card">' + bar + '<div class="tblwrap"><table><thead><tr>' +
+  return '<div class="card">' + tabs + bar + '<div class="tblwrap"><table><thead><tr>' +
     (ops ? '<th><input type="checkbox" aria-label="Select all"' + (allSel ? ' checked' : '') + ' onchange="' + (allSel ? 'S.sel.clear()' : '[' + rs.map(r => "'" + r.id + "'").join(',') + '].forEach(i=>S.sel.add(i))') + ';render()"></th>' : '') +
-    (ONLY ? '' : '<th>Campaign</th>') + '<th>Delivery</th><th>Show</th><th>Ad specs</th><th>Air date</th><th>Due</th><th>Status</th><th>Script match</th></tr></thead><tbody>' +
+    '<th>Show</th><th>Delivery</th>' + (ONLY ? '' : '<th>Campaign</th>') + '<th>Ad specs</th><th>Air date</th><th>Due</th><th>Status</th><th>Script match</th></tr></thead><tbody>' +
     (rs.map(row).join('') || '<tr><td colspan="9"><div class="empty">' + (ONLY ? 'No spots for this campaign yet.' : 'Nothing here.') + '</div></td></tr>') + '</tbody></table></div></div>';
 };
 
 VIEW.traffic = () => {
   const rs = scoped().filter(r => r.traffic).sort((a, b) => (a.traffic === 'done') - (b.traffic === 'done') || (a.date < b.date ? -1 : 1));
-  const row = r => { const sh = SHOWS[r.show]; return '<tr class="rowlink" onclick="openRequest(\'' + r.id + '\')"><td><div class="cell">' + logo(r.brand) + '<div><div class="cell__t">' + esc(fileName(r)) + '</div><div class="cell__s">' + r.file.size + '</div></div></div></td><td>' + esc(sh.name) + '</td><td>' + sh.host + '</td><td>' + dow(r.date) + ' ' + fmt(r.date) + '</td><td>' + kfmt(r.imps) + '</td><td>' + (r.pixel ? 'Attached' : '<span class="muted">None</span>') + '</td><td>' + pill(r.traffic === 'new' ? 'New' : r.traffic === 'picked' ? 'Downloaded' : 'Live', r.traffic === 'done' ? 'green' : r.traffic === 'picked' ? 'blue' : 'amber') + '</td><td style="text-align:right" onclick="event.stopPropagation()">' + (r.traffic === 'done' ? '' : '<button class="btn btn--sm" onclick="pickUp(\'' + r.id + '\')">' + I.down + 'Download</button> <button class="btn btn--sm btn--primary" onclick="markTrafficked(\'' + r.id + '\')">Mark live</button>') + '</td></tr>'; };
+  const row = r => { const sh = SHOWS[r.show]; return '<tr class="rowlink" onclick="openRequest(\'' + r.id + '\')"><td><div class="cell__t">' + esc(fileName(r)) + '</div><div class="cell__s">' + r.file.size + '</div></td><td>' + esc(sh.name) + '</td><td>' + sh.host + '</td><td>' + dow(r.date) + ' ' + fmt(r.date) + '</td><td>' + kfmt(r.imps) + '</td><td>' + (r.pixel ? 'Attached' : '<span class="muted">None</span>') + '</td><td>' + pill(r.traffic === 'new' ? 'New' : r.traffic === 'picked' ? 'Downloaded' : 'Live', r.traffic === 'done' ? 'green' : r.traffic === 'picked' ? 'blue' : 'amber') + '</td><td onclick="event.stopPropagation()">' + (r.traffic === 'done' ? '' : '<div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn btn--sm" onclick="pickUp(\'' + r.id + '\')">' + I.down + 'Download</button><button class="btn btn--sm btn--primary" onclick="markTrafficked(\'' + r.id + '\')">Mark live</button></div>') + '</td></tr>'; };
   return '<div class="card">' + (EMBED ? '' : '<div class="bar"><span class="sp"></span>' + roleSel() + '</div>') + '<div class="tblwrap"><table><thead><tr><th>File</th><th>Show</th><th>Hosting</th><th>Flight starts</th><th>Impressions</th><th>Pixel</th><th>Status</th><th></th></tr></thead><tbody>' + (rs.map(row).join('') || '<tr><td colspan="8"><div class="empty">Nothing waiting.</div></td></tr>') + '</tbody></table></div></div>';
 };
 
@@ -439,7 +509,7 @@ VIEW.host = () => {
   const k = S.hostShow, rs = REQS.filter(r => r.show === k && r.status !== 'draft'), todo = rs.filter(r => ['requested', 'revision'].includes(r.status) || (r.status === 'production' && r.delivery === 'dai')),
     aired = rs.filter(r => ['live', 'complete'].includes(r.status)).sort((a, b) => b.date.localeCompare(a.date)), upcoming = rs.filter(r => !todo.includes(r) && !aired.includes(r)).sort((a, b) => a.date.localeCompare(b.date));
   const hv = S.hostView || 'all', rest = hv === 'todo' ? [] : hv === 'upcoming' ? upcoming : hv === 'aired' ? aired : upcoming.concat(aired), showTodo = hv === 'all' || hv === 'todo';
-  const stat = r => r.status === 'production' ? pill('Acknowledged', 'green') : r.status === 'qa' || r.status === 'buyer' ? pill('In review', 'amber') : r.status === 'approved' ? pill('Approved', 'green') : pill('Aired', 'gray');
+  const stat = r => r.status === 'production' ? pill('Sent', 'gray') : (r.status === 'qa' || r.status === 'buyer') ? pill('In review', 'amber') : r.status === 'approved' ? pill('Approved', 'green') : pill('Aired', 'gray');
   const check = r => r.ac && r.ac.state === 'verified' ? '<span style="font-weight:600">' + r.ac.score + '%</span> <span class="muted">' + esc(r.ac.ep) + '</span>' : r.ac && r.ac.state !== 'pending' ? '<span class="late">' + esc(r.ac.note || 'Flagged') + '</span>' : '<span class="muted">-</span>';
   const days = r => '<div class="days">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => '<button class="' + (d === dow(r.date) ? 'on' : '') + '" onclick="this.parentNode.querySelectorAll(\'button\').forEach(b=>b.classList.remove(\'on\'));this.classList.add(\'on\')">' + d + '</button>').join('') + '</div>';
   const card = r => '<div class="todo">' + logo(r.brand) + '<div><div class="cell__t">' + esc(r.brand) + ' · :' + r.len + ' ' + r.pos.toLowerCase() + (r.makeGood ? ' · make-good' : '') + (r.status === 'requested' ? ' ' + pill('New', 'blue') : '') + '</div><div class="cell__s">' + (r.delivery === 'dai' ? 'Upload an MP3 by ' + dow(r.due) + ' ' + fmt(r.due) : 'Read it in the episode. Nothing to upload') + (r.status === 'revision' ? ' · <span class="late">Fix needed: ' + esc(r.revNote) + '</span>' : '') + '</div></div><div class="todo__r">' +
@@ -454,6 +524,8 @@ VIEW.host = () => {
 /* ───────── one request ───────── */
 function detail(r) {
   const id = r.id, q = "'" + id + "'", sh = SHOWS[r.show], s = scriptOf(r), ops = S.role === 'ops', st = statusOf(r), late = isLate(r), dai = r.delivery === 'dai';
+  const dleft = daysBetween(TODAY, r.due), dueOpen = ['draft', 'requested', 'production', 'revision', 'qa', 'buyer'].includes(r.status), dueUrgent = dai && dueOpen && dleft <= 3;
+  const dueNote = dleft < 0 ? 'Past due' : dleft === 0 ? 'Due today' : 'Due in ' + dleft + ' day' + (dleft === 1 ? '' : 's');
   const B = (label, fn, cls, icon) => '<button class="btn' + (cls ? ' ' + cls : '') + '" onclick="' + fn + '">' + (icon || '') + label + '</button>';
   const M = (l, v) => '<div class="m"><div class="m__l">' + l + '</div><div class="m__v">' + v + '</div></div>';
   let acts = '';
@@ -480,29 +552,52 @@ function detail(r) {
   }
   const air = r.ac.state === 'pending' ? '' : '<div class="frow"><div class="frow__ic">' + I.check + '</div><div class="frow__m"><div class="frow__n">Air check</div><div class="frow__s">' + (r.ac.state === 'missed' ? esc(r.ac.note) : 'Found in ' + r.ac.ep + ' · <b style="color:' + scoreCol(r.ac.score) + '">' + r.ac.score + '%</b> match' + (r.ac.note ? ' · ' + esc(r.ac.note) : '')) + '</div></div>' + pill(AC[r.ac.state][0], AC[r.ac.state][1]) + '</div>';
   const script = r.noScript ? '<div class="frow"><div class="frow__ic">' + I.link + '</div><div class="frow__m"><div class="frow__n">No copy on the booking</div><div class="frow__s">Held back so a show never gets a request without a script.</div></div>' + (ops ? B('Attach copy', 'attachCopy(' + q + ')', 'btn--sm') : '') + '</div>'
-    : '<details class="frow"' + (S.role === 'host' ? ' open' : '') + '><summary><div class="frow__ic">' + I.link + '</div><div class="frow__m"><div class="frow__n">Script</div><div class="tags">' + (s.verbatim ? pill('Read verbatim', 'line') : '') + (s.personal ? pill('Personal experience required', 'blue') : '') + (!s.verbatim && !s.personal ? '<span class="frow__s">Talking points and call to action</span>' : '') + '</div></div><span class="tog"></span></summary><ul class="points">' + s.pts.map(p => '<li>' + esc(p) + '</li>').join('') + '<li><b>Call to action:</b> ' + esc(s.cta) + '</li></ul></details>';
+    : '<details class="frow"' + (S.role === 'host' ? ' open' : '') + '><summary><div class="frow__ic">' + I.link + '</div><div class="frow__m"><div class="frow__n">Script</div><div class="tags">' + (s.verbatim ? pill('Read verbatim', 'line') : '') + (s.personal ? pill('Personal experience required', 'blue') : '') + (!s.verbatim && !s.personal ? '<span class="frow__s">Talking points and call to action</span>' : '') + '</div></div><button class="link" style="margin-right:12px" onclick="event.preventDefault();event.stopPropagation();downloadScript(' + q + ')">Download</button><span class="tog"></span></summary><ul class="points">' + s.pts.map(p => '<li>' + esc(p) + '</li>').join('') + '<li><b>Call to action:</b> ' + esc(s.cta) + '</li></ul></details>';
   const instr = ops && S.editInstr ? '<div class="frow"><input class="input" id="instr" value="' + esc(r.instr) + '" placeholder="Anything they missed last time?">' + B('Save', 'S.editInstr=false;saveInstr(' + q + ')') + '</div>'
     : (ops || r.instr) ? '<div class="frow' + (ops ? ' frow--click' : '') + '"' + (ops ? ' onclick="S.editInstr=true;render();document.querySelector(\'#instr\').focus()"' : '') + '><div class="frow__ic">' + I.info + '</div><div class="frow__m"><div class="frow__n">Special instructions</div><div class="frow__s">' + (r.instr ? esc(r.instr) : '<i>Click to add instructions for the show</i>') + '</div></div></div>' : '';
   const thread = window.top !== window && window.top.openInboxThread && THREADS.includes(keyOf(r));
 
-  return '<div class="dw__head"><div class="dw__top">' + logo(r.brand, true) + '<div class="dtitle">' + esc(title(r)) + '</div><button class="dw__x" aria-label="Close" onclick="back()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+  const metaGrid = '<div class="mgrid">' + M('Show', esc(sh.name)) + M('Assigned to', esc(sh.contact)) + M('Delivery', dai ? 'Ad-inserted' : 'Baked-in') + M('Ad specs', ':' + r.len + ' host-read, ' + r.pos.toLowerCase()) +
+    M(dai ? 'File due' : 'Publishes', (dai ? dow(r.due) + ' ' + fmt(r.due) : (r.ackDay || sh.pub)) + (dueUrgent ? ' ' + pill(dueNote, 'red') : '')) +
+    M('Air date', ops && !['live', 'complete'].includes(r.status) ? '<input type="date" aria-label="Air date" value="' + r.date + '" onchange="shiftDate(' + q + ',this.value)">' : dow(r.date) + ' ' + fmt(r.date)) + '</div>';
+  const filesBlock = '<div><div class="dw__h">Files</div><div class="creative"><div class="creative__t">Creative 1</div>' + file + script + instr + air + '</div></div>';
+  const detailsBlock = '<div><div class="dw__h">Details</div><dl class="dl">' +
+    '<div><dt>Campaign</dt><dd>' + esc(r.brand) + ' · ' + esc(BR[r.brand].agency) + '</dd></div>' +
+    '<div><dt>Network</dt><dd>' + (NETS[sh.net] || 'Unassigned') + '</dd></div>' +
+    '<div><dt>Booked</dt><dd>' + kfmt(r.imps) + ' impressions at $' + r.cpm + ' CPM</dd></div>' +
+    '<div><dt>Tracking pixel</dt><dd>' + (r.pixel ? 'Attached' : 'None') + '</dd></div>' +
+    '<div><dt>Requires buyer approval</dt><dd>' + (ops ? '<button class="sw' + (r.pre ? ' on' : '') + '" aria-label="Toggle buyer approval" onclick="togglePre(' + q + ')"></button>' : (r.pre ? 'Yes' : 'No')) + '</dd></div>' +
+    '<div><dt>Request created</dt><dd>' + (r.tl.length ? r.tl[r.tl.length - 1].at : '-') + '</dd></div>' +
+    (thread ? '<div><button class="link" onclick="window.top.openInboxThread(\'show\',\'' + r.brand + ' ' + sh.name + '\');if(DRAWER)back()">View email thread</button></div>' : '') +
+    '</dl></div>';
+  const events = r.tl.map(e => {
+    const txt = esc(e.text.replace(/^Comment: /, '')), mine = /^You\b/.test(e.who);
+    return '<div class="ev' + (mine ? ' ev--me' : '') + (e.auto ? ' ev--agent' : '') + '"><div class="ev__h"><b>' + esc(e.who) + '</b><span>' + e.at + '</span></div><div class="ev__t">' + txt + '</div></div>';
+  }).join('');
+  const stepper = '<div class="wf">' + pipeHtml(r) + '</div>';
+  const timelineBlock = '<div class="tl"><div class="dw__h">Timeline</div>' +
+    '<div class="cmt"><input class="input" id="cmt" placeholder="Add a comment for the team or the show" onkeydown="if(event.key===\'Enter\')addComment(' + q + ')">' + B('Comment', 'addComment(' + q + ')') + '</div>' +
+    '<div class="feed">' + events + '</div></div>';
+  return '<div class="dw__head"><div class="dw__top"><div class="dtitle">' + esc(title(r)) + '</div><button class="dw__x" aria-label="Close" onclick="back()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<div class="dstat"><b style="color:' + TONE[st[1]] + '">' + st[0] + '</b>' + esc(why(r)) + '</div></div>' +
-    '<div class="dw__body">' +
-      '<div class="mgrid">' + M('Show', esc(sh.name)) + M('Assigned to', esc(sh.contact)) + M('Delivery', dai ? 'Ad-inserted' : 'Baked-in') + M('Ad specs', ':' + r.len + ' host-read, ' + r.pos.toLowerCase()) +
-        M(dai ? 'File due' : 'Publishes', (dai ? dow(r.due) + ' ' + fmt(r.due) : (r.ackDay || sh.pub)) + (late ? ' ' + pill('Past due', 'red') : '')) +
-        M('Air date', ops && !['live', 'complete'].includes(r.status) ? '<input type="date" aria-label="Air date" value="' + r.date + '" onchange="shiftDate(' + q + ',this.value)">' : dow(r.date) + ' ' + fmt(r.date)) + '</div>' +
-      '<div><div class="dw__h">Files</div><div class="creative"><div class="creative__t">Creative 1</div>' + file + script + instr + air + '</div></div>' +
-      '<div><div class="dw__h">Timeline</div><div class="cmt"><input class="input" id="cmt" placeholder="Add a comment for the team or the show" onkeydown="if(event.key===\'Enter\')addComment(' + q + ')">' + B('Comment', 'addComment(' + q + ')') + '</div>' + r.tl.map(e => '<div class="ev' + (e.auto ? ' ev--agent' : '') + (e.c || /^Comment: /.test(e.text) ? ' ev--cmt' : '') + '"><div class="ev__h"><b>' + esc(e.who) + '</b><span>' + e.at + '</span></div><div class="ev__t">' + esc(e.text.replace(/^Comment: /, '')) + '</div></div>').join('') + '</div>' +
-      '<div><div class="dw__h">Details</div><dl class="dl">' +
-        '<div><dt>Campaign</dt><dd>' + esc(r.brand) + ' · ' + esc(BR[r.brand].agency) + '</dd></div>' +
-        '<div><dt>Network</dt><dd>' + (NETS[sh.net] || 'Unassigned') + '</dd></div>' +
-        '<div><dt>Booked</dt><dd>' + kfmt(r.imps) + ' impressions at $' + r.cpm + ' CPM</dd></div>' +
-        '<div><dt>Tracking pixel</dt><dd>' + (r.pixel ? 'Attached' : 'None') + '</dd></div>' +
-        '<div><dt>Requires buyer approval</dt><dd>' + (ops ? '<button class="sw' + (r.pre ? ' on' : '') + '" aria-label="Toggle buyer approval" onclick="togglePre(' + q + ')"></button>' : (r.pre ? 'Yes' : 'No')) + '</dd></div>' +
-        '<div><dt>Request created</dt><dd>' + (r.tl.length ? r.tl[r.tl.length - 1].at : '-') + '</dd></div>' +
-        (thread ? '<div><button class="link" onclick="window.top.openInboxThread(\'show\',\'' + r.brand + ' ' + sh.name + '\');if(DRAWER)back()">View email thread</button></div>' : '') +
-      '</dl></div>' +
-    '</div>' + (acts ? '<div class="dw__foot">' + acts + '</div>' : '');
+    '<div class="dw__body">' + stepper + metaGrid + '<div class="dw2"><div>' + filesBlock + '</div><div>' + detailsBlock + '</div></div>' + timelineBlock + '</div>' +
+    (acts ? '<div class="dw__foot">' + acts + '</div>' : '');
+}
+
+/* The spot's path through the pipeline, drawn as a stepper so the workflow reads at a glance. */
+function pipeHtml(r) {
+  const dai = r.delivery === 'dai';
+  const steps = dai
+    ? [['requested', 'Requested'], ['production', 'In production'], ['qa', 'File & QA'], ['approved', 'Approved'], ['live', 'Live'], ['complete', 'Aired']]
+    : [['requested', 'Requested'], ['production', 'In production'], ['live', 'Aired'], ['complete', 'Air check']];
+  const rank = { draft: 0, requested: 1, production: 2, revision: 2, qa: 3, buyer: 3, approved: 4, live: 5, complete: 6 };
+  const stepRank = { requested: 1, production: 2, qa: 3, approved: 4, live: 5, complete: 6 };
+  const cur = rank[r.status] != null ? rank[r.status] : 0;
+  const chk = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>';
+  return '<div class="pipe">' + steps.map(st => {
+    const sr = stepRank[st[0]], cls = cur > sr ? 'done' : cur === sr ? 'now' : '';
+    return '<div class="pipe__s ' + cls + '"><div class="pipe__d">' + (cur > sr ? chk : '') + '</div><div class="pipe__l">' + st[1] + '</div></div>';
+  }).join('') + '</div>';
 }
 
 /* ───────── link to the show agent's threads ───────── */
@@ -527,7 +622,7 @@ function handle(ev) {
   }
   else if (ev.ev === 'log') log(r, me, ev.text);
 }
-function openSpot(key) { const r = REQS.find(x => keyOf(x) === key); if (!r) return; S.role = 'ops'; S.tab = 'production'; S.status = r.status === 'complete' ? 'all' : 'open'; openRequest(r.id); }
+function openSpot(key) { const r = REQS.find(x => keyOf(x) === key); if (!r) return; S.role = 'ops'; S.tab = 'production'; S.status = r.status === 'complete' ? 'complete' : 'open'; openRequest(r.id); }
 function checkNav() { if (ONLY || DRAWER) return; try { const v = JSON.parse(localStorage.getItem('acme_prodnav') || 'null'); if (v) { localStorage.removeItem('acme_prodnav'); openSpot(v.key); } } catch (e) {} }
 window.addEventListener('storage', e => { if (e.key === 'acme_prodnav') checkNav(); });
 if (/[?&]embed=1/.test(location.search)) document.body.classList.add('nested');

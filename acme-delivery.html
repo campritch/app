@@ -666,6 +666,9 @@
   .rpt-hero__row { display:flex; align-items:center; gap:15px; }
   .rpt-hero__row .rpt-logo { width:54px; height:54px; }
   .rpt-hero__name2 { font-size:24px; font-weight:700; letter-spacing:-.035em; line-height:1.05; }
+  .rpt-hero__rt { margin-left:auto; display:flex; align-items:center; gap:18px; flex-shrink:0; }
+  .rpt-hero__switches { display:flex; align-items:center; gap:18px; }
+  .rpt-hero__switches .rpt-switch b { color:#fff; }
 
   /* now-playing hero player */
   .npl { margin-top:-18px; position:relative; z-index:2; background:var(--panel); border:1px solid var(--border); border-radius:16px; box-shadow:0 10px 34px rgba(20,25,35,.1); padding:16px 18px; display:flex; align-items:center; gap:16px; }
@@ -773,6 +776,12 @@
   @media (max-width:540px){ .pm-2col { grid-template-columns:1fr; } }
   .pm-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 24px; border-top:1px solid var(--border-light); background:var(--page-bg); border-radius:0 0 18px 18px; flex-wrap:wrap; }
   .pm-note { font-size:11.5px; color:var(--text-tertiary); font-weight:500; }
+  /* GROWTH form embedded in the make-good drawer (no stacked modal) */
+  .drawer--pm { width:min(860px,96vw); max-width:none; padding:0; }
+  .pm-dock { flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 18px; border-top:1px solid var(--border-light); background:var(--white); }
+  .pm-dock__sum { font-size:12.5px; color:var(--text-secondary); line-height:1.4; }
+  .pm-dock__sum b { color:var(--text-primary); font-weight:700; }
+  .pm-dock__pre { font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--accent); display:block; margin-bottom:2px; }
   .mg-choice { display:flex; gap:10px; margin-bottom:16px; }
   .mg-opt { flex:1; border:1px solid var(--border); border-radius:12px; padding:13px 15px; cursor:pointer; background:var(--white); transition:border-color .12s, box-shadow .12s; }
   .mg-opt:hover { border-color:var(--border-strong); }
@@ -1410,9 +1419,9 @@
   }
 
   /* ═══════════════════════════ OVERLAYS ═══════════════════════════ */
-  function openDrawer(html,full,wide){ const d=document.getElementById('drawer'); d.innerHTML=html; d.classList.remove('drawer--report'); d.classList.toggle('drawer--full',!!full); d.classList.toggle('drawer--wide',!!wide&&!full); d.classList.add('open'); document.getElementById('scrim').classList.add('open'); }
+  function openDrawer(html,full,wide){ const d=document.getElementById('drawer'); d.innerHTML=html; d.classList.remove('drawer--report','drawer--reqs','drawer--pm'); d.classList.toggle('drawer--full',!!full); d.classList.toggle('drawer--wide',!!wide&&!full); d.classList.add('open'); document.getElementById('scrim').classList.add('open'); }
   function openModal(html){ const m=document.getElementById('modal'); m.innerHTML=html; m.classList.add('open'); document.getElementById('scrim').classList.add('open'); }
-  function closeOverlays(){ SELFOR=null; var d=document.getElementById('drawer'); d.classList.remove('open','drawer--reqs'); document.getElementById('modal').classList.remove('open'); document.getElementById('scrim').classList.remove('open'); }
+  function closeOverlays(){ SELFOR=null; var d=document.getElementById('drawer'); d.classList.remove('open','drawer--reqs','drawer--pm'); document.getElementById('modal').classList.remove('open'); document.getElementById('scrim').classList.remove('open'); }
   /* Campaign requirements — the brand compliance setup, folded into the portal as a slide-in
      (no separate Brands tab). Reuses the full acme-brands.html surface: upload IO, per-brand rules, save. */
   function openCampaignReqs(brand){ var d=document.getElementById('drawer');
@@ -2204,44 +2213,28 @@
     m.status='awaiting'; openMg(id); rerender(); refreshBadges(); }
 
   /* Paid-media alternative to a make good. Instead of a free read, route the shortfall
-     into a paid campaign via the GROWTH-style intake form. */
-  const PM_AUD=['Sports','Finance & business','News & politics','Tech','Health & wellness','Comedy','True crime','Lifestyle'];
+     into a paid campaign via the real GROWTH intake form — embedded right in the drawer
+     (no stacked modal). Paste the live GROWTH form URL below. */
+  const GROWTH_FORM_URL = "https://acme.fm/growth-project-request";  // ← swap for the live GROWTH form
   let PMF={};
   function paidMediaForm(mgId){ const m=mg(mgId), s=spot(m.spotId), sh=show(s.showId);
-    PMF={ mgId, title:`${s.brand} / ${sh.name}`, brand:s.brand, budget:mgValue(m)||spotCost(s),
-      scope:'Single Episode', notes:'', asset:s.yt?`https://youtu.be/${s.yt}`:'', start:TODAY, end:addDays(TODAY,30), aud:['Finance & business'], file:'' };
-    renderPmForm(); }
-  function pmSet(k,v){ PMF[k]=v; }
-  function pmToggleAud(a){ const i=PMF.aud.indexOf(a); if(i<0) PMF.aud.push(a); else PMF.aud.splice(i,1); renderPmForm(); }
-  function pmUpload(){ PMF.file=(PMF.brand||'asset').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-paid.mp4'; renderPmForm(); }
-  function closePmForm(){ const ov=document.getElementById('pmOverlay'); if(ov) ov.classList.remove('open'); PMF={}; }
+    PMF={ mgId, title:`${s.brand} / ${sh.name}`, brand:s.brand, budget:mgValue(m)||spotCost(s), scope:'Single Episode' };
+    openPmForm(); }
   function submitPmForm(){ const m=mg(PMF.mgId), s=spot(m.spotId);
     m.status='paidmedia'; m.paidBudget=PMF.budget; const b=s.brand, bud=money(PMF.budget), sc=PMF.scope.toLowerCase();
-    closePmForm(); closeOverlays(); rerender(); refreshBadges();
-    toast(`Paid media request submitted for ${b} — ${bud}, ${sc}. Routed to GROWTH instead of a make good.`); }
-  function renderPmForm(){
-    let ov=document.getElementById('pmOverlay');
-    if(!ov){ ov=document.createElement('div'); ov.id='pmOverlay'; ov.className='pmov'; document.body.appendChild(ov); ov.addEventListener('click',e=>{ if(e.target===ov) closePmForm(); }); }
-    const row=(label,hint,field,req)=>`<div class="pm-f"><label class="pm-f__l">${label}${req?' <span class="pm-req">*</span>':' <span class="pm-opt">optional</span>'}</label>${hint?`<div class="pm-f__h">${hint}</div>`:''}${field}</div>`;
-    ov.innerHTML=`<div class="pmcard">
-      <div class="pm-head"><div><div class="pm-eyebrow">Paid media request</div><h2>GROWTH project request</h2><p>Route this flight into a paid campaign instead of a free make-good read. Pre-filled from the shortfall — adjust and submit.</p></div><button class="pm-x" onclick="closePmForm()">✕</button></div>
-      <div class="pm-body">
-        ${row('Client / Project Title','Who will this campaign support? Add episode or video detail to keep it easy to manage.',`<input class="pm-in" value="${esc(PMF.title)}" oninput="pmSet('title',this.value)" placeholder="Killer Mike / Episode 7">`,true)}
-        ${row('Brand for Campaign','Which brand or company will this campaign support?',`<input class="pm-in" value="${esc(PMF.brand)}" oninput="pmSet('brand',this.value)">`,true)}
-        ${row('Total Budget','Initial budget for this project. Add more later with the Add Budget field.',`<div class="pm-money"><span>$</span><input class="pm-in" type="number" value="${PMF.budget}" oninput="pmSet('budget',+this.value)"></div>`,true)}
-        ${row('Campaign Scope','Single episode, or spaced over multiple episodes?',`<div class="pm-seg">${['Single Episode','Multiple Episodes'].map(o=>`<button class="pm-chip ${PMF.scope===o?'on':''}" onclick="pmSet('scope','${o}');renderPmForm()">${o}</button>`).join('')}</div>`,true)}
-        ${row('Notes on Flight / Schedule','Episode release days, flight duration, client preferences, anything else.',`<textarea class="pm-in" rows="3" oninput="pmSet('notes',this.value)" placeholder="Typical release days, flight length, preferences…">${esc(PMF.notes)}</textarea>`,false)}
-        ${row('YouTube Video / Social Post','Link to the asset to promote. Multi-episode? Link the first live asset.',`<input class="pm-in" value="${esc(PMF.asset)}" oninput="pmSet('asset',this.value)" placeholder="https://youtu.be/…">`,true)}
-        ${row('Video Files','A different asset to use in the campaign.',PMF.file?`<div class="pm-file"><span>📎 ${esc(PMF.file)}</span><button onclick="pmSet('file','');renderPmForm()">✕</button></div>`:`<button class="pm-upload" onclick="pmUpload()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>Upload — 100 MB limit, up to 20 files</button>`,false)}
-        <div class="pm-2col">
-          ${row('Campaign Start Date','Roughly when should this start?',`<input class="pm-in" type="date" value="${PMF.start}" oninput="pmSet('start',this.value)">`,true)}
-          ${row('Campaign End Date','How long should it last?',`<input class="pm-in" type="date" value="${PMF.end}" oninput="pmSet('end',this.value)">`,false)}
-        </div>
-        ${row('Target Audiences','Select as many as you like.',`<div class="pm-auds">${PM_AUD.map(a=>`<button class="pm-chip ${PMF.aud.includes(a)?'on':''}" onclick="pmToggleAud('${a}')">${a}</button>`).join('')}</div>`,false)}
-      </div>
-      <div class="pm-foot"><span class="pm-note">Fields marked <span class="pm-req">*</span> are required.</span><div style="display:flex;gap:9px"><button class="btn btn--ghost" onclick="closePmForm()">Cancel</button><button class="btn btn--primary" onclick="submitPmForm()">Submit request</button></div></div>
-    </div>`;
-    ov.classList.add('open'); }
+    PMF={}; closeOverlays(); rerender(); refreshBadges();
+    toast(`GROWTH request submitted for ${b} — ${bud}, ${sc}. Routed to paid media instead of a make good.`); }
+  function openPmForm(){ const d=document.getElementById('drawer');
+    const u=`${GROWTH_FORM_URL}${GROWTH_FORM_URL.includes('?')?'&':'?'}title=${encodeURIComponent(PMF.title)}&brand=${encodeURIComponent(PMF.brand)}&budget=${PMF.budget}&scope=${encodeURIComponent(PMF.scope)}`;
+    d.innerHTML=`
+      <iframe src="${u}" title="GROWTH project request" style="flex:1 1 auto;min-height:0;width:100%;border:none;display:block"></iframe>
+      <button class="x" onclick="openMg('${PMF.mgId}')" title="Back to make good" style="position:absolute;top:14px;right:16px;z-index:6;background:var(--white);border:1px solid var(--border)">✕</button>
+      <div class="pm-dock">
+        <div class="pm-dock__sum"><span class="pm-dock__pre">Paid media instead of a make good</span><b>${esc(PMF.title)}</b> · ${money(PMF.budget)} · ${PMF.scope}</div>
+        <div style="display:flex;gap:9px;flex-shrink:0"><button class="btn btn--ghost btn--sm" onclick="openMg('${PMF.mgId}')">Cancel</button><button class="btn btn--primary btn--sm" onclick="submitPmForm()">Mark submitted to GROWTH</button></div>
+      </div>`;
+    d.classList.remove('drawer--report','drawer--wide','drawer--full','drawer--reqs'); d.classList.add('open','drawer--pm');
+    document.getElementById('scrim').classList.add('open'); }
 
   /* "Yes - Good" on the flowchart: the flight cleared the line, so the report
      goes to the brand with adops@ copied, then the spot is marked complete —
@@ -2504,7 +2497,10 @@
               <div class="rpt-hero__name2">${esc(d.brand)}</div>
               <div class="rpt-hero__sub">${esc(c.title)} · ${flight} · ${shows.length} show${shows.length>1?'s':''} on Acme Network</div>
             </div>
-            ${heroTone(c)==='green'?`<span class="rpt-status green">${heroLabel(c,mgsBonus)}</span>`:''}
+            <div class="rpt-hero__rt">
+              ${OP?`<div class="rpt-hero__switches">${reportSwitch(d.id,'graph','Delivery chart')}${reportSwitch(d.id,'audio','Audio reach')}</div>`:''}
+              ${heroTone(c)==='green'?`<span class="rpt-status green" style="margin-left:0">${heroLabel(c,mgsBonus)}</span>`:''}
+            </div>
           </div>
         </div>
       </div>
@@ -2515,11 +2511,7 @@
           ? `<details class="rpt-note--fold" ${cfg.msg?'open':''}><summary class="rpt-note__sum"><span class="rpt-note__lbl" style="margin:0">Campaign note</span><svg class="rpt-note__chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></summary><textarea class="rpt-note__in" rows="2" placeholder="Add a short note for ${esc(d.brand)}" oninput="setCampaignMsg('${d.id}',this.value)">${esc(cfg.msg)}</textarea></details>`
           : (cfg.msg?`<div class="rpt-note rpt-note--show" style="margin-top:20px"><p>${esc(cfg.msg)}</p></div>`:'')}
 
-        <!-- REPORT CONTROLS (operator only) — bare toggles for what shows on the report -->
-        ${OP?`<div class="rpt-ctrls">
-          ${reportSwitch(d.id,'graph','Delivery chart')}
-          ${reportSwitch(d.id,'audio','Audio reach')}
-        </div>`:''}
+        <!-- Report controls (Delivery chart / Audio reach) now live in the hero, white on dark -->
 
         <!-- DELIVERY METRIC (campaign-level) -->
         ${metricSel(d.id,OP)}
@@ -2852,7 +2844,7 @@
     const items=complianceItems(s);
     const fails=items.filter(function(x){return x.status==='fail';}).length;
     const checks=items.filter(function(x){return x.status==='check';}).length;
-    const q=qualityScore(s), open=fails||checks;
+    const q=qualityScore(s), open=!!fails;   // stays shut unless a requirement actually failed (a cross); "to check" alone does not expand it
     const idx=items.map(function(it,i){return {it:it,i:i};});
     const GROUPS=['Script & claims','CTA & links','Timing & placement','On-screen placements'];
     const grouped=GROUPS.map(function(g){ return {name:g, rows:idx.filter(function(o){return compGroup(o.it.k)===g;})}; }).filter(function(g){return g.rows.length;});
