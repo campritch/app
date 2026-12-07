@@ -34,7 +34,10 @@ const TEAM_PATHS = new Set([
   '/acme', '/acme-os.html',
   '/acme-inventory.html', '/acme-vetting.html',
   '/acme-outbound-bw.html', '/acme-delivery.html', '/acme-booking.html', '/acme-production.html', '/acme-inbox.html', '/acme-settings.html',
-  '/acme/creators', '/acme-creators.html'
+  '/acme/creators', '/acme-creators.html',
+  // Endpoint prototype (agent-buyable creator catalog). Unannounced product
+  // direction - SpotsNow accounts only.
+  '/endpoint', '/endpoint.html', '/endpoint/v1', '/endpoint-v1.html'
 ]);
 
 // Shared-password demo area. Includes the clean rewrite paths AND the real
@@ -78,6 +81,7 @@ export const config = {
     '/acme-inventory.html', '/acme-vetting.html',
     '/acme-outbound-bw.html', '/acme-delivery.html', '/acme-booking.html', '/acme-production.html', '/acme-inbox.html', '/acme-settings.html',
     '/acme/creators', '/acme-creators.html',
+    '/endpoint', '/endpoint.html', '/endpoint/v1', '/endpoint-v1.html',
     '/outbound', '/acme-outbound.html',
     '/financialdashboard', '/financial-dashboard-preview.html'
   ]
