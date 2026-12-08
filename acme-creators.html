@@ -3230,7 +3230,8 @@ RENDER.delivery = function(){
       ${delMode==='campaigns'
         ? (()=>{ const cs=bookedDeals().filter(d=>dealSummary(d).state==='live').filter(d=>!delQ2.trim()||d.brand.toLowerCase().includes(delQ2.trim().toLowerCase()))
             .sort((a,b)=>(dealSummary(b).start||'').localeCompare(dealSummary(a).start||''));
-            return `<div class="listcard">${cs.length?cs.map((d,i)=>dealIndexRow(d,i,`toggleDelDeal('${d.id}')`,!!DEL_OPEN[d.id])
+            const chead=`<div class="shead" style="grid-template-columns:minmax(0,0.9fr) minmax(0,1fr) 108px 150px 168px 118px 26px">${['Deal','Placement','Dates','Status','Pacing','Delivered'].map(l=>`<span>${l}</span>`).join('')}<span></span></div>`;
+            return `<div class="listcard">${cs.length?chead:''}${cs.length?cs.map((d,i)=>dealIndexRow(d,i,`toggleDelDeal('${d.id}')`,!!DEL_OPEN[d.id])
               +(DEL_OPEN[d.id]?`<div style="background:var(--page-bg);box-shadow:inset 0 1px 0 var(--border-light)">${d.reads.filter(r=>r.status!=='cancelled').map(r=>Object.assign(r,{_d:d})).sort((a,b)=>a.date<b.date?1:-1).map(dvRow).join('')}</div>`:'')).join(''):'<div class="empty">No live campaigns.</div>'}</div>`; })()
         : `<div class="listcard">${head}${live.length?live.map(dvRow).join(''):'<div class="empty">No flights match.</div>'}</div>`}`;
   const html=`<div class="inner" style="max-width:1080px">
