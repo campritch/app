@@ -3072,6 +3072,7 @@ function obFinish(){
 }
 
 /* Home = Acme Command Center: hero + pills + ask, work rows, three tiles, conversation */
+let CC_ALL=false;
 RENDER.home = function(){
   const rows=needsYou(), sh=S.show;
   const unpaid=S.deals.filter(d=>d.invoice && ['SENT','DUE','OVERDUE'].includes(invStatus(d.invoice)));
@@ -3082,20 +3083,20 @@ RENDER.home = function(){
   const starters=[`Is ${live?live.brand:'my sponsor'} on track?`,"What's open next month?","Who hasn't paid?",'Which read scored lowest?'];
   const t=(label,v,sub,click,dim)=>`<div class="tile" style="cursor:pointer" onclick="${click}"><div class="tile__label">${label}</div><div class="tile__val" style="color:${dim?'var(--text-tertiary)':'var(--text-primary)'}">${v}</div><div class="tile__delta"><span class="muted">${sub}</span></div></div>`;
   const wrow=r=>{ const a=r.acts.find(x=>x[1]==='btn--dark')||r.acts[0];
-    return `<div class="wnote" onclick="${a[2]}"><span class="wnote__body"><b>${r.label}</b><span class="wnote__txt" title="${esc(r.title)}">${esc(r.title)}</span></span>${r.d?blogo(r.d.domain,r.d.brand,'sm'):''}<button class="btn btn--ghost btn--sm" style="flex-shrink:0" onclick="event.stopPropagation();${a[2]}">${a[0]}</button><button class="wnote__x" title="Dismiss" onclick="event.stopPropagation();DISMISSED.add('${r.id}');rerender();refreshChrome()">✕</button></div>`; };
+    return `<div class="wnote" onclick="${a[2]}">${r.d?blogo(r.d.domain,r.d.brand,'sm'):''}<span class="wnote__body" title="${esc(r.title)}"><b>${r.d?esc(r.d.brand):r.label}</b>${r.d?`<span class="wnote__txt">${r.label}</span>`:''}</span><button class="btn btn--ghost btn--sm" style="flex-shrink:0" onclick="event.stopPropagation();${a[2]}">${a[0]}</button><button class="wnote__x" title="Dismiss" onclick="event.stopPropagation();DISMISSED.add('${r.id}');rerender();refreshChrome()">✕</button></div>`; };
   $('view-home').innerHTML=`<div class="inner" style="max-width:940px;padding-top:8px">
     <div class="hero">
       <h1>Command Center</h1>
-      <p>Ask anything about your sponsors: who's on track, what's open, who hasn't paid. Answered off your calendar, your reads and your invoices.</p>
+      <p>Ask anything about your sponsors.</p>
       <div class="hero__pills"><span class="pill"><i style="background:var(--green-text)"></i>Agent checked ${rel(S.agentCheckedMins)}</span><button class="pill pill--solid" onclick="document.getElementById('ccWork').scrollIntoView({behavior:'smooth'})">${rows.length} need${rows.length===1?'s':''} you</button></div>
       <div class="askwrap"><input id="ask" placeholder="Ask anything…" onkeydown="if(event.key==='Enter')ask(this.value)"><button class="askwrap__go" onclick="ask($('ask').value)" aria-label="Ask"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h13M12 5l7 7-7 7"/></svg></button></div>
-      <div class="starters">${starters.map(q=>`<button class="starter" onclick="ask(this.textContent)">${esc(q)}</button>`).join('')}</div>
     </div>
     ${empty?`<div class="firstrun" style="max-width:720px;margin:22px auto 0"><h3>Add your first sponsor</h3><p>Forward any IO or sponsor email to <b class="mono">deals+${S.dealIngestToken}@spotsnow.io</b>, or add one yourself.</p><div style="margin-top:14px"><button class="btn btn--dark btn--sm" onclick="openIngest()">Add deal</button></div></div>`:''}
     <div id="ccWork" style="max-width:720px;margin:18px auto 0;text-align:left">
-      ${rows.map(wrow).join('<div style="height:8px"></div>')}
-      ${S.reminders.map(rm=>`<div class="wnote" style="margin-top:8px"><span class="wnote__body"><b>Reminder</b><span class="wnote__txt">${esc(rm.text)}</span><span class="tag ${rm.due<TODAY?'tag--orange':'tag--grey'}" style="margin-left:8px;flex-shrink:0">${rm.due<TODAY?'Overdue':fmtDate(rm.due)}</span></span><button class="wnote__x" title="Done" onclick="event.stopPropagation();doneReminder('${rm.id}')">✕</button></div>`).join('')}
-      <button class="fcta--quiet" style="margin-top:10px" onclick="addReminder()">+ Add reminder</button>
+      ${(CC_ALL?rows:rows.slice(0,3)).map(wrow).join('<div style="height:8px"></div>')}
+      ${!CC_ALL&&(rows.length>3||S.reminders.length)?`<button class="fcta--quiet" style="margin-top:10px" onclick="CC_ALL=true;RENDER.home()">Show all ${rows.length>3?rows.length-3+' more':''}${S.reminders.length?(rows.length>3?' + ':'')+S.reminders.length+' reminder'+(S.reminders.length>1?'s':''):''}</button>`:''}
+      ${!CC_ALL?'':S.reminders.map(rm=>`<div class="wnote" style="margin-top:8px"><span class="wnote__body"><b>Reminder</b><span class="wnote__txt">${esc(rm.text)}</span><span class="tag ${rm.due<TODAY?'tag--orange':'tag--grey'}" style="margin-left:8px;flex-shrink:0">${rm.due<TODAY?'Overdue':fmtDate(rm.due)}</span></span><button class="wnote__x" title="Done" onclick="event.stopPropagation();doneReminder('${rm.id}')">✕</button></div>`).join('')}
+      ${CC_ALL?`<div style="display:flex;gap:16px;margin-top:10px"><button class="fcta--quiet" onclick="addReminder()">+ Add reminder</button><button class="fcta--quiet" onclick="CC_ALL=false;RENDER.home()">Show less</button></div>`:''}
     </div>
     <div class="tiles" style="grid-template-columns:repeat(3,1fr);margin-top:18px">
       ${t('Needs you',rows.length,'things waiting on you',"document.getElementById('ccWork').scrollIntoView({behavior:'smooth'})",!rows.length)}
