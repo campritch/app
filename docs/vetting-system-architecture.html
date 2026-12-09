@@ -1,0 +1,218 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Vetting System Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  /* Layout: one lifecycle figure up top, then keep / extend / new / drop columns, then the rules for when a person is involved. */
+  :root {
+    --bg: #F7F8FA; --surface: #FFFFFF; --fg: #0E1323; --muted: #646B7A; --line: #D5D9E0; --line-soft: #ECEEF2;
+    --new: #B4530A; --new-bg: #FDEFDD; --ext: #1435C0; --ext-bg: #DCE8FF; --keep: #0E6832; --keep-bg: #DBF2E3; --drop: #9B1C1C; --drop-bg: #FDE3E3;
+    --display: 'Space Grotesk', 'Inter', system-ui, sans-serif; --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #0F141B; --surface: #171E27; --fg: #EEF1F5; --muted: #9AA3B2; --line: #36414F; --line-soft: #222A34;
+    --new: #F5B36B; --new-bg: #3A2A16; --ext: #9DB6FF; --ext-bg: #1B2748; --keep: #6FD79A; --keep-bg: #15301F; --drop: #FF9C9C; --drop-bg: #3B1A1A; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #0F141B; --surface: #171E27; --fg: #EEF1F5; --muted: #9AA3B2; --line: #36414F; --line-soft: #222A34;
+    --new: #F5B36B; --new-bg: #3A2A16; --ext: #9DB6FF; --ext-bg: #1B2748; --keep: #6FD79A; --keep-bg: #15301F; --drop: #FF9C9C; --drop-bg: #3B1A1A; color-scheme: dark }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .page { max-width: 1160px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 40px; }
+  h1 { font-family: var(--display); font-size: clamp(28px, 4vw, 38px); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; margin: 0; text-wrap: balance; }
+  h2 { font-family: var(--display); font-size: 21px; font-weight: 600; letter-spacing: -.02em; margin: 0 0 6px; text-wrap: balance; }
+  p { margin: 0; } .lede { color: var(--muted); max-width: 68ch; margin-top: 12px; } .sub { color: var(--muted); max-width: 68ch; font-size: 14px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  .tag.k { background: var(--keep-bg); color: var(--keep); } .tag.e { background: var(--ext-bg); color: var(--ext); } .tag.n { background: var(--new-bg); color: var(--new); } .tag.d { background: var(--drop-bg); color: var(--drop); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); margin-top: 14px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+
+  figure { margin: 0; }
+  .scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  svg { display: block; min-width: 980px; width: 100%; height: auto; color: var(--fg); font-family: var(--body); }
+  svg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+  svg .box.e { stroke: var(--ext); stroke-width: 1.6; } svg .box.n { stroke: var(--new); stroke-width: 1.6; fill: var(--new-bg); }
+  svg .st { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; }
+  svg .st.k { fill: var(--keep); } svg .st.e { fill: var(--ext); } svg .st.n { fill: var(--new); }
+  svg .nm { font-size: 14.5px; font-weight: 700; fill: currentColor; } svg .ds { font-size: 12px; fill: currentColor; }
+  svg .mu { font-size: 12px; fill: var(--muted); } svg .who { font-size: 12px; font-weight: 600; fill: var(--muted); }
+  svg .spine { fill: var(--fg); } svg .spinet { fill: var(--bg); font-size: 13px; font-weight: 600; }
+  svg .ln { stroke: currentColor; stroke-width: 1.3; fill: none; } svg .dash { stroke-dasharray: 4 4; }
+  figcaption { font-size: 13.5px; color: var(--muted); margin-top: 10px; max-width: 80ch; }
+
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
+  .col { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; min-width: 0; }
+  .col ul { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .col li { font-size: 14px; } .col li b { font-weight: 600; display: block; } .col li span { color: var(--muted); font-size: 13px; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); margin-top: 16px; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+  th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  td { padding: 11px 16px; border-bottom: 1px solid var(--line-soft); vertical-align: top; } tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  ol.plain { margin: 14px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; max-width: 76ch; } ol.plain b { font-weight: 600; }
+</style>
+
+<div class="page">
+  <header>
+    <h1>The Vetting System is four additions to Acme, not a new product</h1>
+    <p class="lede">Acme already vets brands, tracks inventory, negotiates by email and checks delivery. What Impressions showed us is the stretch between "booked" and "aired" that Acme does not cover yet. This is the plan for filling that stretch without redesigning anything that works.</p>
+    <div class="legend">
+      <span><i class="tag k">Keep</i> works today, untouched</span>
+      <span><i class="tag e">Extend</i> same screen, more fields or one more step</span>
+      <span><i class="tag n">New</i> does not exist in Acme yet</span>
+    </div>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 1120 410" role="img" aria-label="An ad moves through six stages. Four are existing Acme modules: Vetting Agent, Inventory, Booking Agent and Delivery. Two are new: Production and the Execution desk. All six read and write one spot record, which syncs with the Airtable IO tracker and other outside systems.">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+
+        <!-- who -->
+        <text class="who" x="102" y="20" text-anchor="middle">Sales, hosts</text>
+        <text class="who" x="285" y="20" text-anchor="middle">Sales</text>
+        <text class="who" x="468" y="20" text-anchor="middle">Buyer</text>
+        <text class="who" x="651" y="20" text-anchor="middle">Host, ad ops accepts</text>
+        <text class="who" x="834" y="20" text-anchor="middle">Execution team</text>
+        <text class="who" x="1017" y="20" text-anchor="middle">Ad ops, brand</text>
+
+        <!-- baked-in bypass -->
+        <path class="ln dash" d="M700 80 C700 44 960 44 960 80" marker-end="url(#ah)"/>
+        <text class="mu" x="830" y="46" text-anchor="middle">baked-in: no file, nothing to hand off</text>
+
+        <!-- stages -->
+        <rect class="box" x="20" y="80" width="165" height="120" rx="12"/>
+        <text class="st k" x="34" y="102">KEEP</text><text class="nm" x="34" y="124">Vetting Agent</text>
+        <text class="ds" x="34" y="146">Each show says yes or</text><text class="ds" x="34" y="162">no to the brand</text>
+
+        <rect class="box e" x="203" y="80" width="165" height="120" rx="12"/>
+        <text class="st e" x="217" y="102">EXTEND</text><text class="nm" x="217" y="124">Inventory</text>
+        <text class="ds" x="217" y="146">Sales picks shows and</text><text class="ds" x="217" y="162">weeks, fills in the ask</text><text class="ds" x="217" y="178">for each show</text>
+
+        <rect class="box e" x="386" y="80" width="165" height="120" rx="12"/>
+        <text class="st e" x="400" y="102">EXTEND</text><text class="nm" x="400" y="124">Booking Agent</text>
+        <text class="ds" x="400" y="146">Emails the buyer to a</text><text class="ds" x="400" y="162">signed IO, checks it</text><text class="ds" x="400" y="178">against the booking</text>
+
+        <rect class="box n" x="569" y="80" width="165" height="120" rx="12"/>
+        <text class="st n" x="583" y="102">NEW</text><text class="nm" x="583" y="124">Production</text>
+        <text class="ds" x="583" y="146">Email thread with the</text><text class="ds" x="583" y="162">host: request, publish</text><text class="ds" x="583" y="178">day, file, proof</text>
+
+        <rect class="box n" x="752" y="80" width="165" height="120" rx="12"/>
+        <text class="st n" x="766" y="102">NEW</text><text class="nm" x="766" y="124">Execution desk</text>
+        <text class="ds" x="766" y="146">Partner logs in, takes</text><text class="ds" x="766" y="162">the file and pixels,</text><text class="ds" x="766" y="178">marks it live</text>
+
+        <rect class="box e" x="935" y="80" width="165" height="120" rx="12"/>
+        <text class="st e" x="949" y="102">EXTEND</text><text class="nm" x="949" y="124">Delivery</text>
+        <text class="ds" x="949" y="146">Air check, compliance,</text><text class="ds" x="949" y="162">make-goods, and now</text><text class="ds" x="949" y="178">a pixel check</text>
+
+        <!-- stage arrows + what moves -->
+        <line class="ln" x1="186" y1="140" x2="201" y2="140" marker-end="url(#ah)"/>
+        <line class="ln" x1="369" y1="140" x2="384" y2="140" marker-end="url(#ah)"/>
+        <line class="ln" x1="552" y1="140" x2="567" y2="140" marker-end="url(#ah)"/>
+        <line class="ln" x1="735" y1="140" x2="750" y2="140" marker-end="url(#ah)"/>
+        <line class="ln" x1="918" y1="140" x2="933" y2="140" marker-end="url(#ah)"/>
+        <text class="mu" x="194" y="220" text-anchor="middle">cleared shows</text>
+        <text class="mu" x="377" y="220" text-anchor="middle">spot + the ask</text>
+        <text class="mu" x="560" y="220" text-anchor="middle">signed IO</text>
+        <text class="mu" x="743" y="220" text-anchor="middle">accepted file</text>
+        <text class="mu" x="926" y="220" text-anchor="middle">live</text>
+
+        <!-- spine -->
+        <rect class="spine" x="20" y="240" width="1080" height="38" rx="10"/>
+        <text class="spinet" x="560" y="264" text-anchor="middle">One spot record, in the IO tracker's columns, with a timeline of every change</text>
+
+        <!-- outside systems -->
+        <line class="ln" x1="120" y1="282" x2="120" y2="328" marker-start="url(#ah)" marker-end="url(#ah)"/><text class="mu" x="130" y="309">two-way sync</text>
+        <line class="ln" x1="340" y1="282" x2="340" y2="328" marker-start="url(#ah)"/><text class="mu" x="350" y="309">fetch button first</text>
+        <line class="ln" x1="560" y1="282" x2="560" y2="328" marker-start="url(#ah)" marker-end="url(#ah)"/><text class="mu" x="570" y="309">email agent</text>
+        <line class="ln dash" x1="780" y1="282" x2="780" y2="328" marker-end="url(#ah)"/><text class="mu" x="790" y="309">by hand, by the partner</text>
+        <line class="ln" x1="1000" y1="282" x2="1000" y2="328" marker-start="url(#ah)"/><text class="mu" x="1010" y="309">pulled daily</text>
+
+        <rect class="box" x="20" y="330" width="200" height="60" rx="12"/><text class="nm" x="120" y="357" text-anchor="middle" style="font-size:13px">Airtable IO tracker</text><text class="mu" x="120" y="375" text-anchor="middle">stays the network's system</text>
+        <rect class="box" x="240" y="330" width="200" height="60" rx="12"/><text class="nm" x="340" y="357" text-anchor="middle" style="font-size:13px">Partner network sheet</text><text class="mu" x="340" y="375" text-anchor="middle">theirs to own</text>
+        <rect class="box" x="460" y="330" width="200" height="60" rx="12"/><text class="nm" x="560" y="357" text-anchor="middle" style="font-size:13px">Host and buyer inboxes</text><text class="mu" x="560" y="375" text-anchor="middle">where they already work</text>
+        <rect class="box" x="680" y="330" width="200" height="60" rx="12"/><text class="nm" x="780" y="357" text-anchor="middle" style="font-size:13px">Megaphone, Art19</text><text class="mu" x="780" y="375" text-anchor="middle">ad servers</text>
+        <rect class="box" x="900" y="330" width="200" height="60" rx="12"/><text class="nm" x="1000" y="357" text-anchor="middle" style="font-size:13px">RSS, YouTube, Podscribe</text><text class="mu" x="1000" y="375" text-anchor="middle">episodes and prefixes</text>
+      </svg>
+    </div>
+    <figcaption>Four of the six stages are screens Acme already has. The two new ones sit between Booking and Delivery. Every stage reads and writes the same spot record, so a booking is entered once, in Inventory, by sales.</figcaption>
+  </figure>
+
+  <section>
+    <h2>What happens to each piece</h2>
+    <p class="sub">The prototype I built last round repeated a lot of what Acme already does. Most of it folds back into existing screens.</p>
+    <div class="grid4">
+      <div class="col"><i class="tag k">Keep</i><ul>
+        <li><b>Vetting Agent</b><span>RFP forms and show-by-show brand approval.</span></li>
+        <li><b>Delivery</b><span>Spot list, air check scorecard, compliance checklist, make-good flow, Campaign Portal.</span></li>
+        <li><b>Brands</b><span>The brief each read is checked against, including read verbatim.</span></li>
+        <li><b>Command Center</b><span>The one place exceptions show up.</span></li>
+        <li><b>Look and feel</b><span>Same components everywhere. Nothing restyled.</span></li>
+      </ul></div>
+      <div class="col"><i class="tag e">Extend</i><ul>
+        <li><b>Inventory: the ask form</b><span>When sales books a show: baked-in or ad-inserted, length, position, read verbatim, personal experience, pre-approval, copy link, tracking pixels, impressions, rate, agency, PO.</span></li>
+        <li><b>Booking Agent: IO check</b><span>Signed IO is compared with the booking. Only differences reach a person.</span></li>
+        <li><b>Email agent: host threads</b><span>The same engine that negotiates with buyers runs the thread with each host.</span></li>
+        <li><b>Delivery: proof before air</b><span>The scorer that grades aired reads also grades an uploaded file.</span></li>
+        <li><b>Delivery: pixel check, make-good rollup, cancel and shift</b><span>See below.</span></li>
+      </ul></div>
+      <div class="col"><i class="tag n">New</i><ul>
+        <li><b>Production queue</b><span>Every spot between booked and aired, with its timeline. A sub-item under Delivery.</span></li>
+        <li><b>Execution desk</b><span>A login for whoever runs the ad. Accepted files, pixels and flight dates. Download, mark live.</span></li>
+        <li><b>Airtable connector</b><span>Spot record uses the IO tracker's columns. Partner sheet starts as a fetch button.</span></li>
+        <li><b>Network modes and roles</b><span>Each internal network sets its own rules. A network producer sees only their shows.</span></li>
+      </ul></div>
+      <div class="col"><i class="tag d">Drop from the prototype</i><ul>
+        <li><b>Intake tab</b><span>Inventory and the Booking Agent do this.</span></li>
+        <li><b>Vetting tab</b><span>The Vetting Agent does this.</span></li>
+        <li><b>Air checks tab</b><span>Delivery does this.</span></li>
+        <li><b>Today tab</b><span>Command Center does this.</span></li>
+        <li><b>Comms rules tab</b><span>Becomes a sent-and-received log inside the email agent, out of the way.</span></li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>When a person is involved</h2>
+    <p class="sub">The default is that nobody touches it. Each network can tighten any row.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Step</th><th>What happens on its own</th><th>A person sees it only when</th></tr></thead>
+      <tbody>
+        <tr><td>Booking</td><td>Sales books in Inventory. The signed IO is matched to it.</td><td>The IO and the booking disagree on a date, rate, show or spec.</td></tr>
+        <tr><td>Request to host</td><td>Goes out on the network's schedule. The week comes from Inventory.</td><td>There is no copy, or the show has not cleared the brand.</td></tr>
+        <tr><td>Acknowledge</td><td>Email agent asks, takes the publish day from the reply, reminds at 72, 48 and 24 hours.</td><td>The host has not answered after the last reminder.</td></tr>
+        <tr><td>Proof (ad-inserted)</td><td>File is scored against the talking points.</td><td>Always, by default: one Accept button, or send back with the misses written out. Tone cannot be scored.</td></tr>
+        <tr><td>Buyer pre-approval</td><td>Listen link goes to the buyer when the IO, the emails or the show require it.</td><td>The buyer rejects, or is silent for a day.</td></tr>
+        <tr><td>Execution</td><td>Accepted file lands on the Execution desk, renamed, with pixels.</td><td>It has not been picked up two days before the flight.</td></tr>
+        <tr><td>Air check</td><td>Delivery finds and grades the read, and checks the prefix.</td><td>The read is off the brief, the episode did not publish, or the prefix is missing.</td></tr>
+        <tr><td>Make-good</td><td>Nothing.</td><td>Always. A person decides, then the same spot reopens.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>The pixel check, from the Magellan call</h2>
+    <p class="sub">Two things have to be true for attribution to work, and they fail in different places.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>What</th><th>Where it lives</th><th>How it breaks</th><th>Can we check it</th></tr></thead>
+      <tbody>
+        <tr><td>Show prefix</td><td>On the show's RSS feed, once per show</td><td>Never installed, or put in the ad-inserted slot for a baked-in read</td><td>Yes. The prefix is visible in the public feed. Start with Podscribe, add Magellan after.</td></tr>
+        <tr><td>Ad tag (ad-inserted)</td><td>In the ad server, per campaign</td><td>Long URL gets cut short when pasted into an email</td><td>Partly. We stop the cause by handing it over on the Execution desk, never in an email body.</td></tr>
+        <tr><td>Brand's site pixel</td><td>On the advertiser's website, one per brand</td><td>Brand never installs it</td><td>Not by us. The attribution vendor reports it. We can show a "not confirmed" flag.</td></tr>
+        <tr><td>YouTube</td><td>Nowhere</td><td>Cannot be pixeled. Results are modeled.</td><td>No. Say so on the report.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Build order</h2>
+    <ol class="plain">
+      <li><b>Spot record and the Inventory ask form.</b> Everything else reads from this, and it is what has to line up with Airtable.</li>
+      <li><b>Host email threads and the Production queue.</b> This removes the re-entry and the Tuesday send.</li>
+      <li><b>Proof before air and the Execution desk.</b> This removes the Drive handoff.</li>
+      <li><b>Pixel check, make-good rollup, cancel and shift.</b> All inside Delivery.</li>
+      <li><b>Partner sheet sync.</b> Fetch button first, two-way once the partner agrees.</li>
+    </ol>
+  </section>
+</div>
+
+</body></html>

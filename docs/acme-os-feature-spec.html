@@ -1,0 +1,798 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acme Network OS — Feature Spec</title>
+<style>
+:root{--ink:#14171f;--mut:#5b6472;--line:#e5e7eb;--accent:#D4352B;--bg:#fff;--code:#f4f5f7}
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;color:var(--ink);background:#f7f8fa;margin:0;line-height:1.6;font-size:15px}
+.page{max-width:860px;margin:32px auto;background:var(--bg);padding:56px 64px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 12px 40px rgba(0,0,0,.06);border-radius:10px}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px;line-height:1.2}
+h2{font-size:21px;font-weight:700;letter-spacing:-.01em;margin:34px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+h3{font-size:16.5px;font-weight:700;margin:22px 0 6px}
+h4{font-size:14px;font-weight:700;margin:16px 0 4px;color:var(--mut);text-transform:none}
+p{margin:9px 0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+ul,ol{margin:8px 0 8px 2px;padding-left:22px}li{margin:3px 0}
+code{background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+pre{background:#0f1320;color:#e7e9ee;border-radius:9px;padding:14px 16px;overflow:auto;font-size:12.5px;line-height:1.5}
+pre code{background:none;border:0;color:inherit;padding:0}
+blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid var(--accent);background:#fff6f5;border-radius:0 8px 8px 0;color:#3c4150}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f7f8fa;font-weight:700}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+.meta{color:var(--mut);font-size:13px;margin-bottom:10px}
+@media print{body{background:#fff}.page{box-shadow:none;margin:0;border-radius:0;max-width:none;padding:0 8px}h2{break-after:avoid}h3{break-after:avoid}pre,table,blockquote{break-inside:avoid}}
+</style></head><body><div class="page">
+<div class="meta">Generated November 20, 2026 at 1:03 PM · Acme Network OS</div>
+<h1>Acme Network OS: Complete Feature Spec</h1>
+<h2>Changes in this working session (production + delivery review)</h2>
+<p><strong>Production module (formerly "Spots", <code>acme-production.html</code>)</strong></p>
+<ul>
+<li>Renamed "Spots" → <strong>Production</strong> and promoted it to its own left-nav module in the shell (<code>acme-os.html</code>), alongside Inventory / Vetting / Outbound / Delivery, with a Show-in-nav toggle. Still also embedded inside the Vetting agent's Spots tab.</li>
+<li>Status filter consolidated from ~12 entries to clean pipeline tabs: <strong>All open · Scheduled · With shows</strong> (Requested + In production + Revision) <strong>· In review</strong> (Ready for QA + Buyer approval) <strong>· Running</strong> (Approved + Live) <strong>· Complete</strong>. The granular status still shows as the Status-column pill. A manual <strong>Cancelled</strong> status + per-row status select is being added so ops can move a spot back to In review, Approve, or Cancel at any stage.</li>
+<li>Spot drawer redesigned into a wider two-column modal: <strong>workflow stepper at the top</strong>, clean bordered meta grid, Details as a light key/value grid, single scroll (tabs removed), darker backdrop. <strong>Timeline is a messages-style feed</strong> (chat bubbles, your own entries right-aligned, dark-grey smaller text, full width). Script row gained a <strong>Download</strong> action. Page header band (title + subtitle + account) is now consistent with the other modules.</li>
+<li>List: <strong>Show leads, Campaign second, brand logos removed</strong>; <strong>Due turns red</strong> when within 3 days or past (ad-inserted). Execution desk logos removed and the Mark-live buttons realigned. Host view statuses relabeled <strong>Sent → In review → Approved (green) → Aired</strong>, and a show can now <strong>Revise</strong> a read.</li>
+<li>Make-good: reopening moves the spot into <strong>With shows</strong> with a clear toast instead of silently jumping.</li>
+<li>Network renamed <strong>"Laugh Track Collective" → "All Things Comedy"</strong>.</li>
+<li>Shell: removed the "Powered by SpotsNow" footer label from the sidebar. Known follow-up: module horizontal gutters differ (Network HQ 36px, Production 28px, Vetting ~16–26px) so page titles shift between modules — to be standardized to one gutter.</li>
+</ul>
+<p><strong>Delivery agent (<code>acme-delivery.html</code>)</strong></p>
+<ul>
+<li>Compliance block now stays <strong>collapsed unless a requirement actually fails</strong> (a cross); "to check" alone no longer auto-expands it.</li>
+</ul>
+<p><strong>Open decisions (for discussion):</strong> Delivery spot drawer to reuse the Production modal, <strong>ad-by-ad</strong> (one line per read, delivery metrics on top); unify all conversations into the <strong>per-record comments feed</strong> and retire the separate show Inbox; rename "Scheduled" → "To send"; add an <strong>agent-proposed make-good / reschedule</strong> (approve in one click) for missed/past-due spots.</p>
+<hr>
+<p><strong>What this is:</strong> a code-level inventory of everything at <code>spotsnow.wiki/acme</code>, written so a Claude session (or an engineer) that can't open the gated page knows exactly what exists, how it behaves, and why. Each feature has a user story, the reason it exists, and a verdict for the <strong>Creator edition</strong> (a slim version for individual creators instead of networks).</p>
+<p><strong>Source of truth:</strong> <code>acme-os.html</code> (shell) plus the five modules it iframes: <code>acme-inventory.html</code>, <code>acme-vetting.html</code>, <code>acme-outbound-bw.html</code>, <code>acme-delivery.html</code>, <code>acme-brands.html</code>. About 11K lines total. Read on 11/09/2026 at commit <code>5c59103</code>.</p>
+<p><strong>Verdict legend</strong></p>
+<ul>
+<li><strong>KEEP</strong>: a solo creator needs this roughly as is.</li>
+<li><strong>ADAPT</strong>: the job is real for a creator, but the shape has to change.</li>
+<li><strong>DROP</strong>: only makes sense when you manage many shows, hosts or sellers.</li>
+</ul>
+<hr>
+<h2>0. Read this first</h2>
+<ol>
+<li><strong>Almost nothing is wired to real data.</strong> Every module runs on seeded in-memory data and resets on reload. There's no persistence, auth inside the app, LLM call, email send, Apollo, Airtable, Salesforce or ad-server integration. The UI chips that say "CRM connected", "Salesforce connected" or "Verified · Apollo" are labels only.</li>
+<li><strong>These things are real:</strong></li>
+</ol>
+<ul>
+<li>One <code>fetch('/api/transcript')</code> call in Delivery pulls a YouTube transcript and finds where the brand is named (<code>runAgent</code> → <code>findAd</code>). It fails silently.</li>
+<li>Client-side CSV parsing in the Outbound brand database (<code>dbUploadCsv</code>).</li>
+<li>Real CSV download of a filled agency RFP form in Vetting (<code>downloadFilled</code>).</li>
+<li>Clipboard copy, YouTube embeds at a timestamp, and opening LinkedIn/Canva URLs.</li>
+</ul>
+<ol>
+<li><strong>The spec is the asset, not the code.</strong> The prototype encodes many decisions from design-partner calls (North Station Media, VMG / Tacoma &amp; Sydney). Rebuild against the behavior and rules in this doc, not the implementation.</li>
+<li><strong>Four "agents"</strong> sit in a white-label shell: Inventory, Vetting, Outbound, Delivery. Compliance and air checks were deliberately folded <em>into</em> Delivery ("delivery is the one question: did we deliver on spec, yes/no, and if not what's the make-good?").</li>
+</ol>
+<hr>
+<h2>1. Shell: Network HQ (<code>acme-os.html</code>)</h2>
+<p>Sidebar nav:</p>
+<ul>
+<li><strong>Platform:</strong> Network HQ, Command Center (opens Delivery's overview).</li>
+<li><strong>Add-ons:</strong> Inventory, Vetting Agent, Outbound, Delivery (sub-nav: Delivery, Campaign Portal).</li>
+<li><strong>Workspace:</strong> Settings (dead link).</li>
+<li><strong>Footer:</strong> "Powered by SpotsNow" (opens a SpotsNow pitch screen) and the user chip.</li>
+</ul>
+<table><thead><tr><th>Feature</th><th>What it does</th><th>Why it exists</th><th>Creator</th></tr></thead><tbody><tr><td>White-label shell</td><td>Network's name and logo ("Acme Network OS"), SpotsNow attribution in the footer</td><td>Sell the OS to networks under their own brand</td><td>DROP (creators use SpotsNow-branded)</td></tr><tr><td>HQ stat strip</td><td>Total pipeline $123.4K, weighted pipeline $65K, open deals 10, avg time to respond 4 min ("down from 2 days"), RFP completion 1.3d ("down from 3 weeks"). All hardcoded.</td><td>Sells the ROI story to network leadership</td><td>ADAPT: "booked this month / open pipeline / reply time"</td></tr><tr><td>Agent cards</td><td>One card per add-on with a live stat and a Running status</td><td>Frames each module as an always-on agent: "You approve, they execute"</td><td>ADAPT (fewer cards)</td></tr><tr><td>Upsell strip</td><td>"Brand Safety Monitor", "Attribution &amp; Reporting" as future add-ons</td><td>Expansion revenue</td><td>DROP for v1</td></tr><tr><td>Needs your approval</td><td>Approval cards from agents (an RFP response, an outreach batch) with Approve &amp; send / Review</td><td>Human-in-the-loop is the core trust promise: nothing sends without approval</td><td>KEEP</td></tr><tr><td>SpotsNow pitch screen</td><td>Same stats and cards, framed as "SpotsNow OS"</td><td>Sales demo mode</td><td>DROP</td></tr></tbody></table>
+<p><strong>User stories</strong></p>
+<ul>
+<li>As a network owner, I want one home screen that shows pipeline and what each agent is doing, so I know where my revenue stands without opening four tools.</li>
+<li>As a network owner, I want a single queue of things that need my approval, so agents can do the work but nothing goes out without me.</li>
+</ul>
+<p><strong>Dead code:</strong> the shell still carries the old native Outbound table and drawer (<code>CONTACTS</code>, <code>renderProspects</code> returns early), plus an orphaned <code>showDeliveryBrands()</code>. The HQ "8 buyers drafted" stat no longer matches the Outbound seed (26 people).</p>
+<hr>
+<h2>2. Inventory agent (<code>acme-inventory.html</code>)</h2>
+<p><strong>Job:</strong> answer "what's available, what's on hold, what's sold, and at what price" across every show, episode and ad position.</p>
+<p><strong>Origin:</strong> built for North Station Media (06/2026). Their rule: this is a sales tool only, not delivery reporting.</p>
+<p><strong>Stack:</strong> React 18 + in-browser Babel, seeded data, 12 broadcast weeks (Mon-Sun) from 06/01/2026.</p>
+<h3>2.1 Show picker</h3>
+<p>Select one show (Rogan, Armchair, Call Her Daddy, Huberman, Mel Robbins, SmartLess, Oprah), with episode count and content type.</p>
+<ul>
+<li><em>Story:</em> As a network seller, I want to switch between shows so I can quote availability for whichever show a buyer asks about.</li>
+<li><em>Why:</em> a network has many shows.</li>
+<li><strong>Creator: DROP.</strong> One show, or one podcast plus one YouTube channel.</li>
+</ul>
+<h3>2.2 Availability header (<code>AvailabilityHeader</code>, <code>avail()</code>)</h3>
+<p>Four KPI tiles: Available Pre-Roll / Mid-Roll / Post-Roll / Total, each with "x% sold · y% on hold".</p>
+<ul>
+<li>Holds count as unavailable.</li>
+<li>A roll that's disabled for the show reads "Off".</li>
+<li><em>Story:</em> As a seller, I want to see at a glance how much of the quarter is still open per position, so I know how hard to push and what to discount.</li>
+<li><strong>Creator: KEEP, but ADAPT</strong> to forward-looking only (from today) and show dollars, not just percent. Today it counts the whole window, including the past.</li>
+</ul>
+<h3>2.3 Episode grid: a-la-carte view (<code>EpisodeGrid</code>)</h3>
+<ul>
+<li><strong>Rows:</strong> episodes grouped by month.</li>
+<li><strong>Columns:</strong> Pre-Roll POS #1, Mid-Roll POS #1..N, Post-Roll POS #1.</li>
+<li><strong>Cells:</strong> Available (dashed "+"), On hold (gray, sponsor plus "by {hear-back date}"), Sold (dark, sponsor plus flight range).</li>
+<li><strong>Flight merging:</strong> consecutive episodes in the same position with the same sponsor and status merge into one block (<code>spansFor</code>), so a flight reads as one booking.</li>
+<li><em>Story:</em> As a seller, I want a calendar of every episode by ad position so I can see exactly which slots are open and book them in one click.</li>
+<li><em>Why:</em> North Station's model has episodes as rows and positions as columns. Slot 1 is premium. Post-roll is off by default; pre-roll is on but rarely sold.</li>
+<li><strong>Creator: KEEP.</strong> This is exactly what a creator sells. Add YouTube integrated-ad placements, since today it's podcast pre/mid/post only.</li>
+</ul>
+<h3>2.4 Week grid: super unit view (<code>WeekGrid</code>)</h3>
+<p>Rows are broadcast weeks. Each cell rolls up a position across all of that week's episodes: sold / partial / hold / "Open week", plus "x/y eps sold".</p>
+<ul>
+<li><em>Story:</em> As a seller, I want to sell a whole week of a position as one unit, so sponsors who buy the week (gambling) can be booked in one action.</li>
+<li><em>Why:</em> two selling units, a-la-carte by episode and super unit by week. Gambling sponsors block whole weeks.</li>
+<li><strong>Creator: ADAPT</strong> into "packages" (e.g. 4 episodes, a month, a series) instead of broadcast-week super units.</li>
+</ul>
+<h3>2.5 Slot editor drawer (<code>SlotEditor</code>)</h3>
+<ul>
+<li><strong>Header:</strong> show, roll and position, "(premium)" on mid POS 1, est. impressions per episode.</li>
+<li><strong>Status:</strong> Available / On Hold / Sold.</li>
+<li><strong>Sponsor:</strong> combobox over known sponsors; auto-fills category for known ones, "new sponsor will be saved" for unknown ones.</li>
+<li><em>Not implemented:</em> the sponsor list never actually grows.</li>
+<li><strong>Offered CPM:</strong> prefilled from the rate card (<code>cpm[position-1]</code>).</li>
+<li><strong>Hear back by:</strong> date, holds only.</li>
+<li><strong>Notes:</strong> e.g. "Offered $42 net CPM, can drop to $38 or offer BOGO on week 2".</li>
+<li><strong>Hold banner:</strong> promises the hold "surfaces on your weekly sales call". Not implemented.</li>
+<li><strong>Apply to:</strong> this episode or the whole week.</li>
+<li><strong>Footer:</strong> Clear / Save.</li>
+<li><em>Story:</em> As a seller, I want to put a slot on hold for a sponsor with a price and a hear-back date, so verbal offers stop living in my inbox and I know when to chase.</li>
+<li><em>Why:</em> captures deal state that lived in spreadsheets and email.</li>
+<li><strong>Creator: KEEP.</strong> Add flat-fee pricing next to CPM (creators often price per episode). Add hold expiry and reminders, which don't exist today.</li>
+</ul>
+<h3>2.6 Show setup spreadsheet (<code>ManageShowsGrid</code>)</h3>
+<p>Editable grid with columns: CPM, impressions, delivery (Audio / Simulcast / Video), video %, audio %, releases/week, mid-roll slots (1-6), pre-roll on/off, post-roll on/off.</p>
+<ul>
+<li><strong>Editing:</strong> drag-fill handle copies values down. Undo/redo is 100 deep.</li>
+<li><strong>Toolbar:</strong> Add show, fake "Bulk CSV", Save (no-op).</li>
+<li><strong>Rules:</strong></li>
+<li>Delivery type forces the audio/video split; simulcast keeps the two at 100.</li>
+<li>Changing slot structure rebuilds every episode's slots and silently drops bookings in removed positions.</li>
+<li><em>Story:</em> As network ops, I want to manage dozens of shows like a spreadsheet so setup changes take seconds, not a ticket.</li>
+<li><strong>Creator: DROP the grid; KEEP the fields</strong> as a single "My show" settings form: positions per episode, pre/post on, cadence, audio/video split, rate card, average impressions.</li>
+</ul>
+<p><strong>Rules worth preserving</strong></p>
+<ul>
+<li><strong>Par:</strong> release frequency drives inventory (Mon-Sun broadcast week).</li>
+<li><strong>Impressions:</strong> accurate impressions should come from a 3-4 week per-episode look-back, not YouTube's running total (from the North Station call; not implemented).</li>
+</ul>
+<p><strong>Known gaps</strong></p>
+<ul>
+<li>No revenue math anywhere (no CPM × impressions per slot, no booked total).</li>
+<li><code>buysWeek</code> exists on gambling sponsors but is never read.</li>
+<li>Pre/post-roll inherit the mid-roll slot-1 rate.</li>
+<li>Booking a week silently overwrites other sponsors already in that week.</li>
+</ul>
+<hr>
+<h2>3. Vetting agent (<code>acme-vetting.html</code>)</h2>
+<p><strong>Job:</strong> "Turns any agency RFP into a priced media plan, vets brand fit and category exclusivity, returns it in their template."</p>
+<p><strong>Stack:</strong> React + in-browser Babel. Four tabs: Operator, Dashboard, Shows, Forms. Only the Thrive Cosmetics request is fully wired; Liquid Death, Rocket Money and HelloFresh are static previews.</p>
+<h3>3.1 Request inbox (Operator tab, left pane)</h3>
+<p>Searchable list of RFPs. Each row shows advertiser, stage, age and a vetted/requested count (green when complete).</p>
+<ul>
+<li><em>Story:</em> As a network planner, I want every incoming RFP in one inbox with its stage, so nothing sits unanswered past the agency deadline.</li>
+<li><em>Why:</em> one operator handles about 50 RFPs a month.</li>
+<li><strong>Creator: ADAPT</strong> into a sponsor-inquiry list. Much lower volume.</li>
+</ul>
+<h3>3.2 Request intake card (<code>StageReceived</code>)</h3>
+<ul>
+<li>Parsed request (copy: "Parsed from the ad server... Nothing goes out until you approve").</li>
+<li><strong>Asks:</strong> host read, personal endorsement, social add-on, usage rights. Due date ("24 hours").</li>
+<li><strong>Collapsible details:</strong> advertiser, campaign, agency, template.</li>
+<li><strong>Show list:</strong> shows the AE selected, each with desired dates, episode count, DAI vs baked-in, and requested revenue.</li>
+<li><strong>Header:</strong> "$X requested pipeline".</li>
+<li><em>Story:</em> As a planner, I want the brand's asks, flight and deadline structured in one card, so I know exactly what I'm answering before anything goes out.</li>
+<li><strong>Creator: KEEP</strong> the asks and deadline structure (creators get exactly these asks). <strong>DROP</strong> multi-show selection.</li>
+</ul>
+<h3>3.3 Pre-check (<code>StagePrecheck</code>)</h3>
+<p>Checks every requested show against three sources:</p>
+<ul>
+<li>category exclusivity ("Airtable")</li>
+<li>avails ("FlightPath")</li>
+<li>host history ("vetting knowledge base")</li>
+</ul>
+<p>Results:</p>
+<ul>
+<li>Summary tiles: 11 clear / 2 category conflict / 2 sold out / 1 soft flag (hardcoded).</li>
+<li>Conflicts and sold-outs are filtered to "flagged to AE before commit", with the reason (e.g. "Beauty/Skincare exclusive, CeraVe booked through Aug 31").</li>
+<li>Soft flag: "historically said no, can re-ask".</li>
+<li>Rule: conflicts flag, they don't block.</li>
+</ul>
+<ul>
+<li><em>Story:</em> As a planner, I want conflicts and sold-out shows caught before we pitch, so the AE never commits a dead deal and we never double-book a category.</li>
+<li><strong>Creator: KEEP</strong> category exclusivity and avails against the creator's own calendar. <strong>ADAPT</strong> host history into "categories I won't read for" settings.</li>
+</ul>
+<h3>3.4 Host vetting emails (<code>StageVetting</code>)</h3>
+<ul>
+<li><strong>Shared message:</strong> editable, with <code>{{first_name}}</code> and <code>{{show}}</code> merge tags.</li>
+<li><strong>Custom emails:</strong> tap a show to pull it out for its own message; seeded by <code>draftEmail()</code>, with a softer paragraph for soft-flag hosts.</li>
+<li><strong>Format:</strong> subject prefix "AdApproval:" so replies thread back. Copy: "every email is one-to-one, never a blast".</li>
+<li><em>Story:</em> As a planner, I want to get every host's yes/no on read, endorsement, social and usage rights in one pass, so I can price only what's actually approved.</li>
+<li><strong>Creator: DROP.</strong> The creator <em>is</em> the host.</li>
+</ul>
+<h3>3.5 Sent list and replies (<code>SentList</code>)</h3>
+<ul>
+<li>One row per show: Approved / Approved with conditions / Awaiting / Sent.</li>
+<li>Expanding a row shows the conditions, e.g. "no competing beauty brand that week", "min 6-episode commitment", "promo code required", "skincare line only".</li>
+<li>"Reminder auto-drafts at 24h" (copy only).</li>
+<li><em>Story:</em> As a planner, I want each host's conditions captured as structured terms, so they carry into the quote and the IO.</li>
+<li><strong>Creator: DROP</strong> the per-host tracking. <strong>KEEP</strong> the idea of structured conditions on a yes; creators attach the same kinds of terms.</li>
+</ul>
+<h3>3.6 Priced sheet and return (<code>StageSheet</code>, "Send RFP" drawer)</h3>
+<ul>
+<li><strong>Table:</strong> Google-Sheet-styled, with columns Show, Format, Avg Downloads, Audience, Position, Units, Net CPM, Net Cost, Exclusions/Notes.</li>
+<li><strong>Pricing:</strong> rate card pre-fills every row. Net CPM is editable inline; cost = CPM × downloads × units / 1000, totaled live. Copy: "Pricing keeps a human touch."</li>
+<li><strong>Notes:</strong> carry forward each host's conditions.</li>
+<li><strong>Not wired:</strong> the template select and dropzone do nothing.</li>
+<li><em>Story:</em> As a planner, I want a priced plan pre-filled from the rate card that I can override per row, so I answer in hours instead of weeks.</li>
+<li><strong>Creator: KEEP.</strong> CPM × downloads × units with overrides is exactly a creator quote.</li>
+</ul>
+<h3>3.7 Dashboard (<code>ExecutiveView</code>, all hardcoded)</h3>
+<ul>
+<li><strong>Tiles:</strong> RFP turnaround 6.4h ("down from ~20h"), vetted pipeline $831K ("$502K inflation removed"), shows vetted per week 186 ("1 planner, not 2"), reply rate 82%.</li>
+<li><strong>Pipeline accuracy:</strong> pitched vs vetted, per advertiser.</li>
+<li><strong>Host response-time leaderboard.</strong></li>
+<li><strong>Category exposure:</strong> % booked per category.</li>
+<li><strong>ROI banner:</strong> planner headcount.</li>
+<li><em>Story:</em> As network leadership, I want pipeline counted only at vetted value, so forecasts stop being inflated by shows that were never going to say yes.</li>
+<li><strong>Creator: DROP</strong> most of it. <strong>ADAPT</strong> category exposure into an exclusivity calendar ("I'm locked into skincare through March").</li>
+</ul>
+<h3>3.8 Shows tab (<code>ManageShowsView</code>)</h3>
+<ul>
+<li><strong>Grid:</strong> port of SpotsNow's <code>ManageShowsGrid</code>. Fields: CPM, impressions, delivery split, age, gender, HHI, location, category, type (Podcast / Radio / YouTube), promo codes.</li>
+<li><strong>Toolbar:</strong> undo/redo, fake CSV, add show. Copy: "The single source of truth... every RFP fills straight from this data."</li>
+<li><em>Story:</em> As ops, I want one show database that every RFP pulls from, so audience and pricing data is entered once.</li>
+<li><strong>Creator: ADAPT</strong> into a single media-kit profile. The fields are right; the grid is not.</li>
+</ul>
+<h3>3.9 Forms tab: agency template library (<code>TemplatesView</code>, <code>TemplateDetail</code>, <code>TemplateUpload</code>)</h3>
+<ul>
+<li><strong>Library:</strong> 10 seeded agency RFP layouts (Oxford Road, Adopter, Horizon, AdResults, Amazon Ads programmatic, Hunter Blu intake, and others).</li>
+<li><strong>Canonical model:</strong> one data model (<code>CANON</code>) with groups Show, Inventory, Pricing, Audience, Terms, Meta. "Every agency template is a view of these fields."</li>
+<li><strong>Mapping:</strong> <code>autoMap()</code> maps any column header to a canonical field. <code>fillCell()</code> fills it from show data.</li>
+<li><strong>Detail view:</strong> filled preview in the agency's exact layout, plus a field-matching table (Mapped / Review / Skipped).</li>
+<li><strong>Download:</strong> real CSV.</li>
+<li><strong>Upload:</strong> simulated ("Reading Veritone_Audio_Upfront_26.xlsx...").</li>
+<li><em>Story:</em> As a planner, I want to return the agency's own spreadsheet filled in, so they can paste our plan straight into theirs.</li>
+<li><strong>Creator: KEEP, lower priority.</strong> Creators who get agency RFPs have the same pain, less often.</li>
+</ul>
+<p><strong>Bugs worth knowing</strong></p>
+<ul>
+<li><code>autoMap</code> checks "male" before "female", so every % Female column maps to % Male.</li>
+<li><code>fillCell</code> hardcodes promo THRIVE20, Megaphone, Podscribe, HHI $95K, SOV 18% and 12% discount for every show.</li>
+<li>Edits in Shows, the sheet and the mapping table don't flow anywhere else.</li>
+<li>Totals disagree: the sheet computes about $279K, the done screen says $208K.</li>
+</ul>
+<p><strong>Never-rendered earlier design (worth keeping as spec):</strong> a reply parser that reads a free-text host reply into ✓ / ✕ / ? per ask (Read / PE / Social). It catches a "yes" that only answered one of three questions and auto-drafts the follow-up. For a creator this becomes "parse the brand's reply / counter-offer."</p>
+<hr>
+<h2>4. Outbound agent (<code>acme-outbound-bw.html</code>)</h2>
+<p><strong>Job:</strong> "You give it brands and the context. It finds the buyers, pulls their emails from Apollo, and drafts every LinkedIn note, email and one-pager."</p>
+<p><strong>Origin:</strong> a real client's prospecting workflow, scrubbed to Acme. The raw source is never published.</p>
+<p><strong>Flow:</strong> brand list (database or a run) → Next Up queue → expand a brand to its buyers → review drawer → mark sent → Follow Up / Sent / Archived.</p>
+<h3>4.1 New Brand Search Run drawer (<code>runAgent</code>)</h3>
+<p><strong>Inputs:</strong></p>
+<ul>
+<li>Campaign name.</li>
+<li>Brand chips: domain auto-resolved, since domain is the brand key. Paste-a-list is supported.</li>
+<li>"The pitch": talent/shows/content, moment/event, integration (supports a <code>[category]</code> token), objective.</li>
+<li>Target-role toggles: Marketing, Brand, Media Investment, Content, Digital, Partnerships.</li>
+</ul>
+<p><strong>Footer promise:</strong> "Every message waits for your approval before it sends. No unsubscribe footer, always comes from your inbox."</p>
+<p><strong>Reality:</strong></p>
+<ul>
+<li>The Run button is a 1.5s fake progress bar.</li>
+<li>It does not add the entered brands or create contacts or drafts.</li>
+<li>Objective and role toggles are never read.</li>
+<li>Required asterisks are visual only.</li>
+</ul>
+<ul>
+<li><em>Story:</em> As a seller, I want to give the agent a campaign, a brand list and my pitch angle, so it finds the right buyers and drafts personalized outreach while I do other work.</li>
+<li><em>Why:</em> hooks should be "tied to the content, not our company stats."</li>
+<li><strong>Creator: KEEP</strong> the concept (campaign = season / series / live event; talent = me). The implementation is entirely unbuilt.</li>
+</ul>
+<h3>4.2 Pipeline list (Next Up / Follow Up / Sent / Archived)</h3>
+<ul>
+<li><strong>Columns:</strong> Brand (category, buyer count) | Campaign (plus follow-up note) | Status (Ready / Sent / Follow up due) | Tag | Owner | actions.</li>
+<li><strong>Row actions:</strong></li>
+<li>Mark done: strikes the brand and marks every buyer sent.</li>
+<li>Kebab: set follow-up, archive, move to database, not relevant.</li>
+<li><strong>Follow-up popover:</strong> Gmail-style snooze (Tomorrow / Later this week / Weekend / Next week / Pick a date).</li>
+<li><strong>Expanded row:</strong> each buyer with email and a "verified" or "added by you" tag, a Message button, a per-person Mark sent, and an "Add a buyer" inline form.</li>
+<li><strong>Date-range filter.</strong></li>
+<li><em>Story:</em> As a seller, I want an inbox-zero loop for outreach (who's next, who needs a follow-up, who's done), so no prospect falls through.</li>
+<li><strong>Creator: KEEP</strong> the rail, follow-up snooze, mark sent and add-a-buyer. <strong>DROP</strong> Owner (no team). <strong>ADAPT</strong> Tags (user-defined, optional).</li>
+</ul>
+<h3>4.3 Brands database</h3>
+<ul>
+<li><strong>Purpose:</strong> every known brand, un-worked until pulled into the pipeline.</li>
+<li><strong>Filters:</strong> New / In pipeline / Not relevant / Everything.</li>
+<li><strong>Adding brands:</strong> add manually, or upload CSV (real parsing).</li>
+<li><strong>Bulk actions:</strong> Not relevant / Delete / "Send N to Next Up".</li>
+<li><strong>Promotion:</strong> promoting fabricates two placeholder contacts plus template drafts.</li>
+<li><strong>Source badges:</strong> Search run, Magellan, HubSpot, LinkedIn, SellerCrowd, ChatGPT, Manual, CSV.</li>
+<li><em>Story:</em> As a seller, I want a wishlist of brands I can triage and promote into active outreach, so sourcing and working leads are separate steps.</li>
+<li><strong>Creator: ADAPT</strong> into a simple wishlist. Replace network sources with "brands sponsoring shows like mine" (SpotsNow lookalike data).</li>
+</ul>
+<h3>4.4 Message templates and voice</h3>
+<ul>
+<li><strong>"Voice &amp; rules" prompt:</strong> the effective drafting spec. Warm, specific, short. Open with a brand signal. Tie it to talent, moment and integration. Never lead with company metrics. LinkedIn notes ≤300 characters. No unsubscribe footer. End on a light ask.</li>
+<li><strong>Templates:</strong> five seeded frames (Signal + integration, Talent-led, Activation-led, Follow-up 1 nudge, Follow-up 2 final), with <code>{{first_name}} {{brand}} {{talent}} {{moment}} {{integration}} {{signal}}</code> variables.</li>
+<li><strong>Not wired:</strong> neither the prompt nor the templates drives any draft.</li>
+<li><em>Story:</em> As a seller, I want the agent to write in my voice and my frames, so drafts need a light edit, not a rewrite.</li>
+<li><strong>Creator: KEEP</strong> (must actually drive generation). For creators, audience size often <em>is</em> the pitch, so the "don't lead with stats" rule partly flips.</li>
+</ul>
+<h3>4.5 Canva one-pager templates</h3>
+<ul>
+<li><strong>Library:</strong> five templates (Show spotlight, Talent-led, Seasonal-tentpole, Category exclusivity, Network overview).</li>
+<li><strong>Claimed behavior:</strong> the agent picks one per brand and swaps in logo, hook and show data.</li>
+<li><strong>Actual behavior:</strong> opens the template link only. Nothing is generated.</li>
+<li><em>Story:</em> As a seller, I want a branded one-pager auto-made per prospect, so every pitch has a leave-behind.</li>
+<li><strong>Creator: ADAPT</strong> into one auto-filled media kit (show stats, audience, rate card). Drop "Network overview" and "Category exclusivity".</li>
+</ul>
+<h3>4.6 Review drawer (<code>openReview</code>)</h3>
+<ul>
+<li><strong>Contact:</strong> email (copy), LinkedIn link, role match.</li>
+<li><strong>Grading:</strong> rationale.</li>
+<li><strong>Drafts:</strong> hook (with confidence tag), LinkedIn note (300-character counter), email subject and body (copy).</li>
+<li><strong>One-pager:</strong> Change template / Open in Canva.</li>
+<li><strong>Send:</strong></li>
+<li>Real: "Copy note &amp; open LinkedIn".</li>
+<li>Dead: Send email, Mark LinkedIn sent, Auto follow-up, Regenerate ×3.</li>
+<li><strong>Personalization:</strong> a first-name swap only; all buyers at a brand share one draft.</li>
+<li><strong>Not saved:</strong> edits are lost when the drawer closes.</li>
+<li><em>Story:</em> As a seller, I want to review, tweak and send each message from my own inbox, so outreach stays personal and I stay in control.</li>
+<li><strong>Creator: KEEP.</strong> Real send-from-inbox (Gmail/Outlook draft or send), real regenerate and real auto follow-up are the build.</li>
+</ul>
+<p><strong>Signal types (best kept spec, from the older <code>acme-outbound.html</code>)</strong></p>
+<ul>
+<li>Lapsed category exclusivity.</li>
+<li>Category open on a show.</li>
+<li>Lookalike shows bought last quarter.</li>
+<li>Lapsed sponsor re-entering.</li>
+<li>Budget re-up.</li>
+<li>Live RFP in flight.</li>
+<li>Specific open inventory ("mid-roll #2 opens Jul 21").</li>
+</ul>
+<p>For creators, <strong>lookalike buys and lapsed sponsors re-entering</strong> are the strongest hooks. The rest are mostly network concepts.</p>
+<p><strong>Never-rendered grading (keep as spec):</strong> A+ = already buying your category + audience maps to a named show + inventory open now + relationship.</p>
+<ul>
+<li><strong>Creator: ADAPT</strong> to "already sponsors creators in my niche" + "audience match to my show".</li>
+</ul>
+<hr>
+<h2>5. Delivery agent (<code>acme-delivery.html</code>): the biggest module</h2>
+<p><strong>Job:</strong> one question per campaign: <em>did we deliver on spec, yes or no, and if not, what's the make-good?</em></p>
+<ul>
+<li>Air checks and compliance live here, not in a separate tab (founder decision, 10/2026).</li>
+<li>The agent "has already run by the time you look": it auto-runs 900ms after load.</li>
+</ul>
+<p><strong>Views:</strong> Command Center, Delivery, Campaign Portal, Shows, Settings. <code>TODAY</code> is hardcoded to 08/17/2026.</p>
+<h3>5.1 Command Center (<code>RENDER.overview</code>)</h3>
+<p>"The glance. Three numbers, the next three things, one thing worth knowing."</p>
+<p><strong>Header pills:</strong></p>
+<ul>
+<li>"Agent checked 2h ago".</li>
+<li>"N need you".</li>
+</ul>
+<p><strong>Ask box (<code>answerQuery</code>):</strong> regex intent matching, not an LLM. It answers:</p>
+<ul>
+<li>"Is Brand X on Show Y on track?" (day X of 30, raw vs curve %, projected %, verdict)</li>
+<li>make-goods</li>
+<li>behind pace</li>
+<li>check-ins and notes</li>
+<li>copy pipeline</li>
+<li>guarantee too high</li>
+<li>show stats</li>
+<li>brand projections</li>
+</ul>
+<p>Answers carry jump buttons and stack as a thread.</p>
+<p><strong>Pinned notes and check-ins:</strong> deal notes and due check-in dates ping until cleared. Each has snooze (2 days) and dismiss.</p>
+<ul>
+<li><em>Why:</em> from the VMG call: ops deleted notes weekly by hand.</li>
+</ul>
+<p><strong>Reminders:</strong> free-text, optionally linked to a view.</p>
+<p><strong>KPI tiles:</strong> Needs you, Make goods open, Campaigns under.</p>
+<ul>
+<li><em>Story:</em> As ops, I want to open one screen and see the three things that need me today, so I'm not hunting across tabs.</li>
+<li><em>Story:</em> As ops, I want a campaign check-in date that keeps pinging until I clear it, so promised follow-ups with brands actually happen.</li>
+<li><strong>Creator: KEEP</strong> notes, check-ins, reminders and the Needs-you count. <strong>ADAPT</strong> the ask box to "my sponsors" only.</li>
+</ul>
+<h3>5.2 Delivery list (<code>RENDER.delivery</code>)</h3>
+<p><strong>Tabs:</strong> Needs you, All flights (By campaign / By episode), Make goods.</p>
+<p><strong>Filters:</strong> search, show, time, status.</p>
+<p><strong>Row (<code>flightRow</code>):</strong></p>
+<ul>
+<li><strong>Ad:</strong> Brand on Show.</li>
+<li><strong>Day:</strong> X/30.</li>
+<li><strong>Ran:</strong> a timestamp button that plays the read. Otherwise "due", "Overdue" or "Make good" / "Bonus".</li>
+<li><strong>Delivered:</strong> with a "vid / aud" split for simulcast.</li>
+<li><strong>Pacing:</strong> bar with solid = delivered, faded = projected, tick at 90%.</li>
+<li><strong>CTA:</strong> In progress / Review / <strong>Make good</strong>. Only Make good is dark: "the only thing worth shouting."</li>
+<li><strong>Compliance dot:</strong> red when anything fails. "A legal miss never hides behind a green pacing number."</li>
+<li><strong>⋮ menu:</strong> open, hear the read, set up make good, archive.</li>
+</ul>
+<p><strong>Needs you collects:</strong></p>
+<ul>
+<li>missed episodes</li>
+<li>reads needing a make-good</li>
+<li>open make-goods</li>
+<li>downloads requested</li>
+<li>copy not in / CTA missing / copy unopened</li>
+<li>closed-out but not marked complete</li>
+</ul>
+<p>Empty state: "Nothing needs you, every flight projects over the 90% line."</p>
+<ul>
+<li><em>Story:</em> As ops, I want one flat list of every read that needs a human, so I can clear delivery issues before a brand notices them.</li>
+<li><strong>Creator: KEEP.</strong> This is the creator's to-do inbox. Drop the show filter and the "on Show" label.</li>
+</ul>
+<h3>5.3 Air-check agent (<code>runAgent</code>, <code>findAd</code>, <code>playClip</code>)</h3>
+<ul>
+<li>Scans each show's channel on a per-show cadence (12/24/48h).</li>
+<li>Finds the episode and timestamps the ad. The real path is the transcript API plus a brand-name search; the rest is seeded.</li>
+<li>Marks reads verified. Flags episodes that didn't post as <strong>missed</strong>.</li>
+<li><code>playClip</code> opens a YouTube embed at the ad timestamp.</li>
+<li><em>Story:</em> As ops, I want the agent to find every aired read, timestamp it and confirm it matched the brief, so nobody spends two days a week listening to episodes.</li>
+<li><em>Why:</em> replaced North Station's ad-ops lead's ~2-day weekly manual listening. Hosts no longer submit timestamps; air checks are pulled automatically.</li>
+<li><strong>Creator: KEEP.</strong> This is the core value. For a creator it's proof of delivery, generated automatically.</li>
+</ul>
+<h3>5.4 Spot record drawer (<code>openSpot</code>)</h3>
+<p><strong>Before air:</strong></p>
+<ul>
+<li><strong>Airs:</strong> date, plus missed state.</li>
+<li><strong>Guarantee:</strong> with the 90% line.</li>
+<li><strong>Check-in day.</strong></li>
+<li><strong>Ad copy status:</strong> Not in yet / needs CTA / sent, unopened / opened / confirmed.</li>
+<li><strong>Deal details:</strong> placement, promo code, offer, landing link, air-check schedule.</li>
+<li><strong>"What the host reads":</strong> the full script.</li>
+<li><strong>Next avails:</strong> the show's next episodes.</li>
+</ul>
+<p><strong>After air: two panes.</strong></p>
+<ul>
+<li><strong>Left:</strong> campaign delivery bar, then one row per read:</li>
+<li>impressions and overall score</li>
+<li>passed / pending</li>
+<li>editable video link (re-verifies on paste)</li>
+<li>open / copy link and ad time range</li>
+<li>for simulcast, an audio filename plus ↓ MP3 ("the feed can carry dynamic ads, so we hand over the file, not the link")</li>
+<li>"Copy all" deliverables</li>
+<li><strong>Right:</strong> "Deal delivery" chart (solid to today, dashed projection to day 30, goal line at 90%, one line per episode), then the <strong>Ad scorecard</strong> for the selected read, then the <strong>compliance block</strong>.</li>
+</ul>
+<p><strong>Footer, contextual and in priority order:</strong> Nudge show + Reschedule (missed) → Set up make good (short) → Open make good → Send delivery report (closed out) → Mark complete → See in report.</p>
+<ul>
+<li><em>Story:</em> As ops, I want every deliverable for a read (link at timestamp, MP3, script, score, compliance) on one page, so I can answer any brand question in seconds.</li>
+<li><strong>Creator: KEEP.</strong> Drop the show dimension.</li>
+</ul>
+<h3>5.5 Compliance block (<code>complianceItems</code>, <code>complianceBlock</code>)</h3>
+<p><strong>Checklist per read, built from the brand's brief:</strong></p>
+<ul>
+<li>each required talking point</li>
+<li>CTA read as written</li>
+<li>promo code read</li>
+<li>placement</li>
+<li>on-length</li>
+<li>fresh read (not recycled)</li>
+<li>manual on-screen items: logo, lower-third, landing link in show notes</li>
+</ul>
+<p><strong>Grouping:</strong> themes are Script &amp; claims / CTA &amp; links / Timing &amp; placement / On-screen placements.</p>
+<ul>
+<li>A clean theme collapses to "N/N".</li>
+<li>A flagged theme opens red.</li>
+<li>On-screen items sit gray as "to check", with Verify / Verify all. The transcript can't confirm visuals, so they're pending, not failures.</li>
+</ul>
+<p><strong>Other controls:</strong></p>
+<ul>
+<li>Operator can click any row to override met / not met.</li>
+<li>Escalation stepper (Flagged → Host notified → Make-good read → On brand report). Static.</li>
+<li>"Draft host flag", "Download air check" (toasts only).</li>
+</ul>
+<ul>
+<li><em>Why:</em> "I care about what's wrong, not what's right; not 50 units" (North Station feedback). Collapsed by default, auto-opens only on a miss.</li>
+<li><em>Story:</em> As ops, I want every read checked against the brand's required lines, CTA, code and disclaimers, with only the misses surfaced, so legal problems get fixed before the brand finds them.</li>
+<li><strong>Creator: KEEP</strong> as a self-check: "did my read hit every point, is the link in the description, did I say the disclaimer." <strong>DROP</strong> host escalation.</li>
+</ul>
+<h3>5.6 Ad scorecard (<code>scorecardFor</code>, <code>adScorecard</code>)</h3>
+<p>Ported from the real SpotsNow Ad Scorecard (community-web <code>campaign-ads-tab.tsx</code>):</p>
+<ul>
+<li>Overall ring plus a one-line summary.</li>
+<li>Tiles: Ad Length (s), Ad Load (%), Read (Pre/Mid/Post), Place (ordinal).</li>
+<li>Sub-scores: Ad Length, Personalization, Positioning, Share of Voice. Bands: Great ≥85, Good ≥70, Okay ≥50, Bad &lt;50.</li>
+<li><strong>In the prototype, scores are seeded pseudo-random values from the spot id.</strong> A real build needs ad length from timestamps, ad load from the break, position in the break, and an LLM judgment for personalization.</li>
+<li>Internal only.</li>
+<li><em>Story:</em> As ops, I want an objective quality score for each read, so I can coach hosts and defend quality to brands.</li>
+<li><strong>Creator: KEEP</strong> as private coaching ("your reads score low on positioning; try mid-roll"). Never on the brand view.</li>
+</ul>
+<h3>5.7 Delivery math (the rules engine)</h3>
+<p><strong>Delivered:</strong></p>
+<ul>
+<li><code>delivered(s)</code> = YouTube views + audio downloads.</li>
+<li><strong>90% of guarantee = full delivery</strong> (IAB); over 100% = bonus. The window is 30 days.</li>
+</ul>
+<p><strong>Per-show view curves</strong> (fast / quick / medium / steady / slow):</p>
+<ul>
+<li>Each curve is the cumulative share of the 30-day total by day.</li>
+<li>Projection = delivered so far ÷ curve %.</li>
+<li>Each show gets its own <strong>check-in day</strong>, the first day the curve reaches 90%: fast = 3, quick = 6, medium = 10, slow = 13, steady = 14. Not a fixed day-10 rule.</li>
+<li>The comment claims the agent refits curves from every verified read; in the prototype they're static.</li>
+</ul>
+<p><strong>Verdicts, in order:</strong></p>
+<ol>
+<li>Awaiting episode.</li>
+<li>Waiting on downloads.</li>
+<li><strong>Too early to call</strong> (before the check-in day and under 45% of curve).</li>
+<li>Soft verdicts before the check-in day: Tracking over / Tracking to clear 90% / Tracking light.</li>
+<li>Firm verdicts after: Delivered + bonus / Full / <strong>Short</strong>.</li>
+</ol>
+<p>Only a firm "short" raises a make-good.</p>
+<p><strong>Deal-level rule:</strong> one flight over covers another flight under (<code>dealShort</code>). Make-goods are called at the deal, not per read.</p>
+<p><strong>Other formulas:</strong></p>
+<ul>
+<li>Shortfall = guarantee − projection.</li>
+<li>Make-good value = shortfall × CPM.</li>
+<li>Bonus value = guarantee × CPM.</li>
+<li>Paid fill rate = paid ÷ (paid + free).</li>
+<li><strong>Guarantee advice:</strong> if a show has ≥2 projected reads and ≥1 short, suggest dropping its guarantee to 95% of average projection.</li>
+</ul>
+<p><strong>Why:</strong> from the VMG calls. Early reads are never shown as "behind" (internally "too early to call", externally "just live / building").</p>
+<ul>
+<li><em>Story:</em> As ops, I want each read projected on its own show's view curve and called only once it's statistically safe, so I don't panic brands about day-2 numbers or miss real shortfalls.</li>
+<li><strong>Creator: KEEP all of it.</strong> The creator's own channel gets its own curve. <strong>ADAPT</strong> guarantee advice to "your guarantee is set above what you actually deliver" (very valuable for creators who over-promise).</li>
+</ul>
+<p><strong>Known inconsistencies</strong></p>
+<ul>
+<li><code>dealSummary</code> marks "full" at 100% of guarantee, not 90%.</li>
+<li><code>needsMakegood()</code> ignores the deal-level rule.</li>
+<li>A cancelled spot still counts toward deal state.</li>
+</ul>
+<h3>5.8 Make-good and bonus drawer (<code>openMg</code>, <code>commitMg</code>)</h3>
+<p><strong>Steps, in this order:</strong></p>
+<ol>
+<li>Date from open avails (full slots disabled) or a custom date.</li>
+<li>Position (Pre / Mid / Post), defaulting to the original's.</li>
+<li>Optional editable drafts to the host and the brand.</li>
+<li>"Show notified" / "Brand notified" toggles.</li>
+</ol>
+<p>Notes:</p>
+<ul>
+<li><strong>Writing it requires only a date and a position.</strong> Notifications are "guidance, not a gate" (VMG: "notified", not "approved").</li>
+<li><strong>Bonus spots</strong> ($0 reads to lift performance) use the same flow, tracked "so the inventory doesn't vanish". They were more common than make-goods at VMG and untracked in Booster.</li>
+<li><strong>Footer:</strong> Close / Paid media instead / Confirm. Confirming creates a new scheduled spot.</li>
+<li><code>createBonus</code> has no UI entry point; only seeded bonuses exist.</li>
+</ul>
+<ul>
+<li><em>Story:</em> As ops, I want to book a make-good in two clicks (date, position) and optionally notify both sides, so short campaigns get fixed the same day.</li>
+<li><strong>Creator: KEEP, simplified.</strong> Brand leg only, no host leg, no rev-split language, no per-show auto/ask policy.</li>
+</ul>
+<h3>5.9 Make goods tab (<code>makeGoodsPanel</code>)</h3>
+<ul>
+<li><strong>Tiles:</strong> Given away ($ and impressions), Paid fill rate, Still open.</li>
+<li><strong>Rows:</strong> shortfall or bonus value, with state or next action.</li>
+<li><strong>Cost by show:</strong> with a "Guarantee too high, drop to X" button.</li>
+<li><em>Story:</em> As network leadership, I want to see what we're giving away in make-goods and bonuses, so I can fix guarantees that are set too high.</li>
+<li><strong>Creator: ADAPT</strong> to "what I comped this quarter" at my own rate. <strong>DROP</strong> cost-by-show.</li>
+</ul>
+<h3>5.10 Paid-media request (<code>paidMediaForm</code>)</h3>
+<ul>
+<li>"GROWTH project request": route a shortfall to paid media instead of a free read.</li>
+<li><strong>Fields:</strong> budget, scope, YouTube asset, video upload, dates, audiences.</li>
+<li><em>Story:</em> As ops, I want to offer a brand paid amplification instead of another free read, so make-goods don't eat sellable inventory.</li>
+<li><strong>Creator: DROP</strong> (needs a network growth team). At most, ADAPT to "offer a boosted post instead."</li>
+</ul>
+<h3>5.11 Missed episode flow (<code>rescheduleSpot</code>, <code>cancelRead</code>)</h3>
+<p><strong>Reschedule is the default:</strong></p>
+<ul>
+<li>Pick from the next 8 episodes; full ones are disabled.</li>
+<li>The slot is flagged so it can't be double-sold.</li>
+</ul>
+<p><strong>Cancel is the fallback:</strong></p>
+<ul>
+<li>Confirm step: "Was booked for / Guarantee released / Slot returns to avails".</li>
+<li><em>Why:</em> commit "missed episode → reschedule-first flow, cancel as fallback."</li>
+<li><em>Story:</em> As ops, when a show misses an episode, I want to move the read to the next open episode in one step, so the brand's flight stays whole.</li>
+<li><strong>Creator: KEEP.</strong> Creators skip and delay episodes; sponsors need a clean reschedule.</li>
+</ul>
+<h3>5.12 Campaign Portal index (<code>renderDealIndex</code>)</h3>
+<ul>
+<li><strong>Filters:</strong> Live (default "for speed") / Upcoming / Complete / All / Brands.</li>
+<li><strong>Controls:</strong> search, brand picker, sortable columns.</li>
+<li><strong>Row:</strong> Brand · title, shows, flight dates, status (problem states bolded), Requirements link, pacing bar with a 90% marker, "X of Y".</li>
+<li><strong>Brands tab:</strong> groups deals by brand.</li>
+<li><strong>"Campaign requirements" button:</strong> opens <code>acme-brands.html</code> in a drawer.</li>
+<li><strong>Hierarchy:</strong> brand → deal → report (VMG decision). Reports, guarantees and notes live at the deal.</li>
+<li><em>Story:</em> As ops, I want every deal listed with its pacing, so I can open any brand's report in one click.</li>
+<li><strong>Creator: KEEP</strong> the deal list (creators run several sponsors). <strong>DROP</strong> the Brands grouping tab.</li>
+</ul>
+<h3>5.13 Brand-facing deal report (<code>openDeal</code> → <code>dealReportHTML</code>)</h3>
+<p>The most important artifact: a big slide-in "consumer-grade" report the brand sees via a share link.</p>
+<p><strong>Hero:</strong></p>
+<ul>
+<li>Brand cover and status pill (Delivered / Delivered + bonus / On track / Scheduled / Tracking under).</li>
+<li>Operator actions: Send to brand, Share link (preview at <code>acme.live/{brand}-{deal}</code>), Download PDF (toast).</li>
+</ul>
+<p><strong>Notes:</strong></p>
+<ul>
+<li><strong>Campaign note:</strong> editable by the operator, a read-only callout for the brand.</li>
+<li><strong>Per-episode notes:</strong> same pattern.</li>
+</ul>
+<p><strong>Report switches:</strong> Delivery chart on/off, What's next on/off. These apply to the share view.</p>
+<p><strong>Metric selector:</strong> "Impressions + audio" vs <strong>"YouTube engaged views"</strong> ("how YouTube inventory is bought now"). The brand sees "Measured by".</p>
+<p><strong>Tracking block:</strong></p>
+<ul>
+<li>Headline delivered number of booked.</li>
+<li>% pill.</li>
+<li>Chips: Delivered CPM, YouTube reach, Audio reach, Verified reads x/y.</li>
+<li>Delivery chart: Delivered / Where it lands / Goal.</li>
+</ul>
+<p><strong>What's next:</strong> upcoming scheduled reads and make-goods/bonuses (framed as "no charge").</p>
+<p><strong>Every read:</strong></p>
+<ul>
+<li>Collapsed card: show, episode, length, booked/aired dates, Verified badge, delivery % ring.</li>
+<li>Expanded: YouTube thumb or audio player with the ad segment highlighted, Watch on YouTube, ↓ MP3, <strong>conversion pixel</strong> (paste a snippet → "Pixel live"), the ad copy.</li>
+</ul>
+<p><strong>Rule: positive-only.</strong> "This is going to the brand; they don't want to see bad quality." No grades, scores or compliance on the brand view.</p>
+<ul>
+<li><strong>Violated today in two places:</strong> the hero can show "Tracking under" in red/orange, and read cards can show an orange "Make-good" label.</li>
+<li>Stale copy: "tap a read for its scorecard."</li>
+</ul>
+<ul>
+<li><em>Story:</em> As a brand, I want a live link showing what's aired, how it's delivering and what's coming next, so I never have to email for a status update.</li>
+<li><em>Story:</em> As ops, I want to add a campaign note and per-episode notes that the brand sees, so the report tells the story, not just numbers.</li>
+<li><em>Story:</em> As ops, I want to hide the chart or upcoming reads per report, so I control what each brand sees.</li>
+<li><strong>Creator: KEEP. This is the creator product's hero feature.</strong> A creator sending sponsors a live, positive, verified proof-of-delivery link is the wedge. Drop "N shows on Acme Network" and multi-show aggregation.</li>
+</ul>
+<h3>5.14 Shows (<code>RENDER.shows</code>, <code>renderShowPage</code>)</h3>
+<p><strong>Grid fields:</strong> CPM, impression guarantee, releases/week, ad positions, delivery type, audio-number source (auto from host / request creator / n/a), scan cadence, rev share %, make-good policy (auto / ask first).</p>
+<p><strong>Grid controls:</strong> drag-fill, add/delete show (blocked if it has spots). Bulk CSV and Export .xlsx are toasts.</p>
+<p><strong>YouTube connect per show</strong> (<code>ytAuthModal</code>):</p>
+<ul>
+<li><strong>Not connected:</strong> compose an invite to the creator with a link; Send.</li>
+<li><strong>Pending:</strong> Resend.</li>
+<li><strong>Connected:</strong> Disconnect.</li>
+<li>Preview of the Google consent screen listing four read-only scopes: engaged views, watch time, CTR, traffic sources.</li>
+</ul>
+<p><strong>Show page:</strong></p>
+<ul>
+<li>KPIs: guarantee, check-in day, live reads, <strong>owed to show</strong> (gross × 0.85 × rev share).</li>
+<li><strong>Internal admin note</strong> ("the show and brands never see this").</li>
+<li>Setup card.</li>
+<li>Pacing card: % of views in 48h and day 7, why the call day is N, short flights, "drop guarantee to X", next avails.</li>
+<li>Live and booked reads.</li>
+</ul>
+<ul>
+<li><em>Story:</em> As ops, I want each show's channel connected for real engaged-view data, so YouTube reads are graded the way buyers now buy them.</li>
+<li><strong>Creator: ADAPT</strong> the show page into "My channel" (rate, guarantee, positions, cadence, view curve, avails). <strong>KEEP</strong> YouTube connect, but the creator authorizes directly with no invite step. <strong>DROP</strong> rev share, owed-to-show, make-good policy and the multi-show grid.</li>
+</ul>
+<h3>5.15 Settings (static)</h3>
+<p>Shows the workspace name and sender address, the delivery rules (90% IAB, 30-day window, per-show check-in) and the data sources.</p>
+<ul>
+<li>Contradiction: "every 6h" vs per-show 12-48h.</li>
+<li>Unreachable when embedded.</li>
+<li><strong>Creator: ADAPT</strong> (delivery rules plus connected accounts).</li>
+</ul>
+<p><strong>Dead code in Delivery:</strong></p>
+<ul>
+<li><code>openRead</code>, transcript block, <code>createBonus</code> (no entry point).</li>
+<li><code>chaseDownloads</code>, <code>markCopy</code>, <code>nudgeShow</code>. As a result, "waiting on downloads" and the copy-pipeline items sit in Needs you forever with no action to clear them.</li>
+<li>An editable timing-correction UI (removed).</li>
+<li>Lots of dead CSS from an earlier brand report that showed per-read grades to brands. It was deliberately removed.</li>
+</ul>
+<hr>
+<h2>6. Brands: campaign requirements (<code>acme-brands.html</code>)</h2>
+<p><strong>Job:</strong> set each brand's compliance rules once; every read in Delivery is checked against them.</p>
+<p><strong>How you reach it:</strong> from Delivery's Campaign Portal. Open "Campaign requirements" for the list, or a deal's "Requirements" link for a single brand (<code>?brand=X</code>).</p>
+<p><strong>Stack:</strong> vanilla JS.</p>
+<h3>6.1 Brand list (<code>renderBriefs</code>)</h3>
+<ul>
+<li>Compact expandable rows: logo, name, category, one-line summary (e.g. "CTA verbatim · 4 talking points · Mid-roll · 60 seconds · disclaimer"), Edit, chevron to the full rule list. A red "verbatim" pill marks strict rules.</li>
+<li><strong>Generic template row:</strong> sits at the <strong>bottom</strong>, de-emphasized (founder: default-on-top "is terrible"). It's described as a baseline, but in practice it's only copied into new brands, never inherited live, and it can't be edited.</li>
+<li><em>Story:</em> As ad ops, I want each sponsor's must-says in one list, so anyone checking a read knows exactly what "on spec" means for that brand.</li>
+<li><strong>Creator: KEEP.</strong></li>
+</ul>
+<h3>6.2 Requirement types (<code>REQ_TYPES</code>)</h3>
+<ul>
+<li>CTA read verbatim (strictable)</li>
+<li>Required talking point</li>
+<li>Ad position</li>
+<li>Read length</li>
+<li>Fresh read each week</li>
+<li>Legal / brand disclaimer (strictable)</li>
+<li>CTA URL in description</li>
+<li>Social media mention</li>
+<li>Custom (strictable, free text: "describe what the agent should check for")</li>
+</ul>
+<p>The seeded brands show real-world rules:</p>
+<ul>
+<li>DraftKings 21+ disclaimer verbatim ("a flubbed disclaimer voids the read").</li>
+<li>AG1 "fresh read every week, no recycled audio".</li>
+<li>BetterHelp "not a crisis line".</li>
+</ul>
+<p><strong>Creator: KEEP.</strong> The URL-in-description and social types matter even more for YouTube creators.</p>
+<h3>6.3 Add / edit brand (<code>openBuilder</code>, <code>saveBrand</code>, solo inline edit)</h3>
+<ul>
+<li><strong>Fields:</strong> name (required), category.</li>
+<li><strong>Requirement rows:</strong> type dropdown, text, verbatim checkbox, remove, add.</li>
+<li><strong>Defaults:</strong> a new brand starts from the generic template.</li>
+<li><strong>Solo mode:</strong> inline edit on the deal's requirement view.</li>
+<li><strong>Bugs:</strong> <code>saveBrand</code> forces CTA-verbatim on, wipes don'ts, and throws a console error (calls a dead <code>renderReview</code>). Edits are lost when the Delivery drawer closes, since the iframe is recreated.</li>
+<li><strong>Creator: KEEP.</strong></li>
+</ul>
+<h3>6.4 Upload IO &amp; talking points → auto-map rules (<code>openUpload</code>, <code>simulateMap</code>, <code>soloMap</code>)</h3>
+<ul>
+<li><strong>Promised:</strong> drop the insertion order and talking-points doc; the agent extracts the CTA, required points, position, length and disclaimers into rules, which you review before saving.</li>
+<li><strong>Actual:</strong></li>
+<li>List mode always produces the same hardcoded "PrizePix" brand with 9 rules.</li>
+<li>Solo mode shows a success banner and changes nothing.</li>
+<li>No file input, no parsing.</li>
+<li><em>Story:</em> As ad ops, I want to drop in the IO and talking points and get the rules filled in, so setting up a new sponsor takes a minute instead of re-typing a PDF.</li>
+<li><strong>Creator: KEEP, high priority.</strong> Every creator gets an IO and a talking-points doc from every sponsor. Real document parsing + LLM extraction here is one of the strongest creator wedges.</li>
+</ul>
+<p><strong>Dead code worth reading as spec:</strong> the old standalone "Air Checks" module is still in this file:</p>
+<ul>
+<li>an overview with KPIs and a review queue ranked by confidence</li>
+<li>a scorecard grid</li>
+<li>a detail with brief-vs-aired</li>
+<li>an outbox of host flag emails and weekly brand recaps</li>
+</ul>
+<p>Rules worth preserving:</p>
+<ul>
+<li><strong>Confidence:</strong> ≥85 auto-clears, 70-84 spot-check, &lt;70 human listen.</li>
+<li><strong>Fresh read:</strong> audio fingerprint "97% match to last week" = recycled.</li>
+<li><strong>Broadcast window:</strong> posted inside the Mon-Sun week before Sun 10 PM ET.</li>
+<li><strong>CTA URL:</strong> checked separately in the YouTube and audio descriptions.</li>
+<li><strong>Schedule:</strong> grading every Monday 8 AM ET.</li>
+</ul>
+<hr>
+<h2>7. Cross-cutting rules (the product's "constitution")</h2>
+<p>These recur across modules and came directly from design-partner calls. Keep them in the Creator edition.</p>
+<ol>
+<li><strong>Human approves, agent executes.</strong> Nothing sends on its own. Approval is guidance, not a gate, where the founder said so (make-goods need only a date and a position).</li>
+<li><strong>Brand-facing = positive-only.</strong> Never show internal grades or scores to a sponsor.</li>
+<li><strong>90% of guarantee is full delivery; over 100% is bonus; 30-day window.</strong> Called at the deal level, not per read.</li>
+<li><strong>Never call early.</strong> Each channel has its own view curve and check-in day. Before that it's "too early to call" internally and "building" externally.</li>
+<li><strong>Domain is the brand key.</strong></li>
+<li><strong>Show what's wrong, not what's right.</strong> Clean items collapse; misses auto-open.</li>
+<li><strong>One flat "Needs you" list</strong> instead of sub-tabs.</li>
+<li><strong>Reschedule before cancel.</strong></li>
+<li><strong>Bonus spots are first-class</strong>, tracked like make-goods.</li>
+<li><strong>Copy style for drafted messages:</strong> warm, specific, short, American spelling, no em-dashes, soft ask, from your own inbox, no unsubscribe footer.</li>
+</ol>
+<hr>
+<h2>8. Creator edition: recommended slim-down</h2>
+<h3>The core shift</h3>
+<p>A network sells <em>other people's</em> shows and polices hosts. A creator sells <em>their own</em> show and has to <strong>prove delivery to sponsors</strong>.</p>
+<p>The creator product collapses four agents into one loop around a single <strong>Deal</strong> object. Today Inventory, Brands and Delivery don't share data: Inventory's sponsors and Brands' brands are separate lists.</p>
+<pre><code>Deal = sponsor (domain) + slots/package + price (CPM or flat) + hold/hear-back
+     + requirements (from IO) + aired reads (air check) + report link</code></pre>
+<h3>V1 scope (in priority order)</h3>
+<table><thead><tr><th>#</th><th>Feature</th><th>Comes from</th><th>Notes</th></tr></thead><tbody><tr><td>1</td><td><strong>Live sponsor report link</strong> (positive-only, verified reads, chart, what's next, notes, engaged-views metric, MP3/YouTube deliverables)</td><td>Delivery 5.13</td><td>The hero feature and the wedge</td></tr><tr><td>2</td><td><strong>Air-check agent</strong> (find the read, timestamp it, verify against brief, flag missed episodes)</td><td>Delivery 5.3</td><td>The one real API path already exists (<code>/api/transcript</code>)</td></tr><tr><td>3</td><td><strong>Requirements from IO upload</strong> (parse IO + talking points → checklist) and <strong>compliance self-check</strong> per read</td><td>Brands 6.4, Delivery 5.5</td><td>Make the parsing real</td></tr><tr><td>4</td><td><strong>Pacing on my own view curve</strong> with the 90% rule, check-in day, too-early-to-call</td><td>Delivery 5.7</td><td>Needs YouTube Analytics connect (5.14)</td></tr><tr><td>5</td><td><strong>Needs-you inbox</strong> + check-ins + reminders</td><td>Delivery 5.1-5.2</td><td></td></tr><tr><td>6</td><td><strong>Make-good / bonus / reschedule</strong> (brand leg only)</td><td>Delivery 5.8, 5.11</td><td></td></tr><tr><td>7</td><td><strong>Ad-slot calendar</strong> (episodes × positions, hold/sold, CPM or flat, hear-back date, packages)</td><td>Inventory 2.3-2.5</td><td>Add YouTube integrated placements</td></tr><tr><td>8</td><td><strong>Media kit / channel profile</strong> (one form, not a grid)</td><td>Vetting 3.8, Inventory 2.6</td><td></td></tr></tbody></table>
+<h3>V2</h3>
+<ul>
+<li><strong>Sponsor prospecting:</strong> wishlist → drafted pitch in my voice → send from my inbox → follow-up snooze. Seed it with "brands sponsoring shows like mine" (Outbound 4.1-4.6).</li>
+<li><strong>Category exclusivity calendar</strong> + conflict check on new inquiries (Vetting 3.3).</li>
+<li><strong>Quote builder</strong> (CPM × views × units with overrides; Vetting 3.6) and agency-RFP fill (Vetting 3.9).</li>
+<li><strong>Private ad scorecard coaching</strong> (Delivery 5.6).</li>
+<li><strong>Guarantee advice:</strong> "you're promising more than you deliver."</li>
+</ul>
+<h3>Drop entirely</h3>
+<ul>
+<li>White-label shell.</li>
+<li>Multi-show grids and show picker.</li>
+<li>Host vetting emails and per-host reply tracking.</li>
+<li>Owner assignment.</li>
+<li>Rev share and owed-to-show.</li>
+<li>Per-show make-good policy.</li>
+<li>Paid-media/GROWTH form.</li>
+<li>Pipeline-accuracy and host leaderboards.</li>
+<li>Ad-server / Airtable / Salesforce sync chips.</li>
+<li>Network one-pager templates.</li>
+</ul>
+<h3>What has to be built for real (none of this exists)</h3>
+<ul>
+<li>Persistence and auth.</li>
+<li>YouTube Analytics OAuth (engaged views).</li>
+<li>Podcast host stats (downloads).</li>
+<li>Transcript/audio-based ad detection and fingerprinting.</li>
+<li>LLM extraction from IO PDFs/DOCX.</li>
+<li>LLM drafting from a voice prompt.</li>
+<li>Gmail/Outlook send.</li>
+<li>Email lookup (credit-metered).</li>
+<li>Share-link hosting.</li>
+<li>Real scorecard inputs.</li>
+</ul>
+<hr>
+<h2>9. File map for engineers</h2>
+<table><thead><tr><th>Module</th><th>File</th><th>Lines</th><th>Stack</th><th>Key functions</th></tr></thead><tbody><tr><td>Shell</td><td><code>acme-os.html</code></td><td>988</td><td>vanilla</td><td><code>switchView</code>, <code>showDelivery</code></td></tr><tr><td>Inventory</td><td><code>acme-inventory.html</code></td><td>1,027</td><td>React + Babel</td><td><code>EpisodeGrid</code>, <code>WeekGrid</code>, <code>SlotEditor</code>, <code>ManageShowsGrid</code>, <code>avail</code>, <code>spansFor</code></td></tr><tr><td>Vetting</td><td><code>acme-vetting.html</code></td><td>2,044</td><td>React + Babel</td><td><code>OperatorView</code>, <code>StagePrecheck</code>, <code>StageVetting</code>, <code>StageSheet</code>, <code>TemplatesView</code>, <code>autoMap</code>, <code>fillCell</code>, <code>downloadFilled</code></td></tr><tr><td>Outbound</td><td><code>acme-outbound-bw.html</code></td><td>1,773</td><td>vanilla</td><td><code>runAgent</code>, <code>renderProspects</code>, <code>openReview</code>, <code>followDatePopover</code>, <code>dbUploadCsv</code>, <code>fillLeadDraft</code></td></tr><tr><td>Delivery</td><td><code>acme-delivery.html</code></td><td>3,219</td><td>vanilla</td><td><code>runAgent</code>, <code>workList</code>, <code>flightRow</code>, <code>openSpot</code>, <code>projection</code>, <code>verdict</code>, <code>dealSummary</code>, <code>openMg</code>, <code>dealReportHTML</code>, <code>complianceItems</code>, <code>scorecardFor</code></td></tr><tr><td>Brands</td><td><code>acme-brands.html</code></td><td>1,116</td><td>vanilla</td><td><code>renderBriefs</code>, <code>renderSoloBrief</code>, <code>openBuilder</code>, <code>saveBrand</code>, <code>REQ_TYPES</code></td></tr></tbody></table>
+<p><strong>Access:</strong> <code>/acme</code> and every module are behind Google SSO (SpotsNow team tier) in <code>middleware.js</code>, <strong>except <code>acme-brands.html</code>, which is currently publicly reachable</strong> (it's not in the gate list).</p>
+</div></body></html>

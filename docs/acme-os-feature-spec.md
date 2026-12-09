@@ -1,5 +1,24 @@
 # Acme Network OS: Complete Feature Spec
 
+## Changes in this working session (production + delivery review)
+
+**Production module (formerly "Spots", `acme-production.html`)**
+- Renamed "Spots" → **Production** and promoted it to its own left-nav module in the shell (`acme-os.html`), alongside Inventory / Vetting / Outbound / Delivery, with a Show-in-nav toggle. Still also embedded inside the Vetting agent's Spots tab.
+- Status filter consolidated from ~12 entries to clean pipeline tabs: **All open · Scheduled · With shows** (Requested + In production + Revision) **· In review** (Ready for QA + Buyer approval) **· Running** (Approved + Live) **· Complete**. The granular status still shows as the Status-column pill. A manual **Cancelled** status + per-row status select is being added so ops can move a spot back to In review, Approve, or Cancel at any stage.
+- Spot drawer redesigned into a wider two-column modal: **workflow stepper at the top**, clean bordered meta grid, Details as a light key/value grid, single scroll (tabs removed), darker backdrop. **Timeline is a messages-style feed** (chat bubbles, your own entries right-aligned, dark-grey smaller text, full width). Script row gained a **Download** action. Page header band (title + subtitle + account) is now consistent with the other modules.
+- List: **Show leads, Campaign second, brand logos removed**; **Due turns red** when within 3 days or past (ad-inserted). Execution desk logos removed and the Mark-live buttons realigned. Host view statuses relabeled **Sent → In review → Approved (green) → Aired**, and a show can now **Revise** a read.
+- Make-good: reopening moves the spot into **With shows** with a clear toast instead of silently jumping.
+- Network renamed **"Laugh Track Collective" → "All Things Comedy"**.
+- Shell: removed the "Powered by SpotsNow" footer label from the sidebar. Known follow-up: module horizontal gutters differ (Network HQ 36px, Production 28px, Vetting ~16–26px) so page titles shift between modules — to be standardized to one gutter.
+
+**Delivery agent (`acme-delivery.html`)**
+- Compliance block now stays **collapsed unless a requirement actually fails** (a cross); "to check" alone no longer auto-expands it.
+
+**Open decisions (for discussion):** Delivery spot drawer to reuse the Production modal, **ad-by-ad** (one line per read, delivery metrics on top); unify all conversations into the **per-record comments feed** and retire the separate show Inbox; rename "Scheduled" → "To send"; add an **agent-proposed make-good / reschedule** (approve in one click) for missed/past-due spots.
+
+---
+
+
 **What this is:** a code-level inventory of everything at `spotsnow.wiki/acme`, written so a Claude session (or an engineer) that can't open the gated page knows exactly what exists, how it behaves, and why. Each feature has a user story, the reason it exists, and a verdict for the **Creator edition** (a slim version for individual creators instead of networks).
 
 **Source of truth:** `acme-os.html` (shell) plus the five modules it iframes: `acme-inventory.html`, `acme-vetting.html`, `acme-outbound-bw.html`, `acme-delivery.html`, `acme-brands.html`. About 11K lines total. Read on 11/09/2026 at commit `5c59103`.

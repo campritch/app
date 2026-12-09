@@ -380,6 +380,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
         <span id="navVetLabel">Vetting Agent</span> <span class="dot"></span>
       </button>
+      <button class="nav-item" data-view="spots" onclick="switchView('spots')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8"/><path d="m9 11 3 3 8-8"/></svg>
+        Production <span class="dot"></span>
+      </button>
       <button class="nav-item" data-view="outbound" onclick="switchView('outbound')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
         Outbound <span class="dot"></span>
@@ -408,7 +412,6 @@
     </div>
 
     <div class="sb-foot">
-      <button class="sb-powered" data-view="spotsnow" onclick="switchView('spotsnow')"><span class="smark">S</span>Powered by <b>SpotsNow</b></button>
       <div class="addons-menu" id="addonsMenu" hidden>
         <div class="addons-menu__t">Sign in as</div>
         <div id="acctList"></div>
@@ -417,6 +420,7 @@
         <label class="addons-row addons-only" onclick="event.stopPropagation()"><span>Inbox</span><input type="checkbox" checked onchange="toggleAddon('inbox',this.checked)"></label>
         <label class="addons-row addons-only" onclick="event.stopPropagation()"><span>Inventory Agent</span><input type="checkbox" checked onchange="toggleAddon('inventory',this.checked)"></label>
         <label class="addons-row addons-only" onclick="event.stopPropagation()"><span>Vetting Agent</span><input type="checkbox" checked onchange="toggleAddon('vetting',this.checked)"></label>
+        <label class="addons-row addons-only" onclick="event.stopPropagation()"><span>Production</span><input type="checkbox" checked onchange="toggleAddon('spots',this.checked)"></label>
         <label class="addons-row addons-only" onclick="event.stopPropagation()"><span>Outbound</span><input type="checkbox" checked onchange="toggleAddon('outbound',this.checked)"></label>
         <label class="addons-row addons-only" onclick="event.stopPropagation()"><span>Delivery Agent</span><input type="checkbox" checked onchange="toggleAddon('delivery',this.checked)"></label>
         <label class="addons-row addons-only" onclick="event.stopPropagation()" style="padding-left:20px"><span>Campaign Portal</span><input type="checkbox" checked onchange="toggleAddon('portal',this.checked)"></label>
@@ -683,6 +687,9 @@
     <!-- VETTING (iframe) -->
     <section class="view" id="view-vetting"><iframe data-src="acme-vetting.html" title="Vetting Agent"></iframe></section>
 
+    <!-- SPOTS (iframe) -->
+    <section class="view" id="view-spots"><iframe data-src="acme-production.html" title="Spots"></iframe></section>
+
 
     <section class="view" id="view-inbox"><iframe data-src="acme-inbox.html" title="Inbox"></iframe></section>
     <section class="view" id="view-settings"><iframe data-src="acme-settings.html" title="Settings"></iframe></section>
@@ -804,7 +811,7 @@ Slots like this tend to move fast once the category opens up. Want me to put tog
     const ACCESS_KEY = 'acme_access';
     try { localStorage.setItem(ACCESS_KEY, JSON.stringify({
       networks: [
-        { id:'ltc', name:'Laugh Track Collective', people:[
+        { id:'ltc', name:'All Things Comedy', people:[
           { id:'p1', name:'Erin Castillo', email:'erin@laughtrack.example', role:'admin', areas:['inbox','spots','shows'] },
           { id:'p2', name:'Marcus Bell', email:'marcus@laughtrack.example', role:'production', areas:['spots'] } ] },
         { id:'orig', name:'Acme Originals', people:[

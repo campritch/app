@@ -13,7 +13,7 @@ import openpyxl
 
 XLSX = '/Users/campbell/Downloads/SpotsNow_Investor_Pipeline.xlsx'
 CURATED = 'curated-seeds.json'
-OUT = '/Users/campbell/Desktop/Cursor Work/Newsletter page/vc-fund-data.js'
+OUT = '/Users/campbell/Desktop/OS/Cursor Work/HQ/vc-fund-data.js'
 
 def slug(s):
     s = unicodedata.normalize('NFD', (s or '').lower())
