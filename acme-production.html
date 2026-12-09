@@ -110,6 +110,11 @@
     .dtitle { font-size: 16px; font-weight: 700; letter-spacing: -.02em; line-height: 1.3; padding-top: 1px; }
     .dsub { margin-top: 4px; font-size: 12px; color: var(--text-tertiary); font-weight: 600; }
     .dstat { margin-top: 3px; font-size: 12.5px; color: var(--text-secondary); font-weight: 500; } .dstat b { font-weight: 700; margin-right: 6px; }
+    .dw__hrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; margin-top: 10px; }
+    .dw__hmeta { min-width: 0; flex-shrink: 0; }
+    .dw__hmeta .dsub { margin-top: 0; }
+    .dw__head .wf { flex: 1 1 auto; display: flex; justify-content: flex-end; min-width: 500px; }
+    .dw__head .pipe { margin: 0; }
     .dw__body { flex: 1; overflow-y: auto; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 18px; }
     .dw__h { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
     .dw__foot { padding: 12px 28px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; background: var(--white); }
@@ -604,9 +609,9 @@ function detail(r) {
     '<div class="feed">' + events + '</div></div>';
   const dsub = ':' + r.len + ' host-read · ' + (dai ? 'Ad-inserted' : 'Baked-in') + ' · ' + dow(r.date) + ' ' + fmt(r.date) + (r.makeGood ? ' · Make-good' : '');
   return '<div class="dw__head"><div class="dw__top"><div class="dtitle">' + esc(r.brand) + '</div>' + pill(st[0], st[1]) + '<button class="dw__x" aria-label="Close" onclick="back()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-      '<div class="dsub">' + esc(dsub) + '</div>' +
-      '<div class="dstat">' + esc(why(r)) + '</div></div>' +
-    '<div class="dw__body">' + stepper + metaGrid + (S.calOpen ? monthCal(r) : '') + '<div class="dwrule"></div><div class="dw2"><div>' + filesBlock + '</div><div>' + detailsBlock + '</div></div>' + timelineBlock + '</div>' +
+      '<div class="dw__hrow"><div class="dw__hmeta"><div class="dsub">' + esc(dsub) + '</div>' +
+      '<div class="dstat">' + esc(why(r)) + '</div></div>' + stepper + '</div></div>' +
+    '<div class="dw__body">' + metaGrid + (S.calOpen ? monthCal(r) : '') + '<div class="dwrule"></div><div class="dw2"><div>' + filesBlock + '</div><div>' + detailsBlock + '</div></div>' + timelineBlock + '</div>' +
     (acts ? '<div class="dw__foot">' + acts + '</div>' : '');
 }
 
