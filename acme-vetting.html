@@ -490,8 +490,8 @@
     .pf-cpm { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
     /* proactive-vet show search + add */
     .pf-searchwrap { position: relative; margin-top: 10px; }
-    .pf-searchwrap > svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); pointer-events: none; }
-    .pf-search { width: 100%; padding: 10px 12px 10px 36px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 13px; color: var(--text-primary); background: var(--white); }
+    .pf-searchwrap > svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); pointer-events: none; z-index: 1; }
+    .pf-search { width: 100%; padding: 10px 12px 10px 40px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 13px; color: var(--text-primary); background: var(--white); }
     .pf-search:focus { outline: none; border-color: var(--accent); }
     .pf-reslist { margin-top: 8px; border: 1px solid var(--border); border-radius: 11px; overflow: hidden; }
     .pf-reslist.scroll { max-height: 236px; overflow-y: auto; }
@@ -2989,6 +2989,7 @@ Acme Network`);
     /* ═══════════════ APP ═══════════════ */
     function App(){
       const [tab,setTab]=useState("operator");
+      useEffect(()=>{ window.scrollTo(0,0); },[tab]);   // each tab starts at the top so switching never lands mid-page
       const [acct,setAcct]=useState(OPS_ACCT);          // who is signed in: decides which tabs exist and what Spots shows
       const login = acct.role, [title,sub] = acctHead(acct);
       const accounts = (window.top!==window && window.top.accountList) ? window.top.accountList() : [OPS_ACCT];

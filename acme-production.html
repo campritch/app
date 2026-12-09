@@ -85,7 +85,7 @@
     .dtabs .vtab { padding: 11px 2px; margin-right: 18px; }
 
     /* pipeline stepper — the workflow at a glance */
-    .pipe { display: flex; margin: 6px 0 2px; }
+    .pipe { display: flex; margin: 2px 0 0; max-width: 560px; }
     .pipe__s { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; }
     .pipe__s:before { content: ""; position: absolute; top: 8px; left: calc(-50% + 9px); width: calc(100% - 18px); height: 2px; background: var(--border); }
     .pipe__s:first-child:before { display: none; }
@@ -102,21 +102,45 @@
     .dw.in { animation: dwin .2s ease-out; } .dw-back.in { animation: dwfade .2s ease-out; }
     @keyframes dwin { from { transform: translateX(28px); opacity: 0; } } @keyframes dwfade { from { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .dw.in, .dw-back.in { animation: none; } }
-    .dw__head { padding: 16px 20px 14px; border-bottom: 1px solid var(--border-light); }
-    .dw__top { display: flex; align-items: flex-start; gap: 10px; }
+    .dw__head { padding: 12px 20px 11px; border-bottom: 1px solid var(--border-light); }
+    .dw__top { display: flex; align-items: center; gap: 10px; }
+    .dw__top .dtitle { flex: 1; min-width: 0; }
+    .dw__top .pill { flex-shrink: 0; }
     .dw__x { margin-left: auto; flex: none; width: 30px; height: 30px; border-radius: 8px; border: 0; background: none; color: var(--text-secondary); display: grid; place-items: center; } .dw__x:hover { background: var(--secondary-lite); color: var(--text-primary); }
     .dtitle { font-size: 16px; font-weight: 700; letter-spacing: -.02em; line-height: 1.3; padding-top: 1px; }
-    .dstat { margin-top: 8px; font-size: 12.5px; color: var(--text-secondary); font-weight: 500; } .dstat b { font-weight: 700; margin-right: 6px; }
-    .dw__body { flex: 1; overflow-y: auto; padding: 24px 28px 28px; display: flex; flex-direction: column; gap: 26px; }
+    .dsub { margin-top: 4px; font-size: 12px; color: var(--text-tertiary); font-weight: 600; }
+    .dstat { margin-top: 3px; font-size: 12.5px; color: var(--text-secondary); font-weight: 500; } .dstat b { font-weight: 700; margin-right: 6px; }
+    .dw__body { flex: 1; overflow-y: auto; padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 18px; }
     .dw__h { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
     .dw__foot { padding: 12px 28px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; background: var(--white); }
     .dw2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 30px; align-items: start; }
-    .mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border-light); border: 1px solid var(--border-light); border-radius: 12px; overflow: hidden; flex-shrink: 0; }
-    .m { background: var(--white); padding: 11px 14px; }
+    .mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; flex-shrink: 0; }
+    .m { background: var(--page-bg); padding: 11px 14px; }
+    .dwrule { height: 1px; background: var(--border-light); margin: 2px 0; flex-shrink: 0; }
     @media (max-width: 760px) { .dw2 { grid-template-columns: 1fr; gap: 26px; } .mgrid { grid-template-columns: 1fr 1fr; } }
     .m__l { font-size: 11px; font-weight: 600; color: var(--text-secondary); } .m__v { font-size: 13px; font-weight: 500; margin-top: 3px; display: flex; align-items: center; gap: 6px; min-height: 22px; }
     .m__v input { border: 0; font: inherit; background: none; color: inherit; padding: 0; outline: none; }
-    .creative { background: #F7F8FA; border: 1px solid var(--border-light); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .datebtn { border: 0; background: none; font: inherit; color: inherit; padding: 0; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .datebtn svg { color: var(--text-tertiary); }
+    .datebtn:hover svg, .datebtn.on svg { color: var(--text-primary); }
+    .datebtn.on { font-weight: 600; }
+    .calwrap { display: flex; justify-content: center; }
+    .calwrap { display: flex; justify-content: flex-end; margin: 2px 0; }
+    .cal { width: 236px; max-width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px 9px; background: var(--white); box-shadow: 0 10px 28px rgba(16,22,30,.13); }
+    .cal__hd { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 7px; }
+    .cal__nav { width: 22px; height: 22px; border-radius: 7px; border: 1px solid var(--border); background: var(--white); display: grid; place-items: center; color: var(--text-secondary); cursor: pointer; }
+    .cal__nav svg { width: 12px; height: 12px; }
+    .cal__nav:hover { border-color: #B9BEC9; color: var(--text-primary); }
+    .cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px 0; }
+    .cal__w { font-size: 9px; font-weight: 700; color: var(--text-tertiary); text-align: center; padding: 1px 0 4px; }
+    .cal__d { width: 27px; height: 27px; margin: 0 auto; border: 0; background: none; border-radius: 50%; font: inherit; font-size: 11.5px; font-weight: 500; color: var(--text-primary); display: grid; place-items: center; cursor: pointer; }
+    .cal__d--pad { visibility: hidden; }
+    .cal__d:not(:disabled):hover { background: var(--secondary-lite); }
+    .cal__d.is-today { box-shadow: inset 0 0 0 1.5px var(--border-strong); }
+    .cal__d.is-sel { background: var(--primary); color: #fff; font-weight: 700; }
+    .cal__d:disabled { cursor: default; }
+    .cal__note { font-size: 10px; color: var(--text-tertiary); margin-top: 7px; text-align: center; }
+    .creative { background: transparent; border: 0; border-radius: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
     .creative__t { font-size: 12.5px; font-weight: 700; padding: 0 2px 2px; }
     .frow { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; display: flex; gap: 12px; align-items: flex-start; }
     .frow.ok { background: #F3FBF6; border-color: #BFE6CD; }
@@ -134,7 +158,7 @@
     .seek.on i { width: 100%; transition: width 9s linear; }
     .tl { max-width: none; }
     .cmt { display: flex; gap: 8px; margin-bottom: 14px; } .cmt .input { flex: 1; }
-    .feed { display: flex; flex-direction: column; gap: 14px; background: var(--page-bg); border: 1px solid var(--border-light); border-radius: 16px; padding: 16px; }
+    .feed { display: flex; flex-direction: column; gap: 14px; background: transparent; border: 0; border-radius: 0; padding: 0; }
     .ev { display: flex; flex-direction: column; max-width: 80%; align-self: flex-start; align-items: flex-start; }
     .ev--me { align-self: flex-end; align-items: flex-end; }
     .ev__h { font-size: 12px; color: var(--text-secondary); margin: 0 6px 4px; }
@@ -393,7 +417,7 @@ const needsYou = r => r.status === 'qa' || (r.status === 'draft' && r.noScript) 
 const GROUPS = [
   ['open', 'All open', r => r.status !== 'complete'],
   ['scheduled', 'Scheduled', r => r.status === 'draft'],
-  ['shows', 'With shows', r => ['requested', 'production', 'revision'].includes(r.status)],
+  ['shows', 'Requested', r => ['requested', 'production', 'revision'].includes(r.status)],
   ['review', 'In review', r => ['qa', 'buyer'].includes(r.status)],
   ['running', 'Running', r => ['approved', 'live'].includes(r.status)],
   ['complete', 'Complete', r => r.status === 'complete']
@@ -457,7 +481,7 @@ function openRequest(id) {
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:200;background:transparent;color-scheme:normal';
     f.src = 'acme-production.html?embed=1&drawer=' + encodeURIComponent(id) + '&role=' + S.role + '&host=' + S.hostShow; d.body.appendChild(f); return;
   }
-  S.open = id; S.sendBack = false; S.editInstr = false; S.dwtab = 'overview'; S.anim = true; render(); }
+  S.open = id; S.sendBack = false; S.editInstr = false; S.dwtab = 'overview'; S.calOpen = false; S.calM = 0; S.anim = true; render(); }
 function back() { if (DRAWER && window.frameElement) { window.frameElement.remove(); return; } S.open = null; render(); }
 function doSendBack(id) { S.sendBack = false; askRevision(id); }
 
@@ -559,7 +583,7 @@ function detail(r) {
 
   const metaGrid = '<div class="mgrid">' + M('Show', esc(sh.name)) + M('Assigned to', esc(sh.contact)) + M('Delivery', dai ? 'Ad-inserted' : 'Baked-in') + M('Ad specs', ':' + r.len + ' host-read, ' + r.pos.toLowerCase()) +
     M(dai ? 'File due' : 'Publishes', (dai ? dow(r.due) + ' ' + fmt(r.due) : (r.ackDay || sh.pub)) + (dueUrgent ? ' ' + pill(dueNote, 'red') : '')) +
-    M('Air date', ops && !['live', 'complete'].includes(r.status) ? '<input type="date" aria-label="Air date" value="' + r.date + '" onchange="shiftDate(' + q + ',this.value)">' : dow(r.date) + ' ' + fmt(r.date)) + '</div>';
+    M('Air date', '<button class="datebtn' + (S.calOpen ? ' on' : '') + '" aria-label="Air date" onclick="S.calOpen=!S.calOpen;S.calM=0;render()"><span>' + dow(r.date) + ' ' + fmt(r.date) + '</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>') + '</div>';
   const filesBlock = '<div><div class="dw__h">Files</div><div class="creative"><div class="creative__t">Creative 1</div>' + file + script + instr + air + '</div></div>';
   const detailsBlock = '<div><div class="dw__h">Details</div><dl class="dl">' +
     '<div><dt>Campaign</dt><dd>' + esc(r.brand) + ' · ' + esc(BR[r.brand].agency) + '</dd></div>' +
@@ -571,16 +595,18 @@ function detail(r) {
     (thread ? '<div><button class="link" onclick="window.top.openInboxThread(\'show\',\'' + r.brand + ' ' + sh.name + '\');if(DRAWER)back()">View email thread</button></div>' : '') +
     '</dl></div>';
   const events = r.tl.map(e => {
-    const txt = esc(e.text.replace(/^Comment: /, '')), mine = /^You\b/.test(e.who);
+    const txt = esc(e.text.replace(/^Comment: /, '')), mine = e.auto || /Ad Ops|^You\b/.test(e.who);   // our side (you + the agent) right, the show left, so it reads as a two-way thread
     return '<div class="ev' + (mine ? ' ev--me' : '') + (e.auto ? ' ev--agent' : '') + '"><div class="ev__h"><b>' + esc(e.who) + '</b><span>' + e.at + '</span></div><div class="ev__t">' + txt + '</div></div>';
   }).join('');
   const stepper = '<div class="wf">' + pipeHtml(r) + '</div>';
   const timelineBlock = '<div class="tl"><div class="dw__h">Timeline</div>' +
     '<div class="cmt"><input class="input" id="cmt" placeholder="Add a comment for the team or the show" onkeydown="if(event.key===\'Enter\')addComment(' + q + ')">' + B('Comment', 'addComment(' + q + ')') + '</div>' +
     '<div class="feed">' + events + '</div></div>';
-  return '<div class="dw__head"><div class="dw__top"><div class="dtitle">' + esc(title(r)) + '</div><button class="dw__x" aria-label="Close" onclick="back()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-      '<div class="dstat"><b style="color:' + TONE[st[1]] + '">' + st[0] + '</b>' + esc(why(r)) + '</div></div>' +
-    '<div class="dw__body">' + stepper + metaGrid + '<div class="dw2"><div>' + filesBlock + '</div><div>' + detailsBlock + '</div></div>' + timelineBlock + '</div>' +
+  const dsub = ':' + r.len + ' host-read · ' + (dai ? 'Ad-inserted' : 'Baked-in') + ' · ' + dow(r.date) + ' ' + fmt(r.date) + (r.makeGood ? ' · Make-good' : '');
+  return '<div class="dw__head"><div class="dw__top"><div class="dtitle">' + esc(r.brand) + '</div>' + pill(st[0], st[1]) + '<button class="dw__x" aria-label="Close" onclick="back()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<div class="dsub">' + esc(dsub) + '</div>' +
+      '<div class="dstat">' + esc(why(r)) + '</div></div>' +
+    '<div class="dw__body">' + stepper + metaGrid + (S.calOpen ? monthCal(r) : '') + '<div class="dwrule"></div><div class="dw2"><div>' + filesBlock + '</div><div>' + detailsBlock + '</div></div>' + timelineBlock + '</div>' +
     (acts ? '<div class="dw__foot">' + acts + '</div>' : '');
 }
 
@@ -598,6 +624,30 @@ function pipeHtml(r) {
     const sr = stepRank[st[0]], cls = cur > sr ? 'done' : cur === sr ? 'now' : '';
     return '<div class="pipe__s ' + cls + '"><div class="pipe__d">' + (cur > sr ? chk : '') + '</div><div class="pipe__l">' + st[1] + '</div></div>';
   }).join('') + '</div>';
+}
+
+/* Air-date calendar: the booked day highlighted; ops can click another day to shift the flight. */
+function monthCal(r) {
+  const editable = S.role === 'ops' && !['live', 'complete'].includes(r.status);
+  const sel = r.date, base = D(sel), off = S.calM || 0;
+  const view = new Date(base.getFullYear(), base.getMonth() + off, 1);
+  const y = view.getFullYear(), m = view.getMonth();
+  const monthName = view.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const startDow = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  const dows = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => '<div class="cal__w">' + x + '</div>').join('');
+  let cells = '';
+  for (let i = 0; i < startDow; i++) cells += '<div class="cal__d cal__d--pad"></div>';
+  for (let day = 1; day <= days; day++) {
+    const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+    const isSel = iso === sel, isToday = iso === TODAY;
+    const cls = 'cal__d' + (isSel ? ' is-sel' : '') + (isToday && !isSel ? ' is-today' : '');
+    const click = (editable && !isSel) ? ' onclick="S.calM=0;shiftDate(\'' + r.id + '\',\'' + iso + '\')"' : '';
+    cells += '<button class="' + cls + '"' + (editable && !isSel ? '' : ' disabled') + click + '>' + day + '</button>';
+  }
+  const nav = d => '<button class="cal__nav" aria-label="' + (d < 0 ? 'Previous' : 'Next') + ' month" onclick="S.calM=(S.calM||0)' + (d < 0 ? '-1' : '+1') + ';render()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (d < 0 ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6') + '"/></svg></button>';
+  return '<div class="calwrap"><div class="cal"><div class="cal__hd">' + nav(-1) + '<span>' + monthName + '</span>' + nav(1) + '</div>' +
+    '<div class="cal__grid">' + dows + cells + '</div>' +
+    '<div class="cal__note">' + (editable ? 'Booked ' + dow(sel) + ' ' + fmt(sel) + '. Pick a day to move the flight.' : 'Airs ' + dow(sel) + ' ' + fmt(sel) + '.') + '</div></div></div>';
 }
 
 /* ───────── link to the show agent's threads ───────── */
