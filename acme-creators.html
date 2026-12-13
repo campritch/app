@@ -1487,9 +1487,9 @@
     .bk-add { margin-left:auto; border:none; background:var(--accent); color:#fff; border-radius:14px; padding:12px 32px; font-family:inherit; font-size:16px; font-weight:600; cursor:pointer; white-space:nowrap; } .bk-add:hover { background:var(--accent-hover); } .bk-add:disabled { opacity:.5; cursor:not-allowed; }
     @media (max-width:700px){ .bk { padding:24px 16px 170px; } .bk-hero { flex-direction:column; } .bk-week { flex-direction:column; align-items:flex-start; } .bk-opts { justify-content:flex-start; } .bk-know { grid-template-columns:1fr; } .bk-foot { gap:14px; flex-wrap:wrap; } .bk-safe { display:none; } }
     /* My Listings (marketplace /listings) */
-    #view-channel .lt { padding:40px 38px 60px; }
+    #view-channel .lt { max-width:1220px; margin:0 auto; padding:16px 28px 70px; } #view-channel .lt .pagebar { margin-bottom:0; }
     .lt-h1 { font-size:34px; font-weight:700; letter-spacing:-.03em; } .lt-sub { font-size:13px; color:var(--text-secondary); margin-top:6px; }
-    .lt-bar { display:flex; align-items:center; gap:10px; margin:26px 0 16px; flex-wrap:wrap; }
+    .lt-bar { display:flex; align-items:center; gap:10px; margin:14px 0 16px; flex-wrap:wrap; }
     .lt-search { display:flex; align-items:center; gap:8px; border:1px solid var(--border-strong); border-radius:8px; padding:0 10px; height:30px; width:180px; background:var(--white); color:var(--text-secondary); } .lt-search input { border:none; outline:none; font:inherit; font-size:13.5px; width:100%; background:none; }
     .lt-tabs { display:flex; gap:2px; background:var(--secondary-lite); border-radius:8px; padding:3px; } .lt-tabs button { border:none; background:none; font:inherit; font-size:13px; padding:4px 10px; border-radius:6px; cursor:pointer; color:var(--text-secondary); } .lt-tabs button.on { background:var(--white); color:var(--text-primary); font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.08); }
     .lt-sel { height:30px; border:1px solid var(--border-strong); border-radius:8px; background:var(--white); font:inherit; font-size:13px; padding:0 10px; width:162px; } .lt-sel--sm { font-size:11px; }
@@ -1603,7 +1603,7 @@
     </button></div>
     <div class="sb-scroll">
       <div class="sb-group">
-      <button class="nav-item" data-view="home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Command Center</span><span class="nbadge" id="needsBadge">0</span></button>
+      <span class="nbadge" id="needsBadge" hidden></span>
       <button class="nav-item" data-view="calendar" onclick="go('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg><span>Calendar</span></button>
       <button class="nav-item" data-group="delivery" onclick="toggleDelNav()" aria-label="Expand Delivery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Delivery</span><svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="subnav" id="subnav-delivery" hidden>
@@ -1633,22 +1633,23 @@
       <button onclick="go('settings')" title="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8 7 17M17 7l2.8-2.8"/></svg></button>
     </div>
     <div class="views" id="views">
-      <section class="view" id="view-home"></section>
-      <section class="view" id="view-needs"></section>
+      
+      
       <section class="view" id="view-calendar"></section>
       <section class="view" id="view-deals"></section>
       <section class="view" id="view-delivery"></section>
       <section class="view" id="view-campaign"></section>
-      <section class="view" id="view-brands"></section>
+      
       <section class="view" id="view-channel"></section>
       <section class="view" id="view-settings"></section>
     </div>
     <div class="delhost" id="delHost"></div>
     <div class="mtabs" id="mtabs">
-      <button data-view="home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-      <button data-view="calendar" onclick="go('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Calendar</button>
-      <button data-view="deals" onclick="go('deals')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z"/></svg>Campaigns</button>
-      <button data-view="delivery" onclick="go('delivery')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Delivery</button>
+      <button data-view="calendar" onclick="go('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar</button>
+      <button data-view="delivery" onclick="go('delivery')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Delivery</button>
+      <button data-view="deals" onclick="go('deals')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>Portal</button>
+      <button data-view="channel" onclick="go('channel')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4z"/><path d="M7 7h.01"/></svg>Listings</button>
+      <button data-view="settings" onclick="go('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Settings</button>
     </div>
   </main>
 
@@ -1990,14 +1991,15 @@ function attRow(r){
 function srcLabel(s){ return ({IO_UPLOAD:'IO upload',STOREFRONT:'Storefront',MARKETPLACE:'Marketplace',MANUAL:'Manual',API:'API'})[s]||s; }
 
 /* ════════ NAV ════════ */
-let CURRENT='home';
+let CURRENT='calendar';
 const RENDER = {};
 let DEL_NAV_OPEN=false;
 function toggleDelNav(){ const v=(location.hash||'').slice(1), inDel=v==='delivery'||v==='deals'||v==='campaign';
   if(!inDel){ DEL_NAV_OPEN=true; go('delivery'); return; }
   DEL_NAV_OPEN=!DEL_NAV_OPEN; const sn=$('subnav-delivery'); if(sn) sn.hidden=!DEL_NAV_OPEN;
   document.querySelectorAll('.nav-item[data-group="delivery"]').forEach(b=>{ b.classList.toggle('open',DEL_NAV_OPEN); b.classList.toggle('active',!DEL_NAV_OPEN); }); }
-function go(v){ if(v==='needs') v='home';
+const CREATOR_VIEWS=['calendar','delivery','deals','campaign','channel','settings'];
+function go(v){ if(!CREATOR_VIEWS.includes(v)) v='calendar';
   { const del=(v==='delivery'||v==='deals'||v==='campaign'); const h=$('delHost'); if(h) h.classList.toggle('on',del); const vw=$('views'); if(vw) vw.style.display=del?'none':''; }
   // navigating always clears whatever is on top: report drawer, side drawers, booking page
   if($('report').classList.contains('open')){ $('report').classList.remove('open','full'); $('rptScrim').classList.remove('open'); RPT.id=null; }
@@ -2965,18 +2967,7 @@ function prospects(){
   S.deals.filter(d=>dealSummary(d).state==='done'&&d.domain==='garmin.com').forEach(d=>list.unshift({ brand:d.brand, domain:d.domain, cat:d.category, spend:0, fit:91, signals:[{t:'Lapsed sponsor',d:`Last flight with you ended ${fmtDate(dealSummary(d).end)} at ${dealSummary(d).airedPct}% delivered`},{t:'Category open',d:'No fitness wearables sponsor after WHOOP wraps Nov 20'}], lapsed:true }));
   return list.slice(0,20);
 }
-RENDER.brands = function(){
-  const list=prospects().filter(p=>!BP.skipped[p.domain]);
-  const html=`<div class="inner">${pageHead('Brands to pitch', `Brands already buying shows like ${esc(S.show.name)}, refreshed monthly. Lookback 180 days, host-read only, current sponsors excluded, cap 20.`,
-    `<button class="btn btn--ghost btn--sm" onclick="toast('Pipeline view: the full outreach pipeline (Next up, Sent, Follow up, Done) lives under the hood. Hidden in creator mode.')">Pipeline</button><button class="btn btn--ghost btn--sm" onclick="mediaKit()">${ICO_DL} Media kit</button><button class="btn btn--dark btn--sm" onclick="findMore()">Find more brands</button>`)}
-    <div class="listcard">${list.map(p=>`<div class="att" style="padding:13px 16px">${blogo(p.domain,p.brand)}
-      <div class="att__main"><b>${esc(p.brand)} <span class="muted" style="font-weight:500;font-size:11.5px">${esc(p.domain)} · ${esc(p.cat)}</span></b>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px">${p.signals.map(s=>`<span class="tag ${s.t==='Lookalike buy'?'tag--blue':s.t==='Lapsed sponsor'?'tag--purple':'tag--green'}" title="${esc(s.d)}">${s.t}</span><span style="font-size:11.5px;color:var(--text-secondary)">${esc(s.d)}</span>`).join('')}</div></div>
-      <div style="text-align:right;flex-shrink:0;width:64px"><b style="font-size:15px">${p.fit}</b><div class="muted" style="font-size:10.5px;font-weight:600">fit</div></div>
-      <div class="att__acts">${BP.sent[p.domain]?`<span class="tag tag--green">Sent ${fmtDate(BP.sent[p.domain])}</span>`:p.blocked?`<span class="tag tag--grey">Category locked</span>`:`<button class="btn btn--dark btn--sm" onclick="pitchDraft('${p.domain}')">Draft pitch</button>`}<button class="att-x" title="Skip" onclick="BP.skipped['${p.domain}']=1;RENDER.brands()">✕</button></div></div>`).join('')}</div>
-    <div class="footnote">Signals come from SpotsNow ad detection across host-read podcasts. Spend is estimated.</div></div>`;
-  $('view-brands').innerHTML=gate('brands', html);
-};
+
 function findMore(){ toast('Searching lookalike shows for new buyers... found 0 new this week. Next automatic run Dec 1.'); }
 function pitchDraft(domain){ const p=prospects().find(x=>x.domain===domain); const sig=p.signals[0];
   const tpl = p.lapsed ? 'Follow-up nudge' : 'Signal + integration';
@@ -3036,7 +3027,7 @@ RENDER.channel = function(){
   const sorted=new Set(['Shows','Visible','Weeks Listed','Original CPM','Discount %','Discounted CPM','Net CPM','Impr.','Price']);
   const allOn=rows.length&&LT_SEL.length===rows.length;
   $('view-channel').innerHTML=`<div class="lt">
-    <h1 class="lt-h1">My Listings</h1><p class="lt-sub">Add, manage and control your listings and the visibility of them.</p>
+    <div class="pagebar"><div class="head"><h1>My Listings</h1><p>Add, manage and control your listings and the visibility of them.</p></div></div>
     <div class="lt-bar">
       <label class="lt-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Search..." value="${esc(LT_Q)}" oninput="LT_Q=this.value;RENDER.channel();const i=document.querySelector('.lt-search input');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
       <div class="lt-tabs">${[['ALL','All'],['YOUTUBE','YouTube'],['PODCAST','Podcast']].map(([k,l])=>`<button class="${LT_PLAT===k?'on':''}" onclick="LT_PLAT='${k}';RENDER.channel()">${l}</button>`).join('')}</div>
@@ -3288,42 +3279,6 @@ function obFinish(){
   WORKSPACES[ws.id]=ws; S=ws; rebuildSlots(); CH=null; closeOb(); refreshChrome(); go('home');
   toast(`Welcome, ${c.host.split(' ')[0]}. Your calendar has ${overview().tot.open} open slots. Switch back to Second Wind from the show menu.`);
 }
-
-/* Home = Acme Command Center: hero + pills + ask, work rows, three tiles, conversation */
-let CC_ALL=false;
-RENDER.home = function(){
-  const rows=needsYou(), sh=S.show;
-  const unpaid=S.deals.filter(d=>d.invoice && ['SENT','DUE','OVERDUE'].includes(invStatus(d.invoice)));
-  const owed=unpaid.reduce((a,d)=>a+d.invoice.amountCents,0);
-  const under=S.deals.filter(d=>d.status==='BOOKED'&&dealSummary(d).under).length;
-  const empty=!S.deals.length;
-  const live=S.deals.find(d=>d.status==='BOOKED'&&dealSummary(d).state==='live');
-  const starters=[`Is ${live?live.brand:'my sponsor'} on track?`,"What's open next month?","Who hasn't paid?",'Which read scored lowest?'];
-  const t=(label,v,sub,click,dim)=>`<div class="tile" style="cursor:pointer" onclick="${click}"><div class="tile__label">${label}</div><div class="tile__val" style="color:${dim?'var(--text-tertiary)':'var(--text-primary)'}">${v}</div><div class="tile__delta"><span class="muted">${sub}</span></div></div>`;
-  const wrow=r=>{ const a=r.acts.find(x=>x[1]==='btn--dark')||r.acts[0];
-    return `<div class="wnote" onclick="${a[2]}">${r.d?blogo(r.d.domain,r.d.brand,'sm'):''}<span class="wnote__body" title="${esc(r.title)}"><b>${r.d?esc(r.d.brand):r.label}</b>${r.d?`<span class="wnote__txt">${r.label}</span>`:''}</span><button class="btn btn--ghost btn--sm" style="flex-shrink:0" onclick="event.stopPropagation();${a[2]}">${a[0]}</button><button class="wnote__x" title="Dismiss" onclick="event.stopPropagation();DISMISSED.add('${r.id}');rerender();refreshChrome()">✕</button></div>`; };
-  $('view-home').innerHTML=`<div class="inner" style="max-width:940px;padding-top:8px">
-    <div class="hero">
-      <h1>Command Center</h1>
-      <p>Ask anything about your sponsors.</p>
-      <div class="hero__pills"><span class="pill"><i style="background:var(--green-text)"></i>Agent checked ${rel(S.agentCheckedMins)}</span><button class="pill pill--solid" onclick="document.getElementById('ccWork').scrollIntoView({behavior:'smooth'})">${rows.length} need${rows.length===1?'s':''} you</button></div>
-      <div class="askwrap"><input id="ask" placeholder="Ask anything…" onkeydown="if(event.key==='Enter')ask(this.value)"><button class="askwrap__go" onclick="ask($('ask').value)" aria-label="Ask"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h13M12 5l7 7-7 7"/></svg></button></div>
-    </div>
-    ${empty?`<div class="firstrun" style="max-width:720px;margin:22px auto 0"><h3>Add your first sponsor</h3><p>Forward any IO or sponsor email to <b class="mono">deals+${S.dealIngestToken}@spotsnow.io</b>, or add one yourself.</p><div style="margin-top:14px"><button class="btn btn--dark btn--sm" onclick="openIngest()">Add deal</button></div></div>`:''}
-    <div id="ccWork" style="max-width:720px;margin:18px auto 0;text-align:left">
-      ${(CC_ALL?rows:rows.slice(0,3)).map(wrow).join('<div style="height:8px"></div>')}
-      ${!CC_ALL&&(rows.length>3||S.reminders.length)?`<button class="fcta--quiet" style="margin-top:10px" onclick="CC_ALL=true;RENDER.home()">Show all ${rows.length>3?rows.length-3+' more':''}${S.reminders.length?(rows.length>3?' + ':'')+S.reminders.length+' reminder'+(S.reminders.length>1?'s':''):''}</button>`:''}
-      ${!CC_ALL?'':S.reminders.map(rm=>`<div class="wnote" style="margin-top:8px"><span class="wnote__body"><b>Reminder</b><span class="wnote__txt">${esc(rm.text)}</span><span class="tag ${rm.due<TODAY?'tag--orange':'tag--grey'}" style="margin-left:8px;flex-shrink:0">${rm.due<TODAY?'Overdue':fmtDate(rm.due)}</span></span><button class="wnote__x" title="Done" onclick="event.stopPropagation();doneReminder('${rm.id}')">✕</button></div>`).join('')}
-      ${CC_ALL?`<div style="display:flex;gap:16px;margin-top:10px"><button class="fcta--quiet" onclick="addReminder()">+ Add reminder</button><button class="fcta--quiet" onclick="CC_ALL=false;RENDER.home()">Show less</button></div>`:''}
-    </div>
-    <div class="tiles" style="grid-template-columns:repeat(3,1fr);margin-top:18px">
-      ${t('Needs you',rows.length,'things waiting on you',"document.getElementById('ccWork').scrollIntoView({behavior:'smooth'})",!rows.length)}
-      ${t('Owed to you',$$(owed),unpaid.length+' unpaid invoice'+(unpaid.length===1?'':'s'),"portalFilter='all';go('deals')",!owed)}
-      ${t('Campaigns under',under,'projecting below the 90% line',"delTab='work';go('delivery')",!under)}
-    </div>
-    ${CHAT.length?`<div class="thread"><div class="thread__hd"><span>Conversation</span><button onclick="CHAT=[];RENDER.home()">Clear</button></div>${CHAT.map(c=>`<div class="turn"><div class="turn__q">${esc(c.q)}</div><div class="turn__a">${c.a}</div></div>`).join('')}</div>`:''}
-  </div>`;
-};
 
 RENDER.calendar = function(){
   const pls=placements(), ov=overview();
@@ -3756,7 +3711,7 @@ cddEnhance();
   // network workspaces are unaffected; this page only renders workspaceKind CREATOR
   refreshChrome();
   const h=(location.hash||'').replace('#','');
-  const start = RENDER[h] ? h : 'home';
+  const start = CREATOR_VIEWS.includes(h) ? h : 'calendar';
   go(start);
   if(h==='onboarding') openOnboarding();
   if(h==='storefront') openStorefront();
