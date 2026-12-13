@@ -11,8 +11,8 @@
   <style>
     /* ═══ Reused verbatim from acme-delivery.html (Network OS Delivery) ═══ */
     :root {
-      --primary: #17212B; --primary-hover: #282828;
-      --accent: #FF6267; --accent-hover: #ff4d52; --accent-soft: #FFF1F1;
+      --primary: #000000; --primary-hover: #282828;
+      --accent: #FF6B6B; --accent-hover: #FF5252; --accent-soft: #FFF1F1;
       --secondary: #E4E6ED;
       --text-primary: #0E1323; --text-secondary: #707481; --text-tertiary: #707481;
       --border: #DEE0E4; --border-light: #EDEEF1; --border-strong: #C5CBD5;
@@ -31,7 +31,7 @@
       --shadow-hover: 0 10px 40px rgba(14,19,35,.12);
       --radius-card: 16px; --radius-panel: 12px; --radius-btn: 8px; --radius-pill: 999px;
       /* categorical chart palette */
-      --c1:#17212B; --c2:#3B82F6; --c3:#10B981; --c4:#F59E0B; --c5:#8B5CF6; --c6:#EC4899; --c7:#06B6D4;
+      --c1:#000000; --c2:#3B82F6; --c3:#10B981; --c4:#F59E0B; --c5:#8B5CF6; --c6:#EC4899; --c7:#06B6D4;
     }
     body.dark {
       --primary:#F3F4F6; --primary-hover:#E4E6ED;
@@ -571,7 +571,7 @@
   .rpt-ad__media .npl { margin-top:0; }
   .rpt-vthumb { position:relative; aspect-ratio:16/10; border-radius:12px; overflow:hidden; cursor:pointer; display:flex; align-items:flex-end; }
   .rpt-vthumb__tag { position:absolute; top:10px; left:10px; font-size:10px; font-weight:700; color:#fff; background:rgba(0,0,0,.38); padding:2px 9px; border-radius:999px; }
-  .rpt-vthumb__play { position:absolute; inset:0; margin:auto; width:46px; height:46px; border-radius:50%; border:none; background:rgba(255,255,255,.92); color:#17212B; display:grid; place-items:center; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  .rpt-vthumb__play { position:absolute; inset:0; margin:auto; width:46px; height:46px; border-radius:50%; border:none; background:rgba(255,255,255,.92); color:#000000; display:grid; place-items:center; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.25); }
   .rpt-vthumb__play svg { width:18px; height:18px; }
   .rpt-vthumb__cap { position:relative; z-index:1; width:100%; color:#fff; font-size:12px; font-weight:600; padding:22px 12px 11px; background:linear-gradient(transparent,rgba(0,0,0,.55)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .rpt-ad__copy { min-width:0; }
@@ -1512,6 +1512,13 @@
     .lt-opt { display:block; width:100%; text-align:left; border:1px solid var(--border); border-radius:10px; background:var(--white); padding:12px 14px; margin-bottom:8px; font:inherit; cursor:pointer; } .lt-opt:hover { border-color:var(--text-tertiary); } .lt-opt b { display:block; font-size:14px; } .lt-opt span { font-size:12.5px; color:var(--text-secondary); }
     .lt-prev { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px; } .lt-prev div { background:var(--secondary-lite); border-radius:8px; padding:10px 12px; } .lt-prev span { display:block; font-size:11.5px; color:var(--text-secondary); } .lt-prev b { font-size:16px; }
     .ms-sec--d { padding:0 0 18px; margin:0 0 18px; border-bottom:1px solid var(--border); } .ms-sec--d:last-child { border-bottom:none; }
+    /* custom dropdown (replaces native selects) */
+    .cdd { display:inline-flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; cursor:pointer; font-family:inherit; color:var(--text-primary); background:var(--white); }
+    .cdd span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .cdd svg { flex-shrink:0; color:var(--text-secondary); }
+    button.cdd.inp { width:100%; } button.cdd.lt-sel { display:inline-flex; }
+    .cdd-menu { position:fixed; z-index:9999; background:var(--white); border:1px solid var(--border); border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,.12); padding:4px; max-height:260px; overflow:auto; }
+    .cdd-item { display:block; width:100%; text-align:left; border:none; background:none; font:inherit; font-size:13px; padding:7px 10px; border-radius:6px; cursor:pointer; color:var(--text-primary); white-space:nowrap; }
+    .cdd-item:hover { background:var(--secondary-lite); } .cdd-item.on { font-weight:600; background:var(--secondary-lite); } .cdd-item:disabled { color:var(--text-tertiary); cursor:not-allowed; }
     /* mobile */
     .mtabs { display:none; }
     .mhead { display:none; }
@@ -1668,7 +1675,7 @@ const ICO_PLAY = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentC
 
 /* BrandLogo: favicon first, letter tile fallback. Domain is the brand key. */
 const BRAND_COL = {};
-function brandColor(domain){ if(BRAND_COL[domain]) return BRAND_COL[domain]; let h=0; for(const c of (domain||'x')) h=(h*31+c.charCodeAt(0))>>>0; const pal=['#17212B','#0E6832','#1435C0','#C2410C','#6941C6','#0F766E','#9D174D','#334155']; return BRAND_COL[domain]=pal[h%pal.length]; }
+function brandColor(domain){ if(BRAND_COL[domain]) return BRAND_COL[domain]; let h=0; for(const c of (domain||'x')) h=(h*31+c.charCodeAt(0))>>>0; const pal=['#000000','#0E6832','#1435C0','#C2410C','#6941C6','#0F766E','#9D174D','#334155']; return BRAND_COL[domain]=pal[h%pal.length]; }
 function blogo(domain,name,size){ const cls='blogo'+(size?' '+size:''); return `<span class="${cls}"><span class="bl-l" style="background:${brandColor(domain)}">${esc(initials(name||domain))}</span><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64" alt="" onload="if(this.naturalWidth>16){this.previousElementSibling.style.display='none'}else{this.style.display='none'}" onerror="this.style.display='none'" style="position:relative"></span>`; }
 function art(sh,size,fs){ const c=sh.colors||['#0E7C66','#0B3B5C']; return `<div class="art" style="width:${size}px;height:${size}px;font-size:${fs||Math.round(size*.36)}px;background:linear-gradient(140deg,${c[0]},${c[1]})">${esc(initials(sh.name))}</div>`; }
 
@@ -3181,7 +3188,7 @@ const CATALOG = [
   { name:'Second Wind', host:'Maya Torres', publisher:'Second Wind Media', eps:212, claimed:'ws_secondwind', colors:['#0E7C66','#0B3B5C'] },
   { name:'Trail Mix Radio', host:'Dev Okafor', publisher:'Independent', eps:88, colors:['#B45309','#3F2A14'], cadence:['Wed'], yt:true, ytAvg:41000, audAvg:23000 },
   { name:'Tempo Run Weekly', host:'Sasha Lind', publisher:'Lind Audio', eps:143, colors:['#6941C6','#1E1B4B'], cadence:['Mon','Thu'], yt:false, audAvg:31000 },
-  { name:'The Rubin Report', host:'Dave Rubin', publisher:'Acme Network', eps:1400, claimed:'network', colors:['#17212B','#334155'] },
+  { name:'The Rubin Report', host:'Dave Rubin', publisher:'Acme Network', eps:1400, claimed:'network', colors:['#000000','#334155'] },
 ];
 let OB=null;
 function openOnboarding(){ OB={ step:1, q:'', pick:null, manual:false, rss:'', yt:'', chans:{rss:true,yt:true,news:false}, news:'', price:'FLAT', rate:1200, mids:2, pre:true, post:false, ytInt:true, impr:0 }; renderOb(); $('onboarding').classList.add('open'); }
@@ -3668,6 +3675,41 @@ function delFrame(view){
 }
 RENDER.delivery = function(){ delFrame('delivery'); };
 RENDER.deals = function(){ delFrame('portal'); };
+
+/* ════════ CUSTOM DROPDOWNS (BRAND.md: never a native select) ════════
+   Every <select> rendered anywhere is hidden and fronted by a custom dropdown.
+   The select stays in the DOM, so .value reads and inline onchange handlers keep working. */
+const CDD_CHEV='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>';
+function cddLabel(sel){ const o=sel.options[sel.selectedIndex]; return o?o.textContent:''; }
+function cddEnhance(root){
+  (root||document).querySelectorAll('select:not([data-cdd])').forEach(sel=>{
+    sel.dataset.cdd='1';
+    const b=document.createElement('button'); b.type='button';
+    b.className='cdd '+sel.className; b.style.cssText=sel.getAttribute('style')||'';
+    b.innerHTML=`<span>${esc(cddLabel(sel))}</span>${CDD_CHEV}`;
+    b.onclick=e=>{ e.stopPropagation(); cddOpen(sel,b); };
+    sel.style.display='none'; sel.after(b);
+    sel.addEventListener('change',()=>{ b.firstChild.textContent=cddLabel(sel); });
+  });
+}
+function cddClose(){ const m=$('cddMenu'); if(m) m.remove(); }
+function cddOpen(sel,b){
+  const was=$('cddMenu'); cddClose(); if(was&&was._for===sel) return;
+  const r=b.getBoundingClientRect(), m=document.createElement('div'); m.id='cddMenu'; m.className='cdd-menu'; m._for=sel;
+  m.style.left=r.left+'px'; m.style.minWidth=r.width+'px';
+  const below=window.innerHeight-r.bottom; if(below<260 && r.top>below){ m.style.bottom=(window.innerHeight-r.top+4)+'px'; } else m.style.top=(r.bottom+4)+'px';
+  [...sel.options].forEach((o,i)=>{ const it=document.createElement('button'); it.type='button';
+    it.className='cdd-item'+(i===sel.selectedIndex?' on':''); it.disabled=o.disabled; it.textContent=o.textContent;
+    it.onclick=e=>{ e.stopPropagation(); cddClose(); if(sel.selectedIndex===i) return; sel.selectedIndex=i; b.firstChild.textContent=o.textContent; sel.dispatchEvent(new Event('change',{bubbles:true})); };
+    m.appendChild(it); });
+  document.body.appendChild(m);
+  const on=m.querySelector('.on'); if(on) on.scrollIntoView({block:'nearest'});
+}
+document.addEventListener('click',cddClose);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') cddClose(); });
+window.addEventListener('scroll',cddClose,true);
+new MutationObserver(muts=>{ if(muts.some(m=>m.addedNodes.length)) cddEnhance(); }).observe(document.documentElement,{childList:true,subtree:true});
+cddEnhance();
 
 /* ════════ BOOT ════════ */
 (function init(){
