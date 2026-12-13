@@ -1557,39 +1557,73 @@
       .rpt-deliv { grid-template-columns:1fr; }
       .drawer { width:100vw; max-width:100vw; }
     }
+
+    /* ── Sidebar = acme-2.0 NetworkOsAppSidebar (shadcn sidebar, Acme type) ── */
+    .sidebar { width:14rem !important; background:#fff !important; border-right:1px solid #DEE0E4 !important; padding:0 !important; letter-spacing:-.01em; }
+    .sidebar .sb-head { padding:18px 8px 8px; }
+    .sidebar .sb-show { display:flex; align-items:center; gap:10px; width:100%; min-height:36px; padding:8px 10px; border:none; background:none; border-radius:8px; font-family:inherit; cursor:pointer; text-align:left; }
+    .sidebar .sb-show:hover { background:#EBEDF2; }
+    .sidebar #sbArt { display:flex; flex-shrink:0; } .sidebar #sbArt .art { border-radius:6px; }
+    .sidebar .sb-show b { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; font-weight:700; letter-spacing:-.02em; color:#1D2027; }
+    .sidebar .chev { width:16px; height:16px; flex-shrink:0; color:#707481; margin-left:auto; }
+    .sidebar .sb-scroll { flex:1; overflow-y:auto; margin:0; padding:0 8px 12px; display:flex; flex-direction:column; gap:16px; }
+    .sidebar .sb-group { margin:0; display:flex; flex-direction:column; gap:2px; }
+    .sidebar .sb-group__label { padding:4px 8px 2px; font-size:10px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:#707481; }
+    .sidebar .nav-item { display:flex; align-items:center; gap:11px; width:100%; min-height:36px; margin:0 !important; padding:8px 10px; border:none; background:none; border-radius:8px; font-family:inherit; font-size:13.5px; font-weight:600; color:#1D2027; text-align:left; cursor:pointer; transition:none; }
+    .sidebar .nav-item svg:first-child { width:17px; height:17px; flex-shrink:0; opacity:1; }
+    .sidebar .nav-item > span:first-of-type { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .sidebar .nav-item:hover, .sidebar .nav-item.active { background:#F6F6F6; color:#1D2027; }
+    .sidebar .nav-chevron { width:12px !important; height:12px !important; flex-shrink:0; margin-left:auto; color:#707481; opacity:1 !important; transition:none; }
+    .sidebar .nav-item.open .nav-chevron { transform:rotate(180deg); }
+    .sidebar .nav-item.active .nav-chevron { transform:none; }
+    .sidebar .nav-item.open.active .nav-chevron { transform:rotate(180deg); }
+    .sidebar #subnav-delivery { margin:0 0 0 10px; padding:4px 0 4px 8px; border-left:1px solid #DEE0E4; display:flex; flex-direction:column; gap:4px; }
+    .sidebar #subnav-delivery[hidden] { display:none; }
+    .sidebar #subnav-delivery .subnav-item { display:flex; align-items:center; gap:8px; min-height:32px; padding:6px 10px; border-radius:6px; font-size:13px; font-weight:600; color:#1D2027; }
+    .sidebar #subnav-delivery .subnav-item:hover, .sidebar #subnav-delivery .subnav-item.active { background:#F6F6F6; color:#1D2027; }
+    /* counts: zero is noise, numbers are quiet text, not pills */
+    .sidebar .nbadge, .sidebar .sub-badge { margin-left:auto; flex-shrink:0; background:none !important; padding:0 !important; min-width:0 !important; border-radius:0; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; color:#707481 !important; }
+    .sidebar .nav-item.active .nbadge, .sidebar .subnav-item.active .sub-badge { color:#1D2027 !important; }
+    .sidebar .sub-badge:empty { display:none; }
+    .sidebar .sb-foot { margin:auto 0 0; padding:8px; border-top:1px solid #DEE0E4; }
+    .sidebar .sb-user { display:flex; align-items:center; gap:10px; width:100%; min-height:36px; padding:8px 10px; border:none; background:none; border-radius:8px; font-family:inherit; cursor:pointer; text-align:left; }
+    .sidebar .sb-user:hover { background:#EBEDF2; }
+    .sidebar .sb-user__av { width:20px; height:20px; border-radius:50%; background:#000; color:#fff; display:grid; place-items:center; font-size:8px; font-weight:600; flex-shrink:0; }
+    .sidebar .sb-user__t { flex:1; min-width:0; }
+    .sidebar .sb-user__name { display:block; font-size:12px; font-weight:600; color:#1D2027; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .sidebar .sb-user__role { display:block; font-size:10px; color:#707481; }
   </style>
 </head>
 <body>
   <!-- ───────── SIDEBAR (creator nav set: Section 4) ───────── -->
   <nav class="sidebar">
-    <button class="sb-show" id="sbShow" onclick="openWsMenu(event)">
-      <div id="sbArt"></div>
-      <div class="sb-show__name"><b id="sbShowName">Second Wind</b><span>Creator OS</span></div>
-      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
-    </button>
+    <div class="sb-head"><button class="sb-show" id="sbShow" onclick="openWsMenu(event)" aria-label="Switch workspace">
+      <span id="sbArt"></span><b id="sbShowName">Second Wind</b>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+    </button></div>
     <div class="sb-scroll">
-      <div class="sb-group"><div class="sb-group__label">Platform</div>
-      <button class="nav-item" data-view="home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Command Center<span class="nbadge" id="needsBadge">0</span></button>
-      <button class="nav-item" data-view="calendar" onclick="go('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Calendar</button>
-      </div>
-      <div class="sb-group"><div class="sb-group__label">Add-ons</div>
-      <button class="nav-item" data-view="delivery" data-group="delivery" onclick="go('delivery')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Delivery<svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="sb-group">
+      <button class="nav-item" data-view="home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Command Center</span><span class="nbadge" id="needsBadge">0</span></button>
+      <button class="nav-item" data-view="calendar" onclick="go('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg><span>Calendar</span></button>
+      <button class="nav-item" data-group="delivery" onclick="toggleDelNav()" aria-label="Expand Delivery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Delivery</span><svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="subnav" id="subnav-delivery" hidden>
-        <button class="subnav-item" data-sub="delivery" onclick="go('delivery')">Delivery <span class="sub-badge" id="delBadge"></span></button>
-        <button class="subnav-item" data-sub="deals" onclick="go('deals')">Campaign Portal</button>
+        <button class="subnav-item" data-sub="delivery" onclick="go('delivery')"><span>Delivery</span><span class="sub-badge" id="delBadge"></span></button>
+        <button class="subnav-item" data-sub="deals" onclick="go('deals')"><span>Campaign Portal</span></button>
       </div><div id="dvSub" hidden></div>
-      <button class="nav-item" onclick="openStorefront()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9 4.5 4h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>Booking page<svg style="margin-left:auto;width:12px;height:12px;opacity:.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
+      <button class="nav-item" onclick="openStorefront()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Booking page</span></button>
       </div>
       <div class="sb-group"><div class="sb-group__label">Workspace</div>
-      <button class="nav-item" data-view="channel" onclick="go('channel')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/></svg>Listings</button>
-      <button class="nav-item" data-view="settings" onclick="go('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8 7 17M17 7l2.8-2.8"/></svg>Settings</button>
+      <button class="nav-item" data-view="channel" onclick="go('channel')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4z"/><path d="M7 7h.01"/></svg><span>Listings</span></button>
+      <button class="nav-item" data-view="settings" onclick="go('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span></button>
       </div>
       <span id="lockDelivery" hidden></span><span id="lockBrands" hidden></span>
     </div>
     <div id="sbPlan"></div>
-    <div class="sb-foot">
-      <div class="sb-user"><div class="sb-user__av" id="sbAv">MT</div><div><div class="sb-user__name" id="sbUser">Maya Torres</div><div style="font-size:11px;color:var(--text-tertiary);font-weight:500" id="sbRole">Owner</div></div></div>
-    </div>
+    <div class="sb-foot"><button class="sb-user" onclick="go('settings')" aria-label="Account menu">
+      <span class="sb-user__av" id="sbAv">MT</span>
+      <span class="sb-user__t"><span class="sb-user__name" id="sbUser">Maya Torres</span><span class="sb-user__role" id="sbRole">Owner</span></span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+    </button></div>
   </nav>
 
   <!-- ───────── MAIN ───────── -->
@@ -1958,6 +1992,11 @@ function srcLabel(s){ return ({IO_UPLOAD:'IO upload',STOREFRONT:'Storefront',MAR
 /* ════════ NAV ════════ */
 let CURRENT='home';
 const RENDER = {};
+let DEL_NAV_OPEN=false;
+function toggleDelNav(){ const v=(location.hash||'').slice(1), inDel=v==='delivery'||v==='deals'||v==='campaign';
+  if(!inDel){ DEL_NAV_OPEN=true; go('delivery'); return; }
+  DEL_NAV_OPEN=!DEL_NAV_OPEN; const sn=$('subnav-delivery'); if(sn) sn.hidden=!DEL_NAV_OPEN;
+  document.querySelectorAll('.nav-item[data-group="delivery"]').forEach(b=>{ b.classList.toggle('open',DEL_NAV_OPEN); b.classList.toggle('active',!DEL_NAV_OPEN); }); }
 function go(v){ if(v==='needs') v='home';
   { const del=(v==='delivery'||v==='deals'||v==='campaign'); const h=$('delHost'); if(h) h.classList.toggle('on',del); const vw=$('views'); if(vw) vw.style.display=del?'none':''; }
   // navigating always clears whatever is on top: report drawer, side drawers, booking page
@@ -1965,12 +2004,12 @@ function go(v){ if(v==='needs') v='home';
   closeOverlays(); $('storefront').classList.remove('open'); closeRowMenu&&closeRowMenu(); /* Needs you lives on Home: one list, not two */ CURRENT=v; document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active', x.id==='view-'+v));
   document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active', b.dataset.view===v)); document.querySelectorAll('.mtabs button').forEach(b=>b.classList.toggle('on', b.dataset.view===v));
   RENDER[v] && RENDER[v](); { const inDel=v==='delivery'||v==='deals'||v==='campaign'; const sn=$('subnav-delivery'); if(sn) sn.hidden=!inDel;
-    document.querySelectorAll('.nav-item[data-group="delivery"]').forEach(b=>b.classList.toggle('active',inDel));
+    DEL_NAV_OPEN = inDel ? true : DEL_NAV_OPEN; if(sn) sn.hidden=!DEL_NAV_OPEN; document.querySelectorAll('.nav-item[data-group="delivery"]').forEach(b=>{ b.classList.toggle('open',DEL_NAV_OPEN); b.classList.toggle('active',inDel&&!DEL_NAV_OPEN); });
     document.querySelectorAll('#subnav-delivery .subnav-item').forEach(b=>b.classList.toggle('active', b.dataset.sub===(v==='campaign'?'delivery':v))); } renderDvSub(); $('views').scrollTop=0; try{ history.replaceState(null,'','#'+v); }catch(e){} }
 function rerender(){ RENDER[CURRENT] && RENDER[CURRENT](); }
 function refreshChrome(){
   const sh=S.show;
-  $('sbArt').innerHTML=art(sh,36,13); $('sbShowName').textContent=sh.name; $('mArt').innerHTML=art(sh,28,10); $('mName').textContent=sh.name;
+  $('sbArt').innerHTML=art(sh,20,8); $('sbShowName').textContent=sh.name; $('mArt').innerHTML=art(sh,28,10); $('mName').textContent=sh.name;
   $('sbUser').textContent=S.owner.name; $('sbAv').textContent=initials(S.owner.name); $('sbRole').textContent=S.owner.role==='OWNER'?'Owner':'Editor';
   const n=needsYou().length; $('needsBadge').textContent=n; $('needsBadge').style.display=n?'':'none';
   $('lockDelivery').innerHTML=isPro()?'':LOCK; $('lockBrands').innerHTML=isPro()?'':LOCK;
